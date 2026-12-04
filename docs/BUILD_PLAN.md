@@ -4,7 +4,7 @@ Deadline: 2026-12-06 14:48 GMT. Times are targets, in GMT.
 
 | Milestone | Target | Done when |
 |---|---|---|
-| M0 Skeleton | Fri 23:00 | Scaffold + CI green + deployed to Vercel with Neon; `/api/health` hits the DB; ASA endpoint answers Lithic; resend experiment done; design direction set |
+| M0 Skeleton ✅ (21:00) | Fri 23:00 | Scaffold + CI green + deployed to Vercel with Neon; `/api/health` hits the DB; ASA endpoint answers Lithic; resend experiment done; design direction set |
 | M1 Money core | Sat 12:00 | Ledger, holds, entry_links, balance formulas, webhook pipeline, idempotency; scenario acceptance test passes on fakes; property + concurrency tests |
 | M2 Providers | Sat 18:00 | Increase + Lithic adapters, ASA decisions, polling, scenario API; scenario passes **live** |
 | M3 Ops | Sat 23:00 | Reconciliation + faults, maker-checker corrections, payment defence + TOTP, refund matcher, integrity page |

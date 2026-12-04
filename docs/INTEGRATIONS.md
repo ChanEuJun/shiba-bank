@@ -48,3 +48,17 @@ All steps passed on both sandboxes.
 - **Void works, but asynchronously.** Straight after the call the transaction was still PENDING. Seconds later it was VOIDED with an AUTHORIZATION_REVERSAL(−2000) event. Polling after a call needs a short retry.
 - Events have Svix-style IDs (`msg_…`), type `card_transaction.updated`. Whether a resend reuses the same `msg_` ID: to be tested after the first deploy.
 - Without ASA enabled, Lithic approved the authorisations itself, as expected.
+
+## Live endpoint findings (2026-12-04, M0 deploy)
+
+Run against `https://shiba-bank.vercel.app` with real sandbox registrations. Evidence: production `webhook_deliveries` rows 1–11.
+
+| # | Question | Result |
+|---|---|---|
+| 1 | Does Lithic ASA reach a Vercel function in time? | **Yes.** Enrolled via `POST /v1/responder_endpoints` (self-serve). The authorisation reached us ~1s after the simulate call; we answered in 1ms. |
+| 2 | Are ASA requests signed? | **Yes**, once `GET /v1/auth_stream/secret` has been called: Standard Webhooks headers, verified with the ASA secret. |
+| 3 | Signature scheme | Lithic and Increase both use Standard Webhooks (`webhook-id`, `webhook-timestamp`, `webhook-signature: v1,<base64>`). Lithic key = base64-decoded part after `whsec_`; Increase key = the `shared_secret` we chose, as UTF-8. Lithic's secret endpoint returns `{"secret": …}` (docs say `key`). |
+| 4 | Does Lithic resend reuse the event ID? | **Yes.** `POST /v1/events/{msg}/event_subscriptions/{ep}/resend` redelivered `msg_3N1Zi6…` with the same `webhook-id` and body; logged as `duplicate`. The debrief duplicate is a real provider resend. |
+| 5 | Does Increase sandbox retry a rejected webhook? | **No.** An event rejected before secrets were set (row 2) never came back. Polling is the only recovery, as planned. |
+| 6 | Does Increase deliver in order? | **No.** `inbound_ach_transfer.updated` arrived before `inbound_ach_transfer.created`. Processing must not assume order: for each event, fetch or derive the object's current state and apply state transitions idempotently, using `occurred_at` for ordering. |
+| 7 | Latency, health check through to Neon | 0.4–0.7s per request from outside (cold then warm). |

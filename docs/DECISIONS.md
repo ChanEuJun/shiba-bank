@@ -217,3 +217,15 @@ Decision:
 Options considered: a Turborepo monorepo; an ORM for every query; Mantine or MUI.
 Why: the smallest setup that keeps money logic testable in isolation and every money query visible.
 Assumption(s) recorded: none.
+
+## 2026-12-04 — Deploying from the CLI; registrations by API
+Decision: Production deploys run `vercel deploy --prod` from a clean, CI-green `main`. `.vercelignore` excludes `.env*`, `SPEC.md` and `evidence/`. Webhook subscriptions and ASA enrolment were created through the providers' APIs, and their signing secrets went straight into Vercel as sensitive variables without being printed.
+Options considered: Vercel's GitHub integration, which deploys on every push (connecting failed: the Vercel GitHub app is not installed on the repo; it can be added later without changing anything else).
+Why: it works now, and a deploy only happens after CI is green.
+Assumption(s) recorded: none.
+
+## 2026-12-04 — Out-of-order events are normal
+Decision: The event processor never assumes delivery order. Each provider event drives an idempotent transition on the object it names (an ACH transfer, a card transaction). A transition that is not allowed from the current state is parked for review, and a late "created" after "updated" is a no-op.
+Options considered: buffering and reordering events by `occurred_at`.
+Why: Increase delivered `.updated` before `.created` in our first live test. Idempotent transitions are simpler than reordering and also cover duplicates.
+Assumption(s) recorded: none.
