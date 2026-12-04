@@ -76,13 +76,13 @@ if [ "$ONLY" = all ] || [ "$ONLY" = increase ]; then
   ok "inbound $(jq -r .id <<<"$r") status=$(jq -r .status <<<"$r") amount=$(jq -r .amount <<<"$r")"
 
   new_ach() { # amount(cents, negative = debit) descriptor
-    call increase POST /ach_transfers "{\"account_id\":\"$ACCOUNT_ID\",\"amount\":$1,\"routing_number\":\"$EXT_ROUTING\",\"account_number\":\"$EXT_ACCOUNT\",\"statement_descriptor\":\"$2\"}"
+    call increase POST /ach_transfers "{\"account_id\":\"$ACCOUNT_ID\",\"amount\":$1,\"routing_number\":\"$EXT_ROUTING\",\"account_number\":\"$EXT_ACCOUNT\",\"company_name\":\"Shiba Smoke Co\",\"individual_name\":\"Fictional Counterparty LLC\",\"company_entry_description\":\"$2\",\"standard_entry_class_code\":\"corporate_credit_or_debit\"}"
   }
   sim() { call increase POST "/simulations/ach_transfers/$1/$2" "${3:-}"; }
   status() { jq -r .status <<<"$(call increase GET "/ach_transfers/$1")"; }
 
   step "I4 Funding pull: ACH debit \$100 → submit → settle"
-  r=$(new_ach -10000 "SHIBA FUND"); PULL_A=$(jq -r .id <<<"$r"); ok "created $PULL_A status=$(jq -r .status <<<"$r")"
+  r=$(new_ach -10000 "FUNDING"); PULL_A=$(jq -r .id <<<"$r"); ok "created $PULL_A status=$(jq -r .status <<<"$r")"
   sim "$PULL_A" submit >/dev/null; ok "submitted → $(status "$PULL_A")"
   sim "$PULL_A" settle >/dev/null && ok "settled → $(status "$PULL_A")" || probe_fail "settle not available for debits"
   step "I4b PROBE: return the pull AFTER settlement with R01 (our design's 'spent, then bounced')"
@@ -90,13 +90,13 @@ if [ "$ONLY" = all ] || [ "$ONLY" = increase ]; then
     || probe_fail "return after settlement rejected"
 
   step "I5 Funding pull B: ACH debit \$40 → submit → return R01 (before settlement)"
-  r=$(new_ach -4000 "SHIBA FUND"); PULL_B=$(jq -r .id <<<"$r"); ok "created $PULL_B"
+  r=$(new_ach -4000 "FUNDING"); PULL_B=$(jq -r .id <<<"$r"); ok "created $PULL_B"
   sim "$PULL_B" submit >/dev/null; ok "submitted"
   sim "$PULL_B" return '{"reason":"insufficient_fund"}' >/dev/null && ok "returned → $(status "$PULL_B")" \
     || probe_fail "return before settlement rejected"
 
   step "I6 Outbound payment: ACH credit \$50 → submit → settle"
-  r=$(new_ach 5000 "SHIBA PAYMENT"); OUT_A=$(jq -r .id <<<"$r"); ok "created $OUT_A status=$(jq -r .status <<<"$r")"
+  r=$(new_ach 5000 "PAYMENT"); OUT_A=$(jq -r .id <<<"$r"); ok "created $OUT_A status=$(jq -r .status <<<"$r")"
   sim "$OUT_A" submit >/dev/null; ok "submitted → $(status "$OUT_A")"
   sim "$OUT_A" settle >/dev/null && ok "settled → $(status "$OUT_A")" || probe_fail "settle not available for credits"
   step "I6b PROBE: return the outbound payment AFTER settlement with R03 (no account)"
