@@ -147,3 +147,33 @@ Decision: `docs/ARCHITECTURE.md` approved as written, including every DEFAULT in
 Options considered: see §9.
 Why: the defaults follow from the decisions above. Stack choice (TypeScript-only vs Python API + React) and a VERIFICATION.md were raised and deferred to phase 3.
 Assumption(s) recorded: as listed in ARCHITECTURE.md §11.
+
+## 2026-12-04 — Card provider: Lithic
+Decision: Lithic (sandbox) for card issuing: card creation, real-time authorisation (ASA) answered by our app, and simulated clearing, void and return. Lithic's own spend limits are set high so our available balance is the only real limit.
+Options considered: Increase cards (4s real-time decisions, sandbox webhooks not retried, would put both rails on one provider); Column (sign-up status unconfirmed); Stripe Issuing (ruled out: a UK account gets GBP cards and Issuing starts with contacting sales).
+Why: Lithic lets you enable ASA in sandbox yourself, simulates settlement for a different amount and multiple settlements, signs webhooks (Standard Webhooks), keeps an events list API and has a resend API.
+Assumption(s) recorded: the sandbox write limit (1–2 per second) is enough for the demo.
+
+## 2026-12-04 — ACH provider: Increase (no Plaid)
+Decision: Increase (sandbox) for all ACH: inbound credits (push), originated debits (funding pull), originated credits (outbound payments), and submit/settle/return simulation with reasons mapped to NACHA codes. One Increase account per business supplies its account and routing number.
+Options considered: Plaid Transfer for the pull (any R-code, but a third integration holding no account); Column; Dwolla; Moov.
+Why: one integration covers every ACH step. Lithic plus Increase are two distinct providers, each supporting different core workflow steps.
+Assumption(s) recorded: instant account verification (e.g. Plaid Auth) is left out; the linked funding account counts as verified.
+
+## 2026-12-04 — Polling as the backstop for missed webhooks
+Decision: provider events are fetched (1) straight after every scenario-API call, (2) before each reconciliation run, and (3) on a schedule every few minutes if hosting allows cron. Polled events go through the same deduplication as webhooks.
+Options considered: on demand only.
+Why: Increase's sandbox does not retry webhooks. A webhook and a poll delivering the same event apply it once, which is a second proof of idempotency.
+Assumption(s) recorded: none.
+
+## 2026-12-04 — The debrief duplicate
+Decision: preferred: Lithic's resend API re-delivers the real settlement webhook, and delivery #2 shows as `duplicate`. Fallback: our ops replay button. Whether resend keeps the same event ID will be tested. If it doesn't, deduplication uses the event token inside the payload.
+Options considered: replay button only.
+Why: a duplicate sent by the provider itself is the strongest evidence.
+Assumption(s) recorded: to be verified against the sandbox.
+
+## 2026-12-04 — Provider balances not shown
+Decision: provider account balances are not shown. Reconciliation is per transaction. An ops-only "rail check" (Increase balance vs our ACH-only entries) is a "could" item.
+Options considered: showing provider balances next to ours.
+Why: Increase only sees ACH money and Lithic only sees card money, so neither balance can equal our recorded balance, and showing them would confuse reviewers.
+Assumption(s) recorded: none.

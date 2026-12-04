@@ -1,2 +1,7 @@
 # Private: original Corgi work trial spec
 SPEC.md
+
+# Local secrets (sandbox keys)
+.env
+.env.*
+!.env.example
