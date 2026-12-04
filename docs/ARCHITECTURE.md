@@ -136,7 +136,7 @@ After step 3: `card_settlement_clearing` nets to 0. Both the original $65 settle
 ### 6.1 Card hold
 `active → captured` (settlement; any remainder released) · `active → released` (void or authorisation reversal) · `active → expired` (7 days, calculated on read, or a provider expiry event). Final states are terminal; later clearings on the same authorisation post with no hold (B1).
 
-### 6.2 Card transaction (per authorisation)
+### 6.2 Card authorisation
 `requested → approved | declined` → (`approved`) `→ settled | voided | expired` → (`settled`) `→ reversed`.
 `settled` may repeat for split shipments (new event ID each time). An over-settlement or a force post raises a break.
 

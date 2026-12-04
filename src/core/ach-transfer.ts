@@ -1,3 +1,9 @@
+import {
+  type Edge as GraphEdge,
+  type GraphTransition,
+  transition as graphTransition,
+} from "@/core/state-graph";
+
 export type TransferDirection = "outbound_payment" | "funding_pull";
 
 export type TransferState =
@@ -20,22 +26,9 @@ export type TransferEffect =
   | { type: "place_hold" }
   | { type: "release_hold" };
 
-export type TransitionStep = {
-  from: TransferState;
-  to: TransferState;
-  inferred: boolean;
-};
-
 export type TransitionResult =
-  | {
-      ok: true;
-      outcome: "moved";
-      steps: TransitionStep[];
-      effects: TransferEffect[];
-    }
-  | { ok: true; outcome: "unchanged"; steps: []; effects: [] }
-  | { ok: true; outcome: "stale"; steps: []; effects: [] }
-  | { ok: false; reason: "not_allowed" | "review_not_for_pulls" };
+  | GraphTransition<TransferState, TransferEffect>
+  | { ok: false; reason: "review_not_for_pulls" };
 
 type Edge = {
   from: TransferState;
@@ -132,31 +125,13 @@ function edgeEffects(
   }
 }
 
-function shortestPath(
+function edgesFor(
   direction: TransferDirection,
-  from: TransferState,
-  to: TransferState,
-): Edge[] | null {
-  const queue: { state: TransferState; path: Edge[] }[] = [
-    { state: from, path: [] },
-  ];
-  const seen = new Set<TransferState>([from]);
-  for (let next = queue.shift(); next !== undefined; next = queue.shift()) {
-    for (const edge of EDGES) {
-      if (edge.from !== next.state || edgeEffects(edge, direction) === null) {
-        continue;
-      }
-      const path = [...next.path, edge];
-      if (edge.to === to) {
-        return path;
-      }
-      if (!seen.has(edge.to)) {
-        seen.add(edge.to);
-        queue.push({ state: edge.to, path });
-      }
-    }
-  }
-  return null;
+): GraphEdge<TransferState, TransferEffect>[] {
+  return EDGES.flatMap((edge) => {
+    const effects = edgeEffects(edge, direction);
+    return effects === null ? [] : [{ from: edge.from, to: edge.to, effects }];
+  });
 }
 
 export function transition(
@@ -170,24 +145,5 @@ export function transition(
   ) {
     return { ok: false, reason: "review_not_for_pulls" };
   }
-  if (from === to) {
-    return { ok: true, outcome: "unchanged", steps: [], effects: [] };
-  }
-  const path = shortestPath(direction, from, to);
-  if (path !== null) {
-    return {
-      ok: true,
-      outcome: "moved",
-      steps: path.map((edge, index) => ({
-        from: edge.from,
-        to: edge.to,
-        inferred: index < path.length - 1,
-      })),
-      effects: path.flatMap((edge) => edgeEffects(edge, direction) ?? []),
-    };
-  }
-  if (shortestPath(direction, to, from) !== null) {
-    return { ok: true, outcome: "stale", steps: [], effects: [] };
-  }
-  return { ok: false, reason: "not_allowed" };
+  return graphTransition(edgesFor(direction), from, to);
 }

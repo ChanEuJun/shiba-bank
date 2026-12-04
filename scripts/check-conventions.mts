@@ -15,6 +15,9 @@ const vocabularyBanned = [
   /vendor/i,
 ];
 const vocabularyRoots = ["src/core/", "src/db/", "src/app/"];
+const ledgerVocabularyBanned = [/\bpending\b/i];
+const ledgerRoots = ["src/core/", "src/db/"];
+const signedFold = /direction === "(credit|debit)" \?/g;
 const coreBanned = [
   /from "next/,
   /from "pg"/,
@@ -74,6 +77,7 @@ const rootConfigs = readdirSync(".").filter(
 );
 
 const problems: string[] = [];
+const signedFolds: string[] = [];
 for (const path of [...rootConfigs, ...roots.flatMap((r) => files(r))]) {
   const text = readFileSync(path, "utf8");
   for (const line of comments(path, text))
@@ -89,7 +93,15 @@ for (const path of [...rootConfigs, ...roots.flatMap((r) => files(r))]) {
           );
     });
   }
+  if (ledgerRoots.some((root) => path.startsWith(root))) {
+    text.split("\n").forEach((l, i) => {
+      for (const re of ledgerVocabularyBanned)
+        if (re.test(l))
+          problems.push(`${path}:${i + 1} a hold is a hold (${re.source})`);
+    });
+  }
   if (path.startsWith("src/core/")) {
+    for (const _ of text.matchAll(signedFold)) signedFolds.push(path);
     const test = `tests/unit/${basename(path).replace(/\.ts$/, ".test.ts")}`;
     if (!existsSync(test)) problems.push(`${path} has no ${test}`);
     text.split("\n").forEach((l, i) => {
@@ -101,6 +113,10 @@ for (const path of [...rootConfigs, ...roots.flatMap((r) => files(r))]) {
     });
   }
 }
+if (signedFolds.length > 1)
+  problems.push(
+    `credits − debits is folded in ${signedFolds.length} places (${signedFolds.join(", ")}); use signedSum from src/core/journal.ts`,
+  );
 if (problems.length > 0) {
   console.error(problems.join("\n"));
   process.exit(1);
