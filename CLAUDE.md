@@ -1,0 +1,20 @@
+# Shiba Bank
+
+## Guiding principle: rules and patterns over prose
+
+When something must be true of the code, enforce it before you write it down. In order of preference:
+
+1. A type that makes the wrong thing impossible to write.
+2. A database constraint or trigger.
+3. A lint rule in `scripts/check-conventions.mts` or `biome.json`.
+4. A test, preferably a property test.
+5. A shared helper that makes the right pattern the easy one.
+6. Only then, a sentence in `docs/`. Docs record *why*, never what the code already says.
+
+## Working rules
+
+- `pnpm check` (typecheck, lint, tests) must pass before any commit.
+- No comments in code. Names, types and tests carry the meaning.
+- `docs/CONVENTIONS.md` lists the rules and vocabulary. `docs/REVIEW_LOG.md` tracks review mistakes: the second time a mistake appears, it becomes a rule.
+- Work written by agents is verified (lint, conventions, invariants, full suite) before it is committed.
+- Next.js specifics: see `AGENTS.md`.

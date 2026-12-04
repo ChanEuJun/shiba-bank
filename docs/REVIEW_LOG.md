@@ -12,9 +12,11 @@ This log records mistakes found when reviewing agent (and human) output. A mista
 | P4 | Architecture doc out of date with the correct behaviour (§6.3 return before settlement) | ARCHITECTURE, found by T2 | 1 | Agents report any doc conflict instead of choosing silently. T2 did this well. |
 | P5 | Caller contract left implicit (hold events must be validated in `effectiveAt` order) | T3, which flagged it | 1 | Brief template: "list the contracts your caller must honour" in the hand-back |
 
-## Lint candidates, if repeated
+## Rules added before they were needed (CLAUDE.md: rules over prose)
 
-- A vocabulary check: fail on the banned synonyms from CONVENTIONS (`customer`, `transaction`, `posting`, `reservation`, …) in `src/` identifiers and strings, with an allow-list for provider field names.
+- A vocabulary check: banned synonyms fail lint in `src/core`, `src/db` and `src/app`. `src/providers` is exempt because it uses the providers' own words.
+- Every `src/core` module must have its own `tests/unit/<name>.test.ts`.
+- Root config files (`*.config.ts`) are checked for comments too. This closed a gap where `drizzle.config.ts` and `next.config.ts` had comments that were never caught.
 
 ## Done well, so keep asking for it
 

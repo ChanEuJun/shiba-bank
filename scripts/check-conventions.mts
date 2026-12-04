@@ -1,9 +1,20 @@
-import { readdirSync, readFileSync, statSync } from "node:fs";
-import { join } from "node:path";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { basename, join } from "node:path";
 import ts from "typescript";
 
 const roots = ["src", "tests", "scripts"];
 const extensions = [".ts", ".tsx", ".mts"];
+const vocabularyBanned = [
+  /customer(?!_deposits)/i,
+  /\btransactions?\b/i,
+  /posting/i,
+  /reservation/i,
+  /wallet/i,
+  /discrepanc/i,
+  /beneficiar/i,
+  /vendor/i,
+];
+const vocabularyRoots = ["src/core/", "src/db/", "src/app/"];
 const coreBanned = [
   /from "next/,
   /from "pg"/,
@@ -58,14 +69,29 @@ function arrowConstants(path: string, text: string): number[] {
   });
 }
 
+const rootConfigs = readdirSync(".").filter(
+  (name) => extensions.some((e) => name.endsWith(e)) && !name.endsWith(".d.ts"),
+);
+
 const problems: string[] = [];
-for (const path of roots.flatMap((r) => files(r))) {
+for (const path of [...rootConfigs, ...roots.flatMap((r) => files(r))]) {
   const text = readFileSync(path, "utf8");
   for (const line of comments(path, text))
     problems.push(`${path}:${line} comment`);
   for (const line of arrowConstants(path, text))
     problems.push(`${path}:${line} top-level function must be a declaration`);
+  if (vocabularyRoots.some((root) => path.startsWith(root))) {
+    text.split("\n").forEach((l, i) => {
+      for (const re of vocabularyBanned)
+        if (re.test(l))
+          problems.push(
+            `${path}:${i + 1} use the CONVENTIONS vocabulary (${re.source})`,
+          );
+    });
+  }
   if (path.startsWith("src/core/")) {
+    const test = `tests/unit/${basename(path).replace(/\.ts$/, ".test.ts")}`;
+    if (!existsSync(test)) problems.push(`${path} has no ${test}`);
     text.split("\n").forEach((l, i) => {
       for (const re of coreBanned)
         if (re.test(l))
