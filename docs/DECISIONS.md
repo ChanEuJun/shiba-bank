@@ -67,3 +67,33 @@ Decision: full option-by-option questions only for decisions that change the bui
 Options considered: grilling every area in full.
 Why: about 45 hours remain, and approval waits are the biggest schedule risk.
 Assumption(s) recorded: none.
+
+## 2026-12-04 — Funding methods
+Decision: two ways to fund the account. (1) Inbound ACH credit (push): the owner's other bank sends money in. (2) Funding pull: the owner links their own external business account and Shiba originates an ACH debit against it. Incoming vendor debits against the Shiba account (Shiba as RDFI) are a "could" item, built only if the core is done by hour 30. Collecting subscription revenue from the business's own customers is left out on purpose.
+Options considered: push only; ops-booked deposits; collections.
+Why: the pull is where availability becomes a real risk decision (R01 insufficient funds can come back after the money was spent). Pulls are corporate (CCD) entries, so unauthorized returns (R29) must arrive within 2 banking days, unlike consumer R10 (60 days). Outbound payments and pulls share one ACH engine.
+Assumption(s) recorded: the linked external account is verified without a separate verification flow (micro-deposits or instant verification are left out).
+
+## 2026-12-04 — Card holds live outside the ledger
+Decision: an authorisation moves no money, so it writes no journal entry. Holds are append-only records outside the ledger: `holds` plus `hold_events` (placed / released / captured / expired). The active hold amount is calculated from those events. The ledger contains only money that has moved.
+Options considered: two-phase pending entries in the ledger (posting or voiding means changing a ledger row); moving funds to a "held" sub-account (writes entries for money that has not moved and blurs recorded vs available).
+Why: "how did you get $420?" = $500 of posted entries − $80 active hold, each pointing at its source event.
+Scenario entries (bank's view; customer deposits are a liability):
+- Step 0, $500 inbound ACH credit settles: Dr ach_clearing 500 / Cr customer_deposits:biz1 500.
+- Step 1, $80 authorisation: no journal entry; hold_event placed(80).
+- Step 2, settles at $65: Dr customer_deposits:biz1 65 / Cr card_settlement_clearing 65; hold_events captured(65), released(15).
+- Step 2b, same settlement event again: nothing; a duplicate delivery is recorded.
+- Step 3, settled charge reversed: Dr card_settlement_clearing 65 / Cr customer_deposits:biz1 65, linked to the step-2 entry, which is kept.
+Assumption(s) recorded: none.
+
+## 2026-12-04 — Webhook processing
+Decision: synchronous. Verify the signature → insert into `provider_events` with UNIQUE(provider, event_id) → apply ledger and hold effects → commit → 200, all in one database transaction. A duplicate hits the unique constraint and applies nothing. Every HTTP delivery (duplicates, bad signatures, stale timestamps, same ID with a different payload) is logged in `webhook_deliveries`. Events whose parent has not arrived are stored as `parked` and applied when it does. Polling the provider events/list APIs catches missed webhooks and reuses the reconciliation code.
+Options considered: an inbox with an async worker; webhooks only.
+Why: idempotency rests on one database constraint, which is easy to show. It works on serverless hosting. Polling is needed anyway because some sandboxes (Increase) do not retry webhooks.
+Assumption(s) recorded: none.
+
+## 2026-12-04 — ACH transfer state machine
+Decision: shared by outbound payments and funding pulls: `created → held_for_review → submitted → settled → returned`, plus `failed` and `cancelled`. `settled` shows as "Completed" but is not final. A return creates a new linked entry and the original stays. There is no `finalized` state: "returnable until" is calculated from `settled_at` plus the return window.
+Options considered: a `finalized` state set by a scheduled job.
+Why: ACH can be returned after completion, and calculating the window on read avoids a background job.
+Assumption(s) recorded: a 2-banking-day return window for the codes we simulate (R01, R02, R03, R29).
