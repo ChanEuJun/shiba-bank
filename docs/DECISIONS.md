@@ -229,3 +229,9 @@ Decision: The event processor never assumes delivery order. Each provider event 
 Options considered: buffering and reordering events by `occurred_at`.
 Why: Increase delivered `.updated` before `.created` in our first live test. Idempotent transitions are simpler than reordering and also cover duplicates.
 Assumption(s) recorded: none.
+
+## 2026-12-04 — Design direction
+Decision: The look follows corgi.com's palette: warm off-white, near-black ink, dark buttons, and an orange accent used sparingly. Money colours work the way Revolut's do: money in is green with "+", money out is ink with "−", held is striped orange, arriving is dashed slate, and red is used only for problems. Urbanist is used for headings, and Geist with tabular figures for body text and amounts. There is a thin sandbox marker at the top of every page. The owner app is spacious and plain. The ops console is dense, and its centrepiece is the transaction trail: every stage of a transaction (provider event, decision, journal entries, balances after, evidence) shown step by step for an auditor. Light mode only, desktop only, polish over breadth. Full detail is in docs/DESIGN.md.
+Options considered: a custom muted-amber palette; Urbanist for all text; an "explain this number" drawer in the owner app.
+Why: The palette matches the company we are building for. Urbanist has no tabular figures, so amounts in columns would not line up. Owners do not need ledger detail; auditors do.
+Assumption(s) recorded: none.
