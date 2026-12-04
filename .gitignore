@@ -22,3 +22,5 @@ next-env.d.ts
 /playwright-report
 /test-results
 /.progress/
+/reports/
+/.stryker-tmp/

@@ -27,8 +27,7 @@ export function parseUsd(input: string): ParseUsdResult {
   if (parts.length > 2) {
     return { ok: false, reason: "invalid_format" };
   }
-  const whole = parts[0] ?? "";
-  const fraction = parts[1];
+  const [whole = "", fraction] = parts;
   if (whole === "" && fraction === undefined) {
     return { ok: false, reason: "invalid_format" };
   }

@@ -64,14 +64,22 @@ describe("addBankingDays", () => {
   });
 
   it("throws for negative or fractional days", () => {
-    expect(() => addBankingDays(friday, -1)).toThrow();
-    expect(() => addBankingDays(friday, 1.5)).toThrow();
+    expect(() => addBankingDays(friday, -1)).toThrow(
+      new RangeError("days must be a non-negative integer"),
+    );
+    expect(() => addBankingDays(friday, 1.5)).toThrow(
+      new RangeError("days must be a non-negative integer"),
+    );
   });
 
   it("always lands on a banking day when adding at least one day", () => {
     fc.assert(
       fc.property(
-        fc.date({ min: new Date("2020-01-01"), max: new Date("2035-01-01") }),
+        fc.date({
+          min: new Date("2020-01-01"),
+          max: new Date("2035-01-01"),
+          noInvalidDate: true,
+        }),
         fc.integer({ min: 1, max: 60 }),
         (at, days) => {
           expect(isBankingDay(addBankingDays(at, days))).toBe(true);
@@ -83,7 +91,11 @@ describe("addBankingDays", () => {
   it("never moves earlier when more days are added", () => {
     fc.assert(
       fc.property(
-        fc.date({ min: new Date("2020-01-01"), max: new Date("2035-01-01") }),
+        fc.date({
+          min: new Date("2020-01-01"),
+          max: new Date("2035-01-01"),
+          noInvalidDate: true,
+        }),
         fc.integer({ min: 0, max: 60 }),
         fc.integer({ min: 0, max: 60 }),
         (at, a, b) => {

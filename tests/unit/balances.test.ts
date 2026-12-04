@@ -123,6 +123,20 @@ describe("balanceBreakdown", () => {
     expect(result.overdrawn).toBe(true);
   });
 
+  it("is not overdrawn at exactly zero available and overdrawn at minus one", () => {
+    const withPull = (amount: bigint) =>
+      balanceBreakdown({
+        recorded: 100n,
+        holds: [],
+        pulls: [{ amount, settledAt: tuesday, returnedAt: null }],
+        now: tuesday,
+      });
+    expect(withPull(100n).available).toBe(0n);
+    expect(withPull(100n).overdrawn).toBe(false);
+    expect(withPull(101n).available).toBe(-1n);
+    expect(withPull(101n).overdrawn).toBe(true);
+  });
+
   const centsArb = fc.bigInt({ min: 0n, max: 1_000_000n });
   const dateArb = fc.date({
     min: new Date("2026-01-01T00:00:00.000Z"),

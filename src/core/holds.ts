@@ -43,6 +43,19 @@ function expiresByTime(hold: Hold, now: Date): boolean {
   return hold.placedAt.getTime() + HOLD_LIFETIME_DAYS * DAY_MS <= now.getTime();
 }
 
+type EventEffect = { captured: Cents; released: Cents; expired: boolean };
+
+function eventEffect(event: HoldEvent): EventEffect {
+  switch (event.type) {
+    case "captured":
+      return { captured: event.amount, released: 0n, expired: false };
+    case "released":
+      return { captured: 0n, released: event.amount, expired: false };
+    case "expired":
+      return { captured: 0n, released: 0n, expired: true };
+  }
+}
+
 export function holdStatus(
   hold: Hold,
   events: readonly HoldEvent[],
@@ -55,21 +68,10 @@ export function holdStatus(
     if (event.effectiveAt.getTime() > now.getTime()) {
       continue;
     }
-    switch (event.type) {
-      case "captured":
-        captured += event.amount;
-        break;
-      case "released":
-        released += event.amount;
-        break;
-      case "expired":
-        expiredEvent = true;
-        break;
-      default: {
-        const unreachable: never = event;
-        return unreachable;
-      }
-    }
+    const effect = eventEffect(event);
+    captured += effect.captured;
+    released += effect.released;
+    expiredEvent = expiredEvent || effect.expired;
   }
   const remaining = hold.amount - captured - released;
   if (remaining <= 0n) {

@@ -113,6 +113,19 @@ for (const path of [...rootConfigs, ...roots.flatMap((r) => files(r))]) {
     });
   }
 }
+for (const name of readdirSync("src/db/migrations").filter((f) =>
+  f.endsWith(".sql"),
+)) {
+  const path = `src/db/migrations/${name}`;
+  readFileSync(path, "utf8")
+    .split("\n")
+    .forEach((l, i) => {
+      if (/(?<!NO KEY )FOR UPDATE/i.test(l))
+        problems.push(
+          `${path}:${i + 1} use FOR NO KEY UPDATE (FOR UPDATE deadlocks against foreign-key checks)`,
+        );
+    });
+}
 if (signedFolds.length > 1)
   problems.push(
     `credits − debits is folded in ${signedFolds.length} places (${signedFolds.join(", ")}); use signedSum from src/core/journal.ts`,

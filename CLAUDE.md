@@ -17,4 +17,5 @@ When something must be true of the code, enforce it before you write it down. In
 - No comments in code. Names, types and tests carry the meaning.
 - `docs/CONVENTIONS.md` lists the rules and vocabulary. `docs/REVIEW_LOG.md` tracks review mistakes: the second time a mistake appears, it becomes a rule.
 - Work written by agents is verified (lint, conventions, invariants, full suite) before it is committed.
+- Never `source .env` in a shell: a parse error echoes the values. Load it with `node --env-file=.env` or the project scripts.
 - Next.js specifics: see `AGENTS.md`.

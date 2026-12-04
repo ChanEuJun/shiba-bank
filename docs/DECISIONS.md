@@ -75,12 +75,12 @@ Why: the pull is where availability becomes a real risk decision (R01 insufficie
 Assumption(s) recorded: the linked external account is verified without a separate verification flow (micro-deposits or instant verification are left out).
 
 ## 2026-12-04 — Card holds live outside the ledger
-Decision: an authorisation moves no money, so it writes no journal entry. Holds are append-only records outside the ledger: `holds` plus `hold_events` (placed / released / captured / expired). The active hold amount is calculated from those events. The ledger contains only money that has moved.
+Decision: an authorisation moves no money, so it writes no journal entry. Holds are append-only records outside the ledger: `holds` (the placement) plus `hold_events` (captured / released / expired). The active hold amount is calculated from those events. The ledger contains only money that has moved.
 Options considered: two-phase pending entries in the ledger (posting or voiding means changing a ledger row); moving funds to a "held" sub-account (writes entries for money that has not moved and blurs recorded vs available).
 Why: "how did you get $420?" = $500 of posted entries − $80 active hold, each pointing at its source event.
 Scenario entries (bank's view; customer deposits are a liability):
 - Step 0, $500 inbound ACH credit settles: Dr ach_clearing 500 / Cr customer_deposits:biz1 500.
-- Step 1, $80 authorisation: no journal entry; hold_event placed(80).
+- Step 1, $80 authorisation: no journal entry; hold H1 placed for 80.
 - Step 2, settles at $65: Dr customer_deposits:biz1 65 / Cr card_settlement_clearing 65; hold_events captured(65), released(15).
 - Step 2b, same settlement event again: nothing; a duplicate delivery is recorded.
 - Step 3, settled charge reversed: Dr card_settlement_clearing 65 / Cr customer_deposits:biz1 65, linked to the step-2 entry, which is kept.

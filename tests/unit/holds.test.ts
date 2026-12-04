@@ -31,6 +31,18 @@ describe("holdStatus", () => {
     });
   });
 
+  it("stays active after a partial release", () => {
+    const events: HoldEvent[] = [
+      { type: "released", amount: 3000n, effectiveAt: after(hourMs) },
+    ];
+    expect(holdStatus(cardHold, events, after(2 * hourMs))).toEqual({
+      state: "active",
+      remaining: 5000n,
+      captured: 0n,
+      released: 3000n,
+    });
+  });
+
   it("stays active after a partial capture", () => {
     const events: HoldEvent[] = [
       { type: "captured", amount: 3000n, effectiveAt: after(hourMs) },

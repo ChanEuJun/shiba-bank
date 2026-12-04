@@ -82,4 +82,52 @@ describe("verifyStandardWebhook", () => {
       }),
     ).toEqual({ ok: true });
   });
+  it("rejects a missing id, a missing timestamp and a missing signature separately", () => {
+    for (const missing of ["id", "timestamp", "signature"] as const) {
+      expect(verifyStandardWebhook({ ...base, [missing]: null })).toEqual({
+        ok: false,
+        reason: "missing_headers",
+      });
+    }
+  });
+  it("accepts a timestamp exactly at the tolerance in either direction and rejects one second beyond", () => {
+    const ts = Number(base.timestamp);
+    for (const nowSeconds of [ts + 300, ts - 300]) {
+      expect(verifyStandardWebhook({ ...base, nowSeconds })).toEqual({
+        ok: true,
+      });
+    }
+    for (const nowSeconds of [ts + 301, ts - 301]) {
+      expect(verifyStandardWebhook({ ...base, nowSeconds })).toEqual({
+        ok: false,
+        reason: "stale",
+      });
+    }
+  });
+  it("rejects a non-integer timestamp", () => {
+    expect(
+      verifyStandardWebhook({ ...base, timestamp: "1698031907.5" }),
+    ).toEqual({ ok: false, reason: "stale" });
+  });
+  it("checks only v1 entries among several space-separated signatures", () => {
+    const b64 = vector.signature.slice(3);
+    expect(
+      verifyStandardWebhook({
+        ...base,
+        signature: `v2,${b64} v1,AAAA ${vector.signature} v0,${b64}`,
+      }),
+    ).toEqual({ ok: true });
+    expect(
+      verifyStandardWebhook({
+        ...base,
+        signature: `v2,${b64} v0,${b64} ${b64}`,
+      }),
+    ).toEqual({ ok: false, reason: "bad_signature" });
+  });
+  it("strips only a leading whsec_ prefix from a Lithic secret", () => {
+    expect(Buffer.from(lithicKey("AAAAwhsec_AAAA")).toString("base64")).toBe(
+      Buffer.from("AAAAwhsec_AAAA", "base64").toString("base64"),
+    );
+    expect(lithicKey("whsec_AAAA")).toEqual(lithicKey("AAAA"));
+  });
 });

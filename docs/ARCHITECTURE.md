@@ -55,7 +55,7 @@ Each entry carries `source_event_id`, `effective_at` and `created_at`. Relations
 
 ### 2.3 Reservations (outside the ledger)
 
-`holds` (immutable: id, business, source, source_ref, amount, placed_at) plus `hold_events` (append-only: `placed`, `captured(amount)`, `released(amount)`, `expired`), each with an `effective_at`.
+`holds` (immutable: id, business, source, source_ref, amount, placed_at) plus `hold_events` (append-only: `captured(amount)`, `released(amount)`, `expired`), each with an `effective_at`. The `holds` row is the placement.
 
 | Source | Placed when | Ends when |
 |---|---|---|
@@ -181,7 +181,7 @@ created ──► held_for_review ──► submitted ──► settled ("Comple
 7. Commit → 200.
 
 ### 7.2 Real-time card authorisation
-Provider → our decision endpoint → lock the business row → compute `available` → approve if amount ≤ available → insert hold `placed` → commit → respond within the provider's deadline (e.g. Lithic 6s). A later authorisation webhook is matched by the provider's authorisation ID and deduplicated.
+Provider → our decision endpoint → lock the business row → compute `available` → approve if amount ≤ available → insert the `holds` row → commit → respond within the provider's deadline (e.g. Lithic 6s). A later authorisation webhook is matched by the provider's authorisation ID and deduplicated.
 
 ### 7.3 Polling
 On demand, and before each reconciliation run: pull provider event and transaction list APIs. Events we don't have yet go through the **same** pipeline from step 4. This catches missed webhooks, and is required for sandboxes that don't retry.
