@@ -11,7 +11,13 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 [ -f .env ] || { echo "No .env found. Copy .env.example to .env and add your sandbox keys."; exit 1; }
-set -a; . ./.env; set +a
+# Parse KEY=VALUE lines without executing the file; tolerate spaces and quotes.
+while IFS= read -r line || [ -n "$line" ]; do
+  case "$line" in ''|\#*) continue ;; esac
+  key=$(printf '%s' "${line%%=*}" | tr -d '[:space:]')
+  val=$(printf '%s' "${line#*=}" | sed -E 's/^[[:space:]]+//; s/[[:space:]]+$//; s/^"(.*)"$/\1/; s/^'"'"'(.*)'"'"'$/\1/')
+  case "$key" in LITHIC_API_KEY|LITHIC_ENV|INCREASE_API_KEY|INCREASE_ENV) export "$key=$val" ;; esac
+done < .env
 
 ONLY=${1:-all}
 mkdir -p evidence
