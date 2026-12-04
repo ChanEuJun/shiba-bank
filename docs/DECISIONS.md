@@ -97,3 +97,47 @@ Decision: shared by outbound payments and funding pulls: `created → held_for_r
 Options considered: a `finalized` state set by a scheduled job.
 Why: ACH can be returned after completion, and calculating the window on read avoids a background job.
 Assumption(s) recorded: a 2-banking-day return window for the codes we simulate (R01, R02, R03, R29).
+
+## 2026-12-04 — Funds availability
+Decision: inbound ACH credits (push) become available at settlement. Funding pulls are recorded at settlement but become available only after the return window (settlement + 2 banking days). The UI shows "arriving, spendable <date>".
+Options considered: pulls available at settlement; tiered (first $X at once, rest after the window).
+Why: a pull can come back as R01 after it was spent, leaving a negative balance the bank absorbs. Tiered availability is realistic for established accounts but is one more rule to explain.
+Assumption(s) recorded: electronic credits made available at settlement meet funds-availability rules (Reg CC wording to be confirmed before quoting it). The scenario's opening $500 is a push.
+
+## 2026-12-04 — Simulated clock for test accounts
+Decision: accounts created through the scenario API carry a `clock_offset` that ops can advance (labelled SIMULATED). Our time-based rules (availability, hold expiry, return windows) use `account_now()`. Provider `occurred_at` and our `received_at` stay real, and `effective_at` uses account time. Normal accounts have offset 0.
+Options considered: real time only; backdating provider events.
+Why: the scenario needs "two days later", and sandboxes set their own timestamps.
+Assumption(s) recorded: none.
+
+## 2026-12-04 — When outbound payments hit the balance
+Decision: while created / held_for_review, a reservation (hold mechanism, source `ach_out`) reduces available only. On submission: Dr customer_deposits / Cr ach_clearing, and the reservation is released. Settlement only changes the status. A return is a new linked credit, available immediately. Cancelling during review releases the reservation and writes no entry.
+Options considered: debit at creation; debit at settlement.
+Why: the same rule as cards: a promise moves no money, sending it does.
+Assumption(s) recorded: none.
+
+## 2026-12-04 — Corrections: maker-checker
+Decision: corrections are new adjusting entries with a reason, maker and checker. Two seeded ops users. The server refuses approval by the maker. "Replay missed event" and "mark as explained" go through the same queue and need one ops user.
+Options considered: a separate approver role; owner acknowledgement.
+Why: reviewers can see both a successful approval and a refused self-approval.
+Assumption(s) recorded: none.
+
+## 2026-12-04 — Discrepancies on demand
+Decision: two fault switches, on test accounts only, written to the audit log and labelled SIMULATED FAULT. "Drop next webhook" produces a missing-internally break, resolved by replay. "Skew next posting by $X" produces an amount mismatch, resolved by a maker-checker correction.
+Options considered: changing provider sandbox objects after the fact.
+Why: the video needs both kinds of break on demand. The skew switch also demonstrates the correction flow.
+Assumption(s) recorded: none.
+
+## 2026-12-04 — Card lifecycle and integrity defaults
+Decision:
+- The first settlement consumes the hold and releases the rest. A later settlement with a new event ID is a real split shipment and posts as another debit.
+- A settlement larger than the hold posts anyway. If available goes negative, an over-settlement break is flagged.
+- Holds expire after 7 days, calculated on read; a provider expiry event also releases the hold.
+- An authorisation reversal releases the hold and writes no entry. A settled-charge reversal is a new linked credit, available immediately.
+- A force post (settlement with no authorisation) posts and is flagged. A reversal that arrives before its settlement is parked.
+- `SELECT … FOR UPDATE` on the customer account row in every path that reduces available.
+- Deduplication on the provider event ID. The same ID with a different payload hash is flagged as a conflict and not applied.
+- Clearing balances stand for money owed to or from the network. Daily network netting is left out.
+Options considered: see the architecture spec, areas B, E and F.
+Why: these are the standard card-issuer behaviours, and each edge case is either handled or visible to ops.
+Assumption(s) recorded: 7-day hold expiry; reversal credits are available immediately.
