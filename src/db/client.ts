@@ -21,7 +21,6 @@ export function db() {
   return drizzle(pool(), { schema });
 }
 
-/** Run `fn` in one transaction. Money paths use this with hand-written SQL. */
 export async function tx<T>(fn: (c: PoolClient) => Promise<T>): Promise<T> {
   const c = await pool().connect();
   try {

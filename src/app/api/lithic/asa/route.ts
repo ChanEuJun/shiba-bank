@@ -1,10 +1,5 @@
 import { logDelivery, sha256, verifyRequest } from "@/providers/inbound";
 
-/**
- * Lithic Auth Stream Access. Must answer within 6s (Lithic recommends < 3s).
- * M0: verify (once the ASA secret is set), log, approve. M2 replaces the
- * decision with our available-balance check under SELECT ... FOR UPDATE.
- */
 export async function POST(req: Request) {
   const started = Date.now();
   const body = await req.text();

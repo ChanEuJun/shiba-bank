@@ -45,7 +45,6 @@ export async function logDelivery(d: {
   );
 }
 
-/** Verify a Standard Webhooks request from its headers and raw body. */
 export function verifyRequest(
   provider: Provider | "lithic_asa",
   req: Request,

@@ -6,7 +6,6 @@ import {
   verifyStandardWebhook,
 } from "@/core/webhook-signature";
 
-// Test vector published in Lithic's Events API docs.
 const vector = {
   secret: "whsec_aDeFC3Zn55XB3PDD2zF0JP9cyrDHdV/18VOmkTcuyto=",
   id: "65a9dad4-1b60-4686-83fd-65b25078a4b4",
@@ -14,6 +13,7 @@ const vector = {
   body: '{"acquirer_fee":0,"amount":2000,"authorization_amount":2000}',
   signature: "v1,OGBiqPtc/O2sWacUsuS4pvTdfFBv6dqxYX/4UFzrbGk=",
 };
+
 const base = {
   id: vector.id,
   timestamp: vector.timestamp,

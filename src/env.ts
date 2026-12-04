@@ -1,6 +1,5 @@
 import { z } from "zod";
 
-/** Server-only configuration, validated once. Values are never logged. */
 const schema = z.object({
   DATABASE_URL: z.string().url(),
   LITHIC_API_KEY: z.string().min(1).optional(),
@@ -20,7 +19,6 @@ export function env(): Env {
   if (!cached) {
     const parsed = schema.safeParse(process.env);
     if (!parsed.success) {
-      // Report which variables are wrong, never their values.
       const names = parsed.error.issues.map((i) => i.path.join(".")).join(", ");
       throw new Error(`Invalid environment: ${names}`);
     }

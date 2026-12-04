@@ -6,10 +6,6 @@ import {
   verifyRequest,
 } from "@/providers/inbound";
 
-/**
- * M0: verify, store the raw event once, log every delivery. Posting to the
- * ledger arrives in M1 (same transaction as the insert).
- */
 export async function POST(
   req: Request,
   ctx: RouteContext<"/api/webhooks/[provider]">,
@@ -17,7 +13,6 @@ export async function POST(
   const { provider } = await ctx.params;
   if (provider !== "lithic" && provider !== "increase")
     return new Response(null, { status: 404 });
-
   const body = await req.text();
   const hash = sha256(body);
   const eventId = req.headers.get("webhook-id");
@@ -35,7 +30,6 @@ export async function POST(
     });
     return new Response(null, { status: 401 });
   }
-
   let payload: {
     event_type?: string;
     category?: string;
@@ -56,7 +50,6 @@ export async function POST(
   }
   const eventType = payload.event_type ?? payload.category ?? "unknown";
   const occurredAt = payload.created ?? payload.created_at ?? null;
-
   const inserted = await pool().query(
     `INSERT INTO provider_events (provider, event_id, event_type, payload, payload_sha256, occurred_at)
      VALUES ($1,$2,$3,$4,$5,$6) ON CONFLICT (provider, event_id) DO NOTHING`,

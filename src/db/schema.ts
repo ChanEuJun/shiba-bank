@@ -8,12 +8,11 @@ import {
   uniqueIndex,
 } from "drizzle-orm/pg-core";
 
-/** Every event a provider has told us about, stored raw. One row per (provider, event_id). */
 export const providerEvents = pgTable(
   "provider_events",
   {
     id: bigserial("id", { mode: "bigint" }).primaryKey(),
-    provider: text("provider").notNull(), // lithic | increase
+    provider: text("provider").notNull(),
     eventId: text("event_id").notNull(),
     eventType: text("event_type").notNull(),
     payload: jsonb("payload").notNull(),
@@ -28,15 +27,14 @@ export const providerEvents = pgTable(
   ],
 );
 
-/** Every inbound delivery attempt, including rejected and duplicate ones. Append-only. */
 export const webhookDeliveries = pgTable(
   "webhook_deliveries",
   {
     id: bigserial("id", { mode: "bigint" }).primaryKey(),
     provider: text("provider").notNull(),
-    channel: text("channel").notNull(), // webhook | asa | poll
+    channel: text("channel").notNull(),
     eventId: text("event_id"),
-    outcome: text("outcome").notNull(), // accepted | duplicate | conflict | rejected_signature | rejected_stale | malformed
+    outcome: text("outcome").notNull(),
     payloadSha256: text("payload_sha256"),
     detail: text("detail"),
     receivedAt: timestamp("received_at", { withTimezone: true })
