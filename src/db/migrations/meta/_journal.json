@@ -15,6 +15,27 @@
       "when": 1796416375086,
       "tag": "0001_append_only",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796421780787,
+      "tag": "0002_opposite_scrambler",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796421781328,
+      "tag": "0003_ledger_invariants",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796426369189,
+      "tag": "0004_ledger_hardening",
+      "breakpoints": true
     }
   ]
 }
