@@ -43,11 +43,28 @@ function comments(path: string, text: string): number[] {
   return [...found].sort((a, b) => a - b);
 }
 
+function arrowConstants(path: string, text: string): number[] {
+  const source = ts.createSourceFile(path, text, ts.ScriptTarget.Latest, true);
+  return source.statements.flatMap((statement) => {
+    if (!ts.isVariableStatement(statement)) return [];
+    return statement.declarationList.declarations
+      .filter(
+        (d) =>
+          d.initializer !== undefined &&
+          (ts.isArrowFunction(d.initializer) ||
+            ts.isFunctionExpression(d.initializer)),
+      )
+      .map((d) => source.getLineAndCharacterOfPosition(d.getStart()).line + 1);
+  });
+}
+
 const problems: string[] = [];
 for (const path of roots.flatMap((r) => files(r))) {
   const text = readFileSync(path, "utf8");
   for (const line of comments(path, text))
     problems.push(`${path}:${line} comment`);
+  for (const line of arrowConstants(path, text))
+    problems.push(`${path}:${line} top-level function must be a declaration`);
   if (path.startsWith("src/core/")) {
     text.split("\n").forEach((l, i) => {
       for (const re of coreBanned)

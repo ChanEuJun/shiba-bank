@@ -21,8 +21,9 @@ export function keysFor(provider: Provider | "lithic_asa"): Uint8Array[] {
   return secrets.filter((s): s is string => !!s).map(toKey);
 }
 
-export const sha256 = (s: string) =>
-  createHash("sha256").update(s).digest("hex");
+export function sha256(text: string): string {
+  return createHash("sha256").update(text).digest("hex");
+}
 
 export async function logDelivery(d: {
   provider: string;

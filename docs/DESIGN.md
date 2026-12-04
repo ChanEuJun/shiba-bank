@@ -39,9 +39,8 @@ These rules work the way Revolut's do.
 
 ## Type
 
-- The user asked for **Urbanist**. However, Urbanist has no tabular figures: its digits vary in width (checked from the font file), so amounts in columns would not line up.
-- Urbanist is therefore used for headings and the wordmark only.
-- Body text, amounts, tables and IDs are set in Geist, which corgi.com also uses, with `font-variant-numeric: tabular-nums`. Provider IDs and hashes use Geist Mono.
+- **Geist** everywhere, as on corgi.com. Amounts use `font-variant-numeric: tabular-nums` so columns line up. Provider IDs and hashes use Geist Mono.
+- Urbanist was considered and dropped: its digits vary in width (checked from the font file), so amounts in columns would not line up.
 - Type scale: 13 / 14 / 16 / 20 / 28 / 40 px. Headings use slight negative tracking (−0.015em), as corgi.com does.
 
 ## Sandbox marker

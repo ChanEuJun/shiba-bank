@@ -144,8 +144,14 @@ After step 3: `card_settlement_clearing` nets to 0. Both the original $65 settle
 ```
 created ──► held_for_review ──► submitted ──► settled ("Completed") ──► returned
    │               │                 │
-   └──► failed     └──► cancelled    └──► returned (before settlement: status only, no entry)
+   └──► failed     └──► cancelled    └──► returned (before settlement)
 ```
+- A return before settlement posts no entry for a **funding pull** (nothing was credited yet). An **outbound payment** posts `ach_out_returned`, because its debit was posted at submission.
+- Out-of-order delivery (DECISIONS, "Out-of-order events are normal"):
+  - **Catch-up.** If the target state is reachable forward, we walk the shortest path and apply every step's effects. Steps we never saw an event for are marked `inferred` on the trail, e.g. `settled` arriving at `created` goes through an inferred `submitted`.
+  - **Stale.** If the current state is reachable *from* the target (the event is for an earlier step, even after a terminal state), it is a no-op.
+  - **Parked.** Anything else is parked for ops.
+  - Whatever order a transfer's events arrive in, the final state and net balance change are the same (property-tested). For a funding pull whose `returned` arrives before `settled`, the entries differ from in-order delivery (no credit then reversal), but the net is identical.
 - `held_for_review`: payment defence (§9). Outbound only.
 - `settled` isn't final. "Returnable until" = `settled_at` + 2 banking days, calculated on read.
 - Funding pull, once settled: recorded straight away, spendable at `available_at`.

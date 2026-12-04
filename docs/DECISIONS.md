@@ -225,13 +225,13 @@ Why: it works now, and a deploy only happens after CI is green.
 Assumption(s) recorded: none.
 
 ## 2026-12-04 — Out-of-order events are normal
-Decision: The event processor never assumes delivery order. Each provider event drives an idempotent transition on the object it names (an ACH transfer, a card transaction). A transition that is not allowed from the current state is parked for review, and a late "created" after "updated" is a no-op.
+Decision: The event processor never assumes delivery order. Each provider event drives an idempotent transition on the object it names (an ACH transfer, a card transaction). An event for a later state catches up along the shortest path in the state diagram, applying each step's effects and marking skipped steps `inferred`. An event for an earlier state is stale, a no-op, even after a terminal state. Anything else is parked for review.
 Options considered: buffering and reordering events by `occurred_at`.
-Why: Increase delivered `.updated` before `.created` in our first live test. Idempotent transitions are simpler than reordering and also cover duplicates.
+Why: Increase delivered `.updated` before `.created` in our first live test. Idempotent transitions are simpler than reordering and also cover duplicates. Catch-up matters because a dropped webhook (or our fault switch) would otherwise leave a transfer stuck, since polling reports the same later state.
 Assumption(s) recorded: none.
 
 ## 2026-12-04 — Design direction
-Decision: The look follows corgi.com's palette: warm off-white, near-black ink, dark buttons, and an orange accent used sparingly. Money colours work the way Revolut's do: money in is green with "+", money out is ink with "−", held is striped orange, arriving is dashed slate, and red is used only for problems. Urbanist is used for headings, and Geist with tabular figures for body text and amounts. There is a thin sandbox marker at the top of every page. The owner app is spacious and plain. The ops console is dense, and its centrepiece is the transaction trail: every stage of a transaction (provider event, decision, journal entries, balances after, evidence) shown step by step for an auditor. Light mode only, desktop only, polish over breadth. Full detail is in docs/DESIGN.md.
-Options considered: a custom muted-amber palette; Urbanist for all text; an "explain this number" drawer in the owner app.
-Why: The palette matches the company we are building for. Urbanist has no tabular figures, so amounts in columns would not line up. Owners do not need ledger detail; auditors do.
+Decision: The look follows corgi.com's palette: warm off-white, near-black ink, dark buttons, and an orange accent used sparingly. Money colours work the way Revolut's do: money in is green with "+", money out is ink with "−", held is striped orange, arriving is dashed slate, and red is used only for problems. Geist is used throughout, with tabular figures for amounts. There is a thin sandbox marker at the top of every page. The owner app is spacious and plain. The ops console is dense, and its centrepiece is the transaction trail: every stage of a transaction (provider event, decision, journal entries, balances after, evidence) shown step by step for an auditor. Light mode only, desktop only, polish over breadth. Full detail is in docs/DESIGN.md.
+Options considered: a custom muted-amber palette; Urbanist (no tabular figures, so amounts in columns would not line up); an "explain this number" drawer in the owner app.
+Why: The palette and font match the company we are building for. Owners do not need ledger detail; auditors do.
 Assumption(s) recorded: none.

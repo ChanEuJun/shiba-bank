@@ -9,7 +9,8 @@ Rules every change follows, human or agent. `pnpm lint` and `pnpm check` enforce
 4. No `any`, no non-null `!`, no `as` casts on money or provider data (parse with Zod at the boundary instead). Exhaustive `switch` on unions, ending in a `never` check.
 5. Named exports only. Files are `kebab-case.ts`. One module, one test file: `src/core/x.ts` → `tests/unit/x.test.ts`.
 6. Errors that callers handle are returned as values (`{ ok: false, reason }`) with a string-literal union of reasons. Throw only for programmer errors.
-7. Tests describe behaviour in plain sentences (`it("releases the remainder when the clearing is smaller than the hold")`). Invariants from ARCHITECTURE §10 get a `fast-check` property test.
+7. Top-level functions are `function` declarations, never `const f = () =>` (enforced). Arrow functions are fine inline (callbacks, small local helpers).
+8. Tests describe behaviour in plain sentences (`it("releases the remainder when the clearing is smaller than the hold")`). Invariants from ARCHITECTURE §10 get a `fast-check` property test.
 
 ## Vocabulary
 
