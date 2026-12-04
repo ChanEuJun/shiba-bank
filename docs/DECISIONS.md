@@ -141,3 +141,9 @@ Decision:
 Options considered: see the architecture spec, areas B, E and F.
 Why: these are the standard card-issuer behaviours, and each edge case is either handled or visible to ops.
 Assumption(s) recorded: 7-day hold expiry; reversal credits are available immediately.
+
+## 2026-12-04 — Architecture approved (phase 1 closed)
+Decision: `docs/ARCHITECTURE.md` approved as written, including every DEFAULT in §9: TOTP step-up, 24h payee cooling-off, no Postgres RLS (scoping by business_id plus IDOR tests), the scope table, and subscription collections as the debrief's "left out" answer.
+Options considered: see §9.
+Why: the defaults follow from the decisions above. Stack choice (TypeScript-only vs Python API + React) and a VERIFICATION.md were raised and deferred to phase 3.
+Assumption(s) recorded: as listed in ARCHITECTURE.md §11.

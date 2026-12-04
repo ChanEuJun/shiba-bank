@@ -2,7 +2,7 @@
 
 > Track 3 · Neobank (business banking). Phase 1 output, 2026-12-04.
 > Every decision here has a dated entry in [`DECISIONS.md`](./DECISIONS.md).
-> Sections marked **DEFAULT, strike if you disagree** are recommendations awaiting one review pass.
+> Approved 2026-12-04, including all §9 defaults.
 
 ---
 
