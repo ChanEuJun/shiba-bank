@@ -195,3 +195,25 @@ Decision: we keep posting funding pulls at settlement. Reconciliation treats an 
 Options considered: post pulls at submission to match Increase.
 Why: posting at submission would count money that hasn't arrived and can still be returned, weakening the availability story.
 Assumption(s) recorded: none.
+
+## 2026-12-04 — Hosting and database
+Decision: Vercel (Hobby) for the Next.js app, Neon (free) for Postgres, using the pooled driver with full transactions. The scheduled poll runs as a GitHub Actions workflow every ~10 minutes calling `/api/cron/poll`. CI runs tests against a Postgres service container, never the deployed database.
+Options considered: Railway (always on, but runs on trial credit that may expire while reviewers test); Fly.io (more setup, smaller free allowance).
+Why: free with no time limit. Serverless cold starts (~1s) are well inside Lithic's 6s ASA deadline. Vercel Hobby cron only runs daily, so Actions provides the schedule.
+Assumption(s) recorded: none.
+
+## 2026-12-04 — Login and step-up auth
+Decision: Better Auth, with users and sessions in our Postgres, roles, and TOTP two-factor. Step-up for payments = a server-side TOTP check when a payment is created (or `otplib` against the stored secret if the plugin can't do it per action).
+Options considered: Clerk (managed, but user data is held by a third party); writing our own.
+Why: no third-party account, demo users come from our seed script, and no hand-written auth to defend.
+Assumption(s) recorded: none.
+
+## 2026-12-04 — Code layout, data access, UI, tooling
+Decision:
+- One Next.js app: `src/core` (pure money logic), `src/db` (schema, migrations, money SQL), `src/providers/{lithic,increase,fake}`, `src/app`.
+- Drizzle for schema and ordinary queries; hand-written SQL for locking, posting and balance queries; database grants and immutability triggers in plain SQL migrations. Zod at every API and webhook boundary.
+- UI: shadcn/ui + Tailwind, TanStack Table, Recharts, lucide. Design direction set at the end of M0.
+- Tooling: pnpm, Biome, strict TypeScript, Vitest (with real Postgres), fast-check, Playwright, GitHub Actions CI, pino with redaction, Vercel environment variables with two webhook secrets for rotation.
+Options considered: a Turborepo monorepo; an ORM for every query; Mantine or MUI.
+Why: the smallest setup that keeps money logic testable in isolation and every money query visible.
+Assumption(s) recorded: none.
