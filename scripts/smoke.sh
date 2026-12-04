@@ -76,7 +76,7 @@ if [ "$ONLY" = all ] || [ "$ONLY" = increase ]; then
   ok "inbound $(jq -r .id <<<"$r") status=$(jq -r .status <<<"$r") amount=$(jq -r .amount <<<"$r")"
 
   new_ach() { # amount(cents, negative = debit) descriptor
-    call increase POST /ach_transfers "{\"account_id\":\"$ACCOUNT_ID\",\"amount\":$1,\"routing_number\":\"$EXT_ROUTING\",\"account_number\":\"$EXT_ACCOUNT\",\"company_name\":\"Shiba Smoke Co\",\"individual_name\":\"Fictional Counterparty LLC\",\"company_entry_description\":\"$2\",\"standard_entry_class_code\":\"corporate_credit_or_debit\"}"
+    call increase POST /ach_transfers "{\"account_id\":\"$ACCOUNT_ID\",\"amount\":$1,\"routing_number\":\"$EXT_ROUTING\",\"account_number\":\"$EXT_ACCOUNT\",\"company_name\":\"Shiba Smoke Co\",\"individual_name\":\"Fictional Vendor LLC\",\"company_entry_description\":\"$2\",\"standard_entry_class_code\":\"corporate_credit_or_debit\"}"
   }
   sim() { call increase POST "/simulations/ach_transfers/$1/$2" "${3:-}"; }
   status() { jq -r .status <<<"$(call increase GET "/ach_transfers/$1")"; }
