@@ -1,0 +1,31 @@
+Shiba Bank sandbox smoke test — 2026-12-04T20:02:42Z
+
+════ INCREASE (ACH) ════
+
+── I1 Create business account
+  ✓ account sandbox_account_3spforbnytyynutzxwhe status=open
+
+── I2 Create account number (for inbound ACH)
+  ✓ account_number sandbox_account_number_n08szpbofz811zu0wxvs
+
+── I3 Simulate inbound ACH credit $500 (push funding)
+  ✓ inbound sandbox_inbound_ach_transfer_i8sobl2dljnqlageaxn7 status=accepted amount=50000
+
+── I4 Funding pull: ACH debit $100 → submit → settle
+  ✗ POST /ach_transfers -> HTTP 400
+{
+  "status": 400,
+  "type": "invalid_parameters_error",
+  "title": "Your request contains invalid parameters.",
+  "detail": "The following errors were present:\n  individual_name: Maximum length is 22. Your data is 26 characters long.;   statement_descriptor: At least one of `statement_descriptor` or `individual_name` must be specified.",
+  "errors": [
+    {
+      "field": "individual_name",
+      "message": "Maximum length is 22. Your data is 26 characters long."
+    },
+    {
+      "field": "statement_descriptor",
+      "message": "At least one of `statement_descriptor` or `individual_name` must be specified."
+    }
+  ]
+}

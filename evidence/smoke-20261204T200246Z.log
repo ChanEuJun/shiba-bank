@@ -1,0 +1,118 @@
+Shiba Bank sandbox smoke test — 2026-12-04T20:02:46Z
+
+════ INCREASE (ACH) ════
+
+── I1 Create business account
+  ✓ account sandbox_account_jezcp1klpwzqnexlwxe6 status=open
+
+── I2 Create account number (for inbound ACH)
+  ✓ account_number sandbox_account_number_yr07yjfuxmcmj4b88wkv
+
+── I3 Simulate inbound ACH credit $500 (push funding)
+  ✓ inbound sandbox_inbound_ach_transfer_un4guhu5955osxor2yx4 status=accepted amount=50000
+
+── I4 Funding pull: ACH debit $100 → submit → settle
+  ✓ created sandbox_ach_transfer_zermsmdm2bxpougycqkl status=pending_submission
+  ✓ submitted → submitted
+  ✓ settled → submitted
+
+── I4b PROBE: return the pull AFTER settlement with R01 (our design's 'spent, then bounced')
+  ✓ returned after settle → returned
+
+── I5 Funding pull B: ACH debit $40 → submit → return R01 (before settlement)
+  ✓ created sandbox_ach_transfer_od8bbar09l7yf8gkpm8u
+  ✓ submitted
+  ✓ returned → returned
+
+── I6 Outbound payment: ACH credit $50 → submit → settle
+  ✓ created sandbox_ach_transfer_hgbnkxr7vsl87fwz8ucw status=pending_submission
+  ✓ submitted → submitted
+  ✓ settled → submitted
+
+── I6b PROBE: return the outbound payment AFTER settlement with R03 (no account)
+  ✓ returned after settle → returned
+
+── I7 Reconciliation sources: transactions, pending transactions, events, balance
+  · txn sandbox_transaction_xa64keodhs3562tf5wph 5000 ach_transfer_return — Shiba Smoke Co Fictional Vendor LLC
+  · txn sandbox_transaction_dl74ftgsr0xh6y8an1ob -5000 ach_transfer_intention — Shiba Smoke Co Fictional Vendor LLC
+  · txn sandbox_transaction_o4hg84926dxxq3dxlo9k -4000 ach_transfer_return — Shiba Smoke Co Fictional Vendor LLC
+  · txn sandbox_transaction_7xdyycucj7p5gdz37z6r 4000 ach_transfer_intention — Shiba Smoke Co Fictional Vendor LLC
+  · txn sandbox_transaction_51w38o9kv49byna5uqrd -10000 ach_transfer_return — Shiba Smoke Co Fictional Vendor LLC
+  · txn sandbox_transaction_rc5d3o2z5jf7qe9b6c0m 10000 ach_transfer_intention — Shiba Smoke Co Fictional Vendor LLC
+  · txn sandbox_transaction_s7ruuyi1tavmzuoeqkvz 50000 inbound_ach_transfer — QQNGDLSHJH
+  · event sandbox_event_001m91aea215x9gy5x53149jyz6 transaction.created → sandbox_transaction_xa64keodhs3562tf5wph
+  · event sandbox_event_001m91aea14xm7y347n2k83gc6w ach_transfer.updated → sandbox_ach_transfer_hgbnkxr7vsl87fwz8ucw
+  · event sandbox_event_001m91ae8eyvc49cb90cwkrgfkx transaction.created → sandbox_transaction_dl74ftgsr0xh6y8an1ob
+  · event sandbox_event_001m91ae8edgvr52ygj1wvfx44r pending_transaction.updated → sandbox_pending_transaction_enlmwwrfarpmg4gk1f1e
+  · event sandbox_event_001m91ae8a4w6rgshcffwtbgqsj ach_transfer.updated → sandbox_ach_transfer_hgbnkxr7vsl87fwz8ucw
+  · event sandbox_event_001m91ae85qqaek196b0b8r4exs ach_transfer.updated → sandbox_ach_transfer_hgbnkxr7vsl87fwz8ucw
+  · event sandbox_event_001m91ae6ytazx1ces0d8r9dxhx ach_transfer.updated → sandbox_ach_transfer_hgbnkxr7vsl87fwz8ucw
+  · event sandbox_event_001m91ae5wrpd32zp2y1wz4ybfz pending_transaction.created → sandbox_pending_transaction_enlmwwrfarpmg4gk1f1e
+  · event sandbox_event_001m91ae5vgf2060brhrm62k4dh ach_transfer.created → sandbox_ach_transfer_hgbnkxr7vsl87fwz8ucw
+  · event sandbox_event_001m91ae4qxwgp07x7y0619nk80 transaction.created → sandbox_transaction_o4hg84926dxxq3dxlo9k
+  · event sandbox_event_001m91ae4qkrd1qm3719qa0xfm9 pending_transaction.updated → sandbox_pending_transaction_l4eprwbjsspcrd2mgsbj
+  · event sandbox_event_001m91ae4pdy37ebrf55qe7p82m ach_transfer.updated → sandbox_ach_transfer_od8bbar09l7yf8gkpm8u
+  · event sandbox_event_001m91ae4mgnd9nqr4as7nckzx8 pending_transaction.created → sandbox_pending_transaction_l4eprwbjsspcrd2mgsbj
+  · event sandbox_event_001m91ae4kwxadb5jrzzbd9ay54 transaction.created → sandbox_transaction_7xdyycucj7p5gdz37z6r
+  · event sandbox_event_001m91ae4ksqgfk9n8mx7xp1gnw pending_transaction.updated → sandbox_pending_transaction_ulzcnau7q74of2ev8xpe
+  · event sandbox_event_001m91ae4jc99ndj90wnkehe3ys ach_transfer.updated → sandbox_ach_transfer_od8bbar09l7yf8gkpm8u
+  · event sandbox_event_001m91ae3trke4tx6q50x6gs5qm ach_transfer.updated → sandbox_ach_transfer_od8bbar09l7yf8gkpm8u
+  · event sandbox_event_001m91ae39r5pn3rqcj6xzk090s pending_transaction.created → sandbox_pending_transaction_ulzcnau7q74of2ev8xpe
+  · event sandbox_event_001m91ae38y2b6pgrt4g8bcptk4 ach_transfer.created → sandbox_ach_transfer_od8bbar09l7yf8gkpm8u
+  · event sandbox_event_001m91ae24axpx2kxe2d1e2vvyg transaction.created → sandbox_transaction_51w38o9kv49byna5uqrd
+  · event sandbox_event_001m91ae2353jax6bbyfepypxrt ach_transfer.updated → sandbox_ach_transfer_zermsmdm2bxpougycqkl
+  · event sandbox_event_001m91ae0ejhjmcqwmfg85j65d4 pending_transaction.updated → sandbox_pending_transaction_um530h58u3a9wrkf6sbf
+  · event sandbox_event_001m91ae0cvptkjkrch5pejy3qx pending_transaction.created → sandbox_pending_transaction_um530h58u3a9wrkf6sbf
+  · event sandbox_event_001m91ae0ca21gdqe3m6h164p9t transaction.created → sandbox_transaction_rc5d3o2z5jf7qe9b6c0m
+  · event sandbox_event_001m91ae0bxe3a02k4qhm01r6ph pending_transaction.updated → sandbox_pending_transaction_xrjbu5wuddtv32itzlex
+  · event sandbox_event_001m91ae0a8kfp8nweg73hp6748 ach_transfer.updated → sandbox_ach_transfer_zermsmdm2bxpougycqkl
+  · event sandbox_event_001m91ae09vdd2qrsrjb34pmtgm ach_transfer.updated → sandbox_ach_transfer_zermsmdm2bxpougycqkl
+  · event sandbox_event_001m91adzha97rzsn8nwvevp8g6 ach_transfer.updated → sandbox_ach_transfer_zermsmdm2bxpougycqkl
+  · event sandbox_event_001m91adyn2gy21mqvcxx3hxhj8 pending_transaction.created → sandbox_pending_transaction_xrjbu5wuddtv32itzlex
+  · event sandbox_event_001m91adykmnjhzakqhv4y0w92d ach_transfer.created → sandbox_ach_transfer_zermsmdm2bxpougycqkl
+  ✓ provider balance: current=50000 available=50000
+
+════ LITHIC (cards) ════
+
+── L1 Create virtual card
+  ✓ card f0b86e38-31f0-48c6-a313-d57b627b0620 last_four=7325 state=OPEN
+
+── L2 Scenario: authorise $80
+  ✓ authorisation 31c1fd0d-79d8-459e-84d3-da75a78c30b4
+  · txn 31c1fd0d-79d8-459e-84d3-da75a78c30b4 status=PENDING result=APPROVED amount=8000 settled=0
+      event AUTHORIZATION amount=8000 result=APPROVED
+
+── L3 Scenario: clear for $65 (less than the hold)
+  ✓ cleared
+  · txn 31c1fd0d-79d8-459e-84d3-da75a78c30b4 status=SETTLED result=APPROVED amount=6500 settled=6500
+      event AUTHORIZATION amount=8000 result=APPROVED
+      event CLEARING amount=6500 result=APPROVED
+
+── L4 Scenario: reverse the settled charge (simulate return $65)
+  ✓ return transaction 66c88505-9c27-47c3-aa76-44df76bf94ac (check: is it linked to 31c1fd0d-79d8-459e-84d3-da75a78c30b4, or standalone?)
+  · txn 66c88505-9c27-47c3-aa76-44df76bf94ac status=SETTLED result=APPROVED amount=-6500 settled=-6500
+      event RETURN amount=-6500 result=APPROVED
+
+── L5 PROBE: two clearings on one authorisation (split shipment, B1)
+  ✓ first clearing $10
+  ✓ second clearing $10
+  · txn 4ba566c7-9f24-4241-894a-e336b08299b5 status=SETTLED result=APPROVED amount=2000 settled=2000
+      event AUTHORIZATION amount=3000 result=APPROVED
+      event CLEARING amount=1000 result=APPROVED
+      event CLEARING amount=1000 result=APPROVED
+
+── L6 Authorisation void before settlement (B4)
+  ✓ voided
+  · txn 5b39195f-6c1e-4d56-8cfe-bf4612bcd750 status=PENDING result=APPROVED amount=2000 settled=0
+      event AUTHORIZATION amount=2000 result=APPROVED
+
+── L7 Reconciliation source: events list
+  · event msg_3N1VXGDVGzqEtrsZKW5rH0plCxD card_transaction.updated 2026-12-04T20:03:17.952Z
+  · event msg_3N1VX3ADJ5OlswTSVJ4PtIFducp card_transaction.updated 2026-12-04T20:03:16.260Z
+  · event msg_3N1VWnOfpkyMIb6EBNgHtue9dC3 card_transaction.updated 2026-12-04T20:03:14.236Z
+  · event msg_3N1VWUWA7m8b5rOMslKD1SOxd67 card_transaction.updated 2026-12-04T20:03:11.828Z
+  · event msg_3N1VWB7lpviN3sPDbhkDPF4AlA7 card_transaction.updated 2026-12-04T20:03:09.328Z
+  · event msg_3N1VVneZNGweo6ZTTXgnhQjdZaZ card_transaction.updated 2026-12-04T20:03:06.312Z
+  · event msg_3N1VVUwVbljQg8jh6nHHxeccgON card.created 2026-12-04T20:03:03.928Z
+
+Done. Log saved to evidence/smoke-20261204T200246Z.log
