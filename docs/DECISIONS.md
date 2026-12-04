@@ -177,3 +177,9 @@ Decision: provider account balances are not shown. Reconciliation is per transac
 Options considered: showing provider balances next to ours.
 Why: Increase only sees ACH money and Lithic only sees card money, so neither balance can equal our recorded balance, and showing them would confuse reviewers.
 Assumption(s) recorded: none.
+
+## 2026-12-04 — Language and verification
+Decision: TypeScript everywhere (Next.js for UI and API, Postgres, raw SQL on the money paths). Add `docs/VERIFICATION.md` mapping each risk to its check and evidence, with CI from the first commit of code. Hosting, libraries and auth provider are still open (phase 3).
+Options considered: Python FastAPI backend + React frontend (strongest language for the author, excellent property testing, but two deploys and an API contract: about 3–4 hours more); Python full-stack (UI would not meet the bar); C++ (no web tooling, memory-safety risk).
+Why: one language and one deploy matter most in 48 hours, and the UI will be judged. Money correctness lives in SQL transactions, constraints and locks, whatever the app language.
+Assumption(s) recorded: reviewers judge testing and verification process more than individual lines of code.
