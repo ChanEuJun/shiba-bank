@@ -183,3 +183,15 @@ Decision: TypeScript everywhere (Next.js for UI and API, Postgres, raw SQL on th
 Options considered: Python FastAPI backend + React frontend (strongest language for the author, excellent property testing, but two deploys and an API contract: about 3–4 hours more); Python full-stack (UI would not meet the bar); C++ (no web tooling, memory-safety risk).
 Why: one language and one deploy matter most in 48 hours, and the UI will be judged. Money correctness lives in SQL transactions, constraints and locks, whatever the app language.
 Assumption(s) recorded: reviewers judge testing and verification process more than individual lines of code.
+
+## 2026-12-04 — Refund matching and entry links
+Decision: relationships between entries (reverses, returns, corrects) live in an append-only `entry_links` table, not in entry columns. A card refund posts its credit immediately. It is then matched to its purchase by card + merchant descriptor + amount ≤ the unrefunded part of the charge, oldest first. One candidate → auto link. Zero or several → `unlinked_refund` break, and ops links it by hand.
+Options considered: ops link every refund by hand; passing the original ID through our scenario API's metadata (makes the demo neat but hides the real problem).
+Why: the smoke test showed Lithic's refund is a separate transaction with nothing linking it to the purchase, as on real card networks. Entries are immutable, so a link found later can't be written into the entry.
+Assumption(s) recorded: descriptor + card + amount is enough to match a refund for this demo; real issuers also use the acquirer reference number (ARN), which isn't modelled.
+
+## 2026-12-04 — Expected timing differences with Increase
+Decision: we keep posting funding pulls at settlement. Reconciliation treats an Increase `ach_transfer_intention` with no matching entry from us, on a transfer not yet settled, as an expected timing difference. It becomes `missing_internally` only after the settlement window. Our `settled` state is read from Increase's settlement details, because Increase has no `settled` status. Polling straight after a call retries briefly, because provider state can lag the simulation call (Lithic void took seconds).
+Options considered: post pulls at submission to match Increase.
+Why: posting at submission would count money that hasn't arrived and can still be returned, weakening the availability story.
+Assumption(s) recorded: none.

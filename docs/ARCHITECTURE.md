@@ -41,10 +41,17 @@ All amounts are positive integer cents (`bigint`) with `currency = 'USD'`. Direc
 | `ach_out_submitted` | Dr `customer_deposits` / Cr `ach_clearing` | Outbound payment sent to the network |
 | `ach_out_returned` | Dr `ach_clearing` / Cr `customer_deposits` | Outbound payment returned (links to `ach_out_submitted`) |
 | `card_settlement` | Dr `customer_deposits` / Cr `card_settlement_clearing` | Card clearing event |
-| `card_reversal` | Dr `card_settlement_clearing` / Cr `customer_deposits` | Settled charge reversed or refunded (links to `card_settlement`) |
+| `card_reversal` | Dr `card_settlement_clearing` / Cr `customer_deposits` | Settled charge reversed or refunded. Posted immediately; linked to its `card_settlement` through `entry_links` (§2.4) |
 | `correction` | Dr/Cr `customer_deposits` ↔ `ops_adjustments` | Approved maker-checker correction (links to the entry it corrects) |
 
-Each entry carries `source_event_id`, `reverses_entry_id` or `corrects_entry_id` where they apply, `effective_at` and `created_at`.
+Each entry carries `source_event_id`, `effective_at` and `created_at`. Relationships between entries (reverses, returns, corrects) live in `entry_links` (§2.4), not in entry columns, because entries are immutable and a link may only be found later.
+
+### 2.4 Entry links
+
+`entry_links` (append-only): `from_entry_id`, `to_entry_id`, `kind` (`reverses` / `returns` / `corrects`), `amount`, `linked_by` (`auto` / ops user), `match_rule`, `created_at`.
+
+- ACH returns and corrections are linked when they are created, because the provider or the correction names the original.
+- **Card refunds are not linked by the network.** Lithic's refund is a separate transaction with no pointer to the purchase. The credit is posted immediately. The matcher then looks for the same card, the same merchant descriptor, and an amount ≤ the unrefunded part of the charge, oldest first. Exactly one candidate → `auto` link. Zero or several → an `unlinked_refund` break, and ops links it by hand (also an append-only row).
 
 ### 2.3 Reservations (outside the ledger)
 
@@ -93,7 +100,7 @@ Starting state: $500 funded by inbound ACH credit (push). "Two days later" = ops
 | — | Clock +2 days | none | none (H1 expires at day 7) | $500 | $80 | $420 |
 | 2 | Clearing for $65 (event E2) | `card_settlement`: Dr customer_deposits 65 / Cr card_settlement_clearing 65 | H1 `captured(65)`, `released(15)` | **$435** | $0 | **$435** |
 | 2b | **E2 delivered again** | **none**: UNIQUE(provider, event_id) conflict; delivery #2 logged as `duplicate` | none | **$435** | $0 | **$435** |
-| 3 | Settled charge reversed | `card_reversal`: Dr card_settlement_clearing 65 / Cr customer_deposits 65, `reverses_entry_id` = step 2 entry | none | **$500** | $0 | **$500** |
+| 3 | Settled charge reversed (Lithic RETURN, a separate transaction) | `card_reversal`: Dr card_settlement_clearing 65 / Cr customer_deposits 65; `entry_links` row `reverses` → step 2 entry (auto-matched: same card, descriptor, amount ≤ unrefunded) | none | **$500** | $0 | **$500** |
 
 After step 3: `card_settlement_clearing` nets to 0. Both the original $65 settlement and its reversal remain in history.
 
@@ -192,7 +199,8 @@ Ops-only, documented with curl examples. `POST /api/sim/accounts` creates a fres
   - `force_post`
   - `negative_balance`
   - `payload_conflict`
-- **Timing:** a provider record dated before our `received_at` window counts as a timing difference, not a break, as long as it falls within a tolerance.
+  - `unlinked_refund`: a card refund that couldn't be matched to exactly one charge
+- **Timing:** expected timing differences are not breaks. (1) A provider record slightly ahead of our `received_at`, within a tolerance. (2) Increase books pulls at submission (`ach_transfer_intention`), but we post at settlement. A provider transaction with no entry from us, on a transfer still unsettled, is `timing`. It becomes `missing_internally` only after the settlement window.
 - **Runs:** on demand from the ops console, and automatically after each poll.
 - **Faults for the demo:** "drop next webhook" leads to `missing_internally` (fixed by replay). "Skew next posting by $X" leads to `amount_mismatch` (fixed by a maker-checker correction).
 
@@ -252,7 +260,7 @@ Ops-only, documented with curl examples. `POST /api/sim/accounts` creates a fres
 4. Active hold amount ≥ 0. Captured + released ≤ placed.
 5. At most one applied `provider_events` row per (provider, event_id).
 6. Every journal entry has exactly one origin: `source_event_id`, an approved correction, or a scenario-API simulation that is labelled as such.
-7. Every reversal, return or correction links to an existing entry. A reversal never exceeds what it reverses.
+7. Every `entry_links` row points at existing entries. Σ linked refunds/returns against an entry never exceed that entry's amount. A refund with no link is always visible as an `unlinked_refund` break.
 8. `available` decisions (approve, create payment) are made while holding the business row lock.
 9. A correction's checker ≠ its maker.
 
