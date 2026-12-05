@@ -17,9 +17,10 @@
 | Card reversal (settled) | Return simulated → webhook → linked credit | Lithic | LIVE |
 | Authorisation void | Void simulated → hold released | Lithic | LIVE |
 | Outbound payment | ACH credit created; submit → settle → return simulated | Increase | LIVE |
-| Payment defence + step-up (TOTP) | Our review hold and TOTP check | — | Our code (no provider) |
+| Payment defence + step-up (TOTP) | — | — | Cut (see SECURITY.md) |
 | Reconciliation | Provider list APIs vs our ledger | Lithic, Increase | LIVE |
-| Missing / mismatched transaction for the demo | "Drop next webhook" / "skew next posting" fault switches | — | SIMULATED FAULT |
+| Missing / mismatched transaction for the demo | "Drop next webhook" / "skew next amount" fault switches | — | SIMULATED FAULT |
+| Maker-checker correction of amount mismatch | — | — | Cut (see DECISIONS.md); mismatch remains visible on `/ops/breaks` |
 | "Two days later" | Per-test-account clock offset | — | SIMULATED |
 | Network netting of clearing accounts | — | — | Not modelled |
 

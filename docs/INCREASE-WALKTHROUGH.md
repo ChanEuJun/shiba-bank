@@ -26,6 +26,13 @@ Self-serve businesses are `is_test=false`. Clock demos stay on ops scenario busi
 3. On owner home, open "Which deposits are not yet spendable?" The pull line shows Spendable with the release instant.
 4. Do not advance the clock on a self-serve business. Use an ops scenario (`is_test=true`) business if you need "two days later" on camera.
 
+## Outbound payment (workflow 3)
+
+1. On a funded owner session, open `/app/payments`.
+2. Submit an ACH credit (amount in cents, payee, routing `110000000`, account number).
+3. Settle then return the transfer in the Increase sandbox (`/simulations/ach_transfers/.../settle` and `.../return`).
+4. Owner activity shows Returned; original debit remains with a linked credit.
+
 ## Optional return after spend
 
 If time allows, spend from pull funds then simulate return R01. Available can go negative and ops can inspect the trail. Prefer a test business for that path.

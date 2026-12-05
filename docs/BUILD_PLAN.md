@@ -20,7 +20,7 @@ Each commit is one reviewable slice: it ships something you can run or see, come
 | C8 ∥ C7 | **Increase live: incoming funds** | Increase adapter; inbound ACH credit (push) and funding pull; "spendable on…" from the banking-day rule | Workflow 1 on screen: funds recorded, with the date they become available; a returned pull after spending shows a negative balance and a break | Sun 05:00 |
 | C9 | **Outbound payment** | Owner "send payment" form with an `Idempotency-Key` (`idempotency_keys` table); Increase transfer; pending → completed / returned shown on the owner side and in the trail; the owner activity gains outbound payment items here (Pending, Completed, Returned) | Workflow 3 live; the same key and body returns the stored response, another body returns 422 | Sun 08:00 |
 | C10 | **Reconciliation and faults** | Polling of provider list APIs through the same pipeline; `recon_runs`, `recon_breaks`, `fault_switches`; "drop next webhook" and "skew next posting"; breaks queue; replay | Workflow 5: a dropped webhook shows as `missing_internally` and replay clears it; a skewed posting shows as `amount_mismatch` | Sun 10:00 |
-| C11 | **Maker-checker corrections** | `corrections` and `audit_log` tables; ops-alice proposes, ops-bob approves; a correction entry linked to the entry it corrects; the database rejects a maker approving their own correction | The amount mismatch from C10 is fixed through the queue, visible in the trail | Sun 11:30 |
+| C11 | **Maker-checker corrections** | **CUT** (2026-12-05): video does not need to close `amount_mismatch` on camera; workflow 5 carried by C10 breaks + replay. See DECISIONS. | — | — |
 | C12 | **Submission docs and evidence** | README (track, live vs simulated, demo credentials, curl examples), VERIFICATION.md, SECURITY.md, decision log brought up to date, sandbox evidence links | A reader can follow the README to run both roles | Sun 13:00 |
 
 Then the video (≤ 5 minutes) and submission, with time to spare before 14:48.
@@ -29,6 +29,7 @@ Then the video (≤ 5 minutes) and submission, with time to spare before 14:48.
 
 These were Should or Could items, and are now left out (recorded in DECISIONS):
 - Payment defence with a cooling-off period and TOTP step-up.
+- Maker-checker corrections queue (C11 / P6): breaks stay visible; `missing_internally` closes via replay.
 - The integrity check page (the database triggers and tests still enforce the §10 invariants).
 - Better Auth: replaced by seeded demo users with a signed session cookie (C3).
 - Incoming vendor debits, tiered availability, timeline export.

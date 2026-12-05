@@ -260,3 +260,15 @@ Decision: `error.tsx` files under `/app` and `/ops` need not call `requireRole`.
 Options considered: a single site-wide `src/app/error.tsx` outside the checked folders; no error page at all (Next's default page).
 Why: an error boundary is a client component and cannot call `requireRole`. It shows fixed copy and a retry button and touches no customer data. The page it replaces has already passed the proxy and its own `requireRole`. The import ban keeps that true as the file changes.
 Assumption(s) recorded: none.
+
+## 2026-12-05 — C11 maker-checker corrections cut (P6)
+Decision: **cut.** Do not ship the `corrections` table, propose/approve UI, or self-approve refusal for submission. Workflow 5 is carried by C10/P5: ops surface `missing_internally` and `amount_mismatch` on `/ops/breaks`. Closing `missing_internally` uses Replay (already live). Closing `amount_mismatch` via maker-checker stays unbuilt.
+Options considered: build C11 before the video; document cut and submit with breaks visible.
+Why: the five demo workflows require surfacing a missing or mismatched transaction, not closing an amount mismatch on camera. Replay already resolves dropped webhooks. Time after P5 goes to submission docs (C12) and the video. `audit_log` already exists from P5 fault switches; no production migration is needed for this cut.
+Assumption(s) recorded: the submission video shows an open `amount_mismatch` (or only `missing_internally` + replay) rather than alice/bob approving a correction.
+
+## 2026-12-05 — Payment defence and TOTP left out
+Decision: confirm the BUILD_PLAN cut: no cooling-off hold on new payees and no TOTP step-up. Outbound payments create → submit without `held_for_review` for the demo path.
+Options considered: build D6/H3 as originally decided for trust-lite.
+Why: core money workflows and explain-this-number already consume the schedule; payment defence was marked Should and cut to meet the deadline. Threat model and residual risk live in `docs/SECURITY.md`.
+Assumption(s) recorded: none.
