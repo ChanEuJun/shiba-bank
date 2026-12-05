@@ -1,4 +1,4 @@
-import { pool } from "@/db/client";
+import { applySignedWebhook } from "@/providers/apply-webhook";
 import {
   logDelivery,
   type Provider,
@@ -30,12 +30,7 @@ export async function POST(
     });
     return new Response(null, { status: 401 });
   }
-  let payload: {
-    event_type?: string;
-    category?: string;
-    created?: string;
-    created_at?: string;
-  };
+  let payload: unknown;
   try {
     payload = JSON.parse(body);
   } catch {
@@ -48,28 +43,15 @@ export async function POST(
     });
     return new Response(null, { status: 400 });
   }
-  const eventType = payload.event_type ?? payload.category ?? "unknown";
-  const occurredAt = payload.created ?? payload.created_at ?? null;
-  const inserted = await pool().query(
-    `INSERT INTO provider_events (provider, event_id, event_type, payload, payload_sha256, occurred_at)
-     VALUES ($1,$2,$3,$4,$5,$6) ON CONFLICT (provider, event_id) DO NOTHING`,
-    [provider, eventId, eventType, body, hash, occurredAt],
-  );
-  let outcome = "accepted";
-  if (inserted.rowCount === 0) {
-    const { rows } = await pool().query(
-      "SELECT payload_sha256 FROM provider_events WHERE provider=$1 AND event_id=$2",
-      [provider, eventId],
-    );
-    outcome = rows[0]?.payload_sha256 === hash ? "duplicate" : "conflict";
-  }
-  await logDelivery({
-    provider,
-    channel: "webhook",
+  const result = await applySignedWebhook({
+    provider: provider as Provider,
     eventId,
-    outcome,
-    payloadSha256: hash,
-    detail: eventType,
+    body,
+    payload,
+    now: new Date(),
   });
-  return Response.json({ received: true });
+  return Response.json(
+    { received: true, outcome: result.outcome },
+    { status: result.httpStatus },
+  );
 }
