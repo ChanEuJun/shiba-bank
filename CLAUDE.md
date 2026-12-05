@@ -19,4 +19,5 @@ When something must be true of the code, enforce it before you write it down. In
 - Work written by agents is verified (lint, conventions, invariants, full suite) before it is committed.
 - Never `source .env` in a shell: a parse error echoes the values. Load it with `node --env-file=.env` or the project scripts.
 - Integration tests run on a local Postgres in Docker, never on Neon: `pnpm test:db` creates it fresh, `pnpm test:db:migrate` applies a new migration to it, `pnpm test:integration:fresh` checks a commit on a separate fresh database.
+- Every commit runs `scripts/scan-staged.sh` (installed as the git pre-commit hook: `ln -s ../../scripts/scan-staged.sh .git/hooks/pre-commit` on a fresh clone). It prints no matches, only that one was found.
 - Next.js specifics: see `AGENTS.md`.
