@@ -3,6 +3,7 @@ import { parseSendPayment } from "@/core/send-payment";
 import { sendPayment } from "@/db/send-payment";
 import { env } from "@/env";
 import {
+  applyOutboundSubmittedLocal,
   createOutboundCredit,
   submitOutboundCredit,
 } from "@/providers/increase/outbound";
@@ -111,6 +112,12 @@ export async function POST(request: Request) {
         ? redirectTo("/app?payment=pending")
         : Response.json(outcome.body, { status: outcome.status });
     }
+    await applyOutboundSubmittedLocal({
+      businessId: access.session.businessId,
+      providerTransferId: outcome.body.providerTransferId,
+      amountCents: BigInt(outcome.body.amountCents),
+    });
+    outcome.body = { ...outcome.body, state: "submitted" };
   }
 
   return asForm

@@ -227,9 +227,17 @@ export async function simulateAchTransfer(
   action: "submit" | "settle" | "return",
   body?: { reason: string },
 ): Promise<void> {
-  await call(
-    "POST",
-    `/simulations/ach_transfers/${transferId}/${action}`,
-    body,
-  );
+  try {
+    await call(
+      "POST",
+      `/simulations/ach_transfers/${transferId}/${action}`,
+      body,
+    );
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    if (action === "submit" && /\b409\b/.test(message)) {
+      return;
+    }
+    throw error;
+  }
 }
