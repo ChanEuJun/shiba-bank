@@ -13,6 +13,7 @@ import {
 import type { HoldView } from "@/core/hold-actions";
 import type { HoldEvent, HoldSource } from "@/core/holds";
 import { matchRefund, type SettlementCandidate } from "@/core/refund-match";
+import { readBalance } from "./balances";
 import { tx } from "./client";
 import { decodeEvent, encodeEvent } from "./event-codec";
 import {
@@ -546,39 +547,71 @@ async function finishWith(
   return outcome;
 }
 
+export type AsaProcessOutcome = ProcessOutcome | { status: "insufficient" };
+
+async function processLocked(
+  c: PoolClient,
+  incoming: IncomingEvent,
+  now: Date,
+  log: DeliveryLogger | undefined,
+  gate: "none" | "available",
+): Promise<AsaProcessOutcome> {
+  const { event } = incoming;
+  const locked = await lockBusiness(c, event.businessId);
+  if (!locked.ok) {
+    return { status: "business_not_found" };
+  }
+  if (gate === "available" && event.type === "card_authorization") {
+    const balance = await readBalance(c, event.businessId, now);
+    if (event.amount > balance.available) {
+      return { status: "insufficient" };
+    }
+  }
+  const rowId = await insertEvent(c, incoming, now);
+  if (rowId === null) {
+    return finishWith(c, log, await existingOutcome(c, incoming));
+  }
+  const result = await applyEvent(c, rowId, event);
+  if (result.status === "parked") {
+    await setStatus(c, rowId, "parked");
+    return finishWith(c, log, { status: "parked" });
+  }
+  await setStatus(c, rowId, result.status);
+  const entryIds = result.status === "applied" ? [...result.entryIds] : [];
+  const key = parentKey(event);
+  const unparked =
+    key === null
+      ? 0
+      : await applyParkedChildren(c, event.businessId, key, entryIds);
+  return finishWith(
+    c,
+    log,
+    result.status === "stale"
+      ? { status: "stale" }
+      : { status: "applied", entryIds, unparked },
+  );
+}
+
 export async function processEvent(
   incoming: IncomingEvent,
   now: Date,
   log?: DeliveryLogger,
 ): Promise<ProcessOutcome> {
   return tx(async (c) => {
-    const { event } = incoming;
-    const locked = await lockBusiness(c, event.businessId);
-    if (!locked.ok) {
-      return { status: "business_not_found" };
+    const outcome = await processLocked(c, incoming, now, log, "none");
+    if (outcome.status === "insufficient") {
+      throw new Error(
+        "processEvent returned insufficient without available gate",
+      );
     }
-    const rowId = await insertEvent(c, incoming, now);
-    if (rowId === null) {
-      return finishWith(c, log, await existingOutcome(c, incoming));
-    }
-    const result = await applyEvent(c, rowId, event);
-    if (result.status === "parked") {
-      await setStatus(c, rowId, "parked");
-      return finishWith(c, log, { status: "parked" });
-    }
-    await setStatus(c, rowId, result.status);
-    const entryIds = result.status === "applied" ? [...result.entryIds] : [];
-    const key = parentKey(event);
-    const unparked =
-      key === null
-        ? 0
-        : await applyParkedChildren(c, event.businessId, key, entryIds);
-    return finishWith(
-      c,
-      log,
-      result.status === "stale"
-        ? { status: "stale" }
-        : { status: "applied", entryIds, unparked },
-    );
+    return outcome;
   });
+}
+
+export async function processCardAuthIfAvailable(
+  incoming: IncomingEvent,
+  now: Date,
+  log?: DeliveryLogger,
+): Promise<AsaProcessOutcome> {
+  return tx(async (c) => processLocked(c, incoming, now, log, "available"));
 }

@@ -1,10 +1,13 @@
 import { logDelivery, sha256, verifyRequest } from "@/providers/inbound";
+import { applyAsaRequest } from "@/providers/lithic/asa-apply";
+import { lithicAsaResult } from "@/providers/lithic/asa-decide";
+import { parseAsaRequest } from "@/providers/lithic/asa-parse";
 
 export async function POST(req: Request) {
   const started = Date.now();
   const body = await req.text();
   const hash = sha256(body);
-  const eventId = req.headers.get("webhook-id");
+  const webhookId = req.headers.get("webhook-id");
   const hasSigHeaders = req.headers.has("webhook-signature");
   if (hasSigHeaders || process.env.LITHIC_ASA_SECRET) {
     const check = verifyRequest("lithic_asa", req, body);
@@ -12,7 +15,7 @@ export async function POST(req: Request) {
       await logDelivery({
         provider: "lithic",
         channel: "asa",
-        eventId,
+        eventId: webhookId,
         outcome: "rejected_signature",
         payloadSha256: hash,
         detail: check.reason,
@@ -20,17 +23,50 @@ export async function POST(req: Request) {
       return new Response(null, { status: 401 });
     }
   }
-  let token: string | null = null;
+
+  let payload: unknown;
   try {
-    token = (JSON.parse(body) as { token?: string }).token ?? null;
-  } catch {}
-  await logDelivery({
-    provider: "lithic",
-    channel: "asa",
-    eventId: eventId ?? token,
-    outcome: hasSigHeaders ? "accepted" : "accepted_unsigned",
+    payload = JSON.parse(body);
+  } catch {
+    payload = null;
+  }
+  const parsed = parseAsaRequest(payload);
+  if (!parsed.ok) {
+    const decision = {
+      result: "DECLINED" as const,
+      reason: "malformed" as const,
+    };
+    await logDelivery({
+      provider: "lithic",
+      channel: "asa",
+      eventId: webhookId,
+      outcome: "declined",
+      payloadSha256: hash,
+      detail: `malformed in ${Date.now() - started}ms`,
+    });
+    return Response.json({
+      result: lithicAsaResult(decision),
+    });
+  }
+
+  const applied = await applyAsaRequest({
+    request: parsed.request,
     payloadSha256: hash,
-    detail: `APPROVED in ${Date.now() - started}ms (M0 stub)`,
+    webhookId,
+    now: new Date(),
   });
-  return Response.json({ result: "APPROVED" });
+  if (applied.decision.result === "DECLINED") {
+    await logDelivery({
+      provider: "lithic",
+      channel: "asa",
+      eventId: webhookId ?? parsed.request.token,
+      outcome: "declined",
+      payloadSha256: hash,
+      detail: `${applied.decision.reason} in ${Date.now() - started}ms`,
+    });
+  }
+  return Response.json({
+    result: lithicAsaResult(applied.decision),
+    token: parsed.request.token,
+  });
 }
