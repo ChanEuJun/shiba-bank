@@ -26,12 +26,14 @@ import {
 export type ProcessOutcome =
   | { status: "applied"; entryIds: string[]; unparked: number }
   | { status: "parked" }
+  | { status: "stale" }
   | { status: "duplicate" }
   | { status: "conflict" }
   | { status: "business_not_found" };
 
 type Applied = { status: "applied"; entryIds: string[] };
 type Parked = { status: "parked" };
+type Stale = { status: "stale" };
 
 const CARD_STATES: readonly CardAuthorizationState[] = [
   "requested",
@@ -287,7 +289,7 @@ async function applyCard(
   c: PoolClient,
   rowId: string,
   event: CardEvent,
-): Promise<Applied | Parked> {
+): Promise<Applied | Parked | Stale> {
   const { rows } = await c.query<AuthorizationRow>(
     "SELECT id::text AS id, state, hold_id::text AS hold_id FROM card_authorizations WHERE provider_auth_token = $1 AND business_id = $2",
     [event.authorizationToken, event.businessId],
@@ -308,7 +310,7 @@ async function applyCard(
     case "park":
       return { status: "parked" };
     case "stale":
-      return { status: "applied", entryIds: [] };
+      return { status: "stale" };
     case "apply":
       return executeCard(c, rowId, event, existing, decision);
     default: {
@@ -336,7 +338,7 @@ async function applyAch(
   c: PoolClient,
   rowId: string,
   event: AchEvent,
-): Promise<Applied | Parked> {
+): Promise<Applied | Parked | Stale> {
   let transfer: TransferRow | null = null;
   let view: TransferView | null = null;
   if (event.type !== "credit_received") {
@@ -367,7 +369,7 @@ async function applyAch(
     return { status: "parked" };
   }
   if (decision.outcome === "stale") {
-    return { status: "applied", entryIds: [] };
+    return { status: "stale" };
   }
   if (transfer !== null && transfer.hold_id !== null) {
     await recordHoldEvents(c, transfer.hold_id, decision.holdEvents, rowId);
@@ -427,7 +429,7 @@ async function applyEvent(
   c: PoolClient,
   rowId: string,
   event: NormalisedEvent,
-): Promise<Applied | Parked> {
+): Promise<Applied | Parked | Stale> {
   switch (event.type) {
     case "card_authorization":
     case "card_clearing":
@@ -451,7 +453,7 @@ async function applyEvent(
 async function setStatus(
   c: PoolClient,
   rowId: string,
-  status: "applied" | "parked",
+  status: "applied" | "parked" | "stale",
 ): Promise<void> {
   await c.query("UPDATE provider_events SET status = $2 WHERE id = $1", [
     rowId,
@@ -477,9 +479,11 @@ async function applyParkedChildren(
     );
     for (const row of rows) {
       const result = await applyEvent(c, row.id, decodeEvent(row.payload));
-      if (result.status === "applied") {
-        await setStatus(c, row.id, "applied");
-        entryIds.push(...result.entryIds);
+      if (result.status !== "parked") {
+        await setStatus(c, row.id, result.status);
+        if (result.status === "applied") {
+          entryIds.push(...result.entryIds);
+        }
         unparked += 1;
         progressed = true;
       }
@@ -526,9 +530,26 @@ async function existingOutcome(
     : { status: "conflict" };
 }
 
+export type DeliveryLogger = (
+  c: PoolClient,
+  outcome: Exclude<ProcessOutcome["status"], "business_not_found">,
+) => Promise<void>;
+
+async function finishWith(
+  c: PoolClient,
+  log: DeliveryLogger | undefined,
+  outcome: ProcessOutcome,
+): Promise<ProcessOutcome> {
+  if (log !== undefined && outcome.status !== "business_not_found") {
+    await log(c, outcome.status);
+  }
+  return outcome;
+}
+
 export async function processEvent(
   incoming: IncomingEvent,
   now: Date,
+  log?: DeliveryLogger,
 ): Promise<ProcessOutcome> {
   return tx(async (c) => {
     const { event } = incoming;
@@ -538,20 +559,26 @@ export async function processEvent(
     }
     const rowId = await insertEvent(c, incoming, now);
     if (rowId === null) {
-      return existingOutcome(c, incoming);
+      return finishWith(c, log, await existingOutcome(c, incoming));
     }
     const result = await applyEvent(c, rowId, event);
     if (result.status === "parked") {
       await setStatus(c, rowId, "parked");
-      return { status: "parked" };
+      return finishWith(c, log, { status: "parked" });
     }
-    await setStatus(c, rowId, "applied");
-    const entryIds = [...result.entryIds];
+    await setStatus(c, rowId, result.status);
+    const entryIds = result.status === "applied" ? [...result.entryIds] : [];
     const key = parentKey(event);
     const unparked =
       key === null
         ? 0
         : await applyParkedChildren(c, event.businessId, key, entryIds);
-    return { status: "applied", entryIds, unparked };
+    return finishWith(
+      c,
+      log,
+      result.status === "stale"
+        ? { status: "stale" }
+        : { status: "applied", entryIds, unparked },
+    );
   });
 }

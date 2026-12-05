@@ -272,6 +272,27 @@ describe("ledger schema", { timeout: 60000 }, () => {
     }
   });
 
+  it("lets an event become stale from received or parked and never leave stale", async () => {
+    const move = (id: string, status: string) =>
+      pool().query("UPDATE provider_events SET status = $2 WHERE id = $1", [
+        id,
+        status,
+      ]);
+    const fromReceived = await newProviderEvent();
+    await move(fromReceived, "stale");
+    for (const next of ["applied", "parked", "received"]) {
+      await expect(move(fromReceived, next)).rejects.toThrow(
+        /status cannot move/,
+      );
+    }
+    const fromParked = await newProviderEvent();
+    await move(fromParked, "parked");
+    await move(fromParked, "stale");
+    const applied = await newProviderEvent();
+    await move(applied, "applied");
+    await expect(move(applied, "stale")).rejects.toThrow(/status cannot move/);
+  });
+
   it("allows only forward provider event status moves", async () => {
     const move = (id: string, status: string) =>
       pool().query("UPDATE provider_events SET status = $2 WHERE id = $1", [

@@ -11,7 +11,11 @@ import { readBalance } from "./balances";
 import { pool, tx } from "./client";
 import { decodeEvent } from "./event-codec";
 import { lockBusiness } from "./ledger";
-import { type ProcessOutcome, processEvent } from "./pipeline";
+import {
+  type DeliveryLogger,
+  type ProcessOutcome,
+  processEvent,
+} from "./pipeline";
 
 export const SIM_MERCHANT = "SHIBA SIM BAKERY";
 
@@ -104,13 +108,46 @@ async function simClock(
   return { ok: true, now: clock.now };
 }
 
+const LOGGED_OUTCOME: Record<
+  Exclude<ProcessOutcome["status"], "business_not_found">,
+  string
+> = {
+  applied: "accepted",
+  parked: "parked",
+  stale: "stale",
+  duplicate: "duplicate",
+  conflict: "conflict",
+};
+
+function simDeliveryLogger(
+  delivery: ReturnType<typeof fakeDelivery>,
+  now: Date,
+): DeliveryLogger {
+  return async (c, status) => {
+    await c.query(
+      "INSERT INTO webhook_deliveries (provider, channel, event_id, outcome, payload_sha256, detail, received_at) VALUES ($1, 'webhook', $2, $3, $4, 'simulated', $5)",
+      [
+        delivery.provider,
+        delivery.eventId,
+        LOGGED_OUTCOME[status],
+        delivery.payloadSha256,
+        now,
+      ],
+    );
+  };
+}
+
 async function send(
   businessId: string,
   now: Date,
   eventId: string,
   delivery: ReturnType<typeof fakeDelivery>,
 ): Promise<SimStepResult> {
-  const outcome = await processEvent(delivery, now);
+  const outcome = await processEvent(
+    delivery,
+    now,
+    simDeliveryLogger(delivery, now),
+  );
   if (outcome.status === "business_not_found") {
     return { ok: false, reason: "business_not_found" };
   }

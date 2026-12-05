@@ -71,6 +71,13 @@
       "when": 1796491377096,
       "tag": "0009_swift_sumo",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1796504271830,
+      "tag": "0010_stale_event_status",
+      "breakpoints": true
     }
   ]
 }

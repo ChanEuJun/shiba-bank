@@ -57,7 +57,7 @@ export const providerEvents = pgTable(
     uniqueIndex("provider_events_provider_event_id").on(t.provider, t.eventId),
     check(
       "provider_events_status_check",
-      sql`${t.status} in ('received','applied','parked')`,
+      sql`${t.status} in ('received','applied','parked','stale')`,
     ),
   ],
 );

@@ -524,7 +524,7 @@ describe("event pipeline", () => {
       { type: "outbound_submitted", occurredAt: day(1), ...fields },
       3,
     );
-    expect(stale).toEqual({ status: "applied", entryIds: [], unparked: 0 });
+    expect(stale).toEqual({ status: "stale" });
     expect(await entryCount(world)).toBe(entriesBefore);
 
     await send(
