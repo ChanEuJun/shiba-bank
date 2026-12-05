@@ -198,7 +198,6 @@ export async function createOutboundCredit(input: {
       amount: input.amountCents,
       routing_number: input.routingNumber,
       account_number: input.accountNumber,
-      statement_descriptor: "PAYMENT",
       company_name: "Shiba Bank",
       individual_name: input.individualName,
       company_entry_description: "PAYMENT",
