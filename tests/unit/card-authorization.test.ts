@@ -40,6 +40,8 @@ const EDGES: [
   ["settled", "reversed", [reversal]],
   ["reversed", "reversed", [reversal]],
   ["reversed", "settled", [settlement]],
+  ["voided", "settled", [settlement]],
+  ["expired", "settled", [settlement]],
 ];
 
 describe("card authorization", () => {
@@ -73,10 +75,12 @@ describe("card authorization", () => {
     });
   });
 
-  it("does not allow voided after settled", () => {
+  it("treats voided after settled as stale", () => {
     expect(transition("settled", "voided")).toEqual({
-      ok: false,
-      reason: "not_allowed",
+      ok: true,
+      outcome: "stale",
+      steps: [],
+      effects: [],
     });
   });
 
@@ -87,18 +91,14 @@ describe("card authorization", () => {
     });
   });
 
-  it("marks declined, voided and expired as terminal", () => {
-    expect(STATES.filter(isTerminal)).toEqual([
-      "declined",
-      "voided",
-      "expired",
-    ]);
+  it("marks only declined as terminal", () => {
+    expect(STATES.filter(isTerminal)).toEqual(["declined"]);
   });
 
   it.each([
     ["declined", "approved"],
-    ["voided", "settled"],
-    ["expired", "settled"],
+    ["declined", "settled"],
+    ["voided", "expired"],
   ] as const)("does not allow %s to %s", (from, to) => {
     expect(transition(from, to)).toEqual({ ok: false, reason: "not_allowed" });
   });

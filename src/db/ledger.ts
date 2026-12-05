@@ -80,6 +80,7 @@ export type LinkEntriesInput = {
   kind: LinkKind;
   amount: Cents;
   linkedBy: string;
+  matchRule?: string;
 };
 
 export type LinkEntriesResult =
@@ -324,8 +325,8 @@ export async function linkEntries(
   }
   try {
     const { rows } = await c.query(
-      `INSERT INTO entry_links (from_entry_id, to_entry_id, kind, amount, linked_by)
-       VALUES ($1, $2, $3, $4, $5)
+      `INSERT INTO entry_links (from_entry_id, to_entry_id, kind, amount, linked_by, match_rule)
+       VALUES ($1, $2, $3, $4, $5, $6)
        RETURNING id::text AS id`,
       [
         input.fromEntryId,
@@ -333,6 +334,7 @@ export async function linkEntries(
         input.kind,
         input.amount.toString(),
         input.linkedBy,
+        input.matchRule ?? null,
       ],
     );
     return { ok: true, linkId: String(rows[0].id) };

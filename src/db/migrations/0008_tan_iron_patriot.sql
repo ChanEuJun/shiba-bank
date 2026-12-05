@@ -1,0 +1,2 @@
+DROP INDEX "hold_events_hold_source_event";--> statement-breakpoint
+CREATE UNIQUE INDEX "hold_events_hold_source_event" ON "hold_events" USING btree ("hold_id","type","source_event_id") WHERE "hold_events"."source_event_id" is not null;

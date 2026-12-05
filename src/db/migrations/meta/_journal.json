@@ -57,6 +57,13 @@
       "when": 1796489075244,
       "tag": "0007_friendly_rick_jones",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1796490318859,
+      "tag": "0008_tan_iron_patriot",
+      "breakpoints": true
     }
   ]
 }

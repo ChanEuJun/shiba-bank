@@ -266,7 +266,7 @@ export const holdEvents = pgTable(
     ),
     index("hold_events_hold").on(t.holdId),
     uniqueIndex("hold_events_hold_source_event")
-      .on(t.holdId, t.sourceEventId)
+      .on(t.holdId, t.type, t.sourceEventId)
       .where(sql`${t.sourceEventId} is not null`),
   ],
 );

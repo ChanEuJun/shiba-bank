@@ -51,13 +51,11 @@ const EDGES: readonly Edge<CardAuthorizationState, CardAuthorizationEffect>[] =
     { from: "settled", to: "reversed", effects: [postReversal] },
     { from: "reversed", to: "reversed", effects: [postReversal] },
     { from: "reversed", to: "settled", effects: [postSettlement] },
+    { from: "voided", to: "settled", effects: [postSettlement] },
+    { from: "expired", to: "settled", effects: [postSettlement] },
   ];
 
-const TERMINAL_STATES: readonly CardAuthorizationState[] = [
-  "declined",
-  "voided",
-  "expired",
-];
+const TERMINAL_STATES: readonly CardAuthorizationState[] = ["declined"];
 
 export function isTerminal(state: CardAuthorizationState): boolean {
   return TERMINAL_STATES.includes(state);

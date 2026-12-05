@@ -138,7 +138,12 @@ After step 3: `card_settlement_clearing` nets to 0. Both the original $65 settle
 
 ### 6.2 Card authorisation
 `requested → approved | declined` → (`approved`) `→ settled | voided | expired` → (`settled`) `→ reversed`.
-`settled` may repeat for split shipments (new event ID each time). An over-settlement or a force post raises a break.
+- `settled → settled`: split shipments (a new event ID each time).
+- `reversed` is not terminal: `reversed → reversed` (partial refunds) and `reversed → settled` (a later clearing).
+- `voided | expired → settled`: a clearing can arrive after the hold is gone (B1). It posts with no hold to capture, and ops sees it as a `force_post` break (C10).
+- Only `declined` is fully terminal. Over-settlement or a force post raises a break.
+- Events may arrive in any order. A missing step is inferred to reach the new state, but only real provider events post money.
+- `card_expiry` is a provider event that moves `approved → expired`. Without one, a hold expires on read after 7 days.
 
 ### 6.3 ACH transfer (outbound payment and funding pull)
 ```
