@@ -2,6 +2,8 @@
 
 import { redirect } from "next/navigation";
 import { requireRole } from "@/auth/session";
+import { parseUsd } from "@/core/money";
+import { armFault } from "@/db/faults";
 import {
   advanceClock,
   authorise,
@@ -113,4 +115,46 @@ export async function resendAction(form: FormData): Promise<void> {
     return back(rawBusiness(form), { step: "resend", error: input.reason });
   }
   finish(input.data.businessId, "resend", await resend(input.data));
+}
+
+export async function armDropAction(form: FormData): Promise<void> {
+  const session = await requireRole("ops");
+  const businessId = rawBusiness(form);
+  if (businessId === null) {
+    return back(null, { step: "fault", error: "business_required" });
+  }
+  const armed = await armFault({
+    businessId,
+    kind: "drop_next_webhook",
+    actorUserId: session.userId,
+  });
+  if (!armed.ok) {
+    return back(businessId, { step: "fault", error: armed.reason });
+  }
+  return back(businessId, { step: "fault", outcome: "drop_armed" });
+}
+
+export async function armSkewAction(form: FormData): Promise<void> {
+  const session = await requireRole("ops");
+  const businessId = rawBusiness(form);
+  if (businessId === null) {
+    return back(null, { step: "fault", error: "business_required" });
+  }
+  const dollars = form.get("skewDollars");
+  const parsed =
+    typeof dollars === "string" ? parseUsd(dollars) : { ok: false as const };
+  if (!parsed.ok) {
+    return back(businessId, { step: "fault", error: "invalid_params" });
+  }
+  const skewCents = parsed.cents.toString();
+  const armed = await armFault({
+    businessId,
+    kind: "skew_next_amount",
+    params: { skewCents },
+    actorUserId: session.userId,
+  });
+  if (!armed.ok) {
+    return back(businessId, { step: "fault", error: armed.reason });
+  }
+  return back(businessId, { step: "fault", outcome: "skew_armed" });
 }

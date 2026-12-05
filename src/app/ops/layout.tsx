@@ -5,6 +5,7 @@ const nav = [
   { label: "Home", href: "/ops" },
   { label: "Timeline", href: "/ops/timeline" },
   { label: "Deliveries", href: "/ops/events" },
+  { label: "Breaks", href: "/ops/breaks" },
   { label: "Scenario runner", href: "/ops/scenario" },
 ] as const;
 

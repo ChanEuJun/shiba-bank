@@ -464,3 +464,86 @@ export const idempotencyKeys = pgTable(
     ),
   ],
 );
+
+export const auditLog = pgTable(
+  "audit_log",
+  {
+    id: id(),
+    actorUserId: ref("actor_user_id").references(() => users.id),
+    businessId: ref("business_id").references(() => businesses.id),
+    action: text("action").notNull(),
+    label: text("label").notNull(),
+    detail: jsonb("detail").notNull().default(sql`'{}'::jsonb`),
+    createdAt: createdAt(),
+  },
+  (t) => [index("audit_log_created_at").on(t.createdAt)],
+);
+
+export const faultSwitches = pgTable(
+  "fault_switches",
+  {
+    id: id(),
+    businessId: ref("business_id")
+      .notNull()
+      .references(() => businesses.id),
+    kind: text("kind").notNull(),
+    params: jsonb("params").notNull().default(sql`'{}'::jsonb`),
+    armed: boolean("armed").notNull().default(true),
+    createdAt: createdAt(),
+    consumedAt: at("consumed_at"),
+  },
+  (t) => [
+    check(
+      "fault_switches_kind_check",
+      sql`${t.kind} in ('drop_next_webhook', 'skew_next_amount')`,
+    ),
+    index("fault_switches_business_armed").on(t.businessId, t.armed),
+  ],
+);
+
+export const reconRuns = pgTable("recon_runs", {
+  id: id(),
+  provider: text("provider").notNull(),
+  startedAt: at("started_at").notNull().defaultNow(),
+  finishedAt: at("finished_at"),
+  counts: jsonb("counts").notNull().default(sql`'{}'::jsonb`),
+});
+
+export const reconBreaks = pgTable(
+  "recon_breaks",
+  {
+    id: id(),
+    runId: ref("run_id")
+      .notNull()
+      .references(() => reconRuns.id),
+    businessId: ref("business_id").references(() => businesses.id),
+    kind: text("kind").notNull(),
+    providerRef: text("provider_ref").notNull(),
+    ourRef: text("our_ref"),
+    state: text("state").notNull().default("open"),
+    resolution: text("resolution"),
+    detail: jsonb("detail").notNull().default(sql`'{}'::jsonb`),
+    createdAt: createdAt(),
+    resolvedAt: at("resolved_at"),
+  },
+  (t) => [
+    check(
+      "recon_breaks_kind_check",
+      sql`${t.kind} in ('missing_internally', 'amount_mismatch')`,
+    ),
+    check(
+      "recon_breaks_state_check",
+      sql`${t.state} in ('open', 'investigating', 'resolved')`,
+    ),
+    check(
+      "recon_breaks_resolution_check",
+      sql`${t.resolution} is null or ${t.resolution} in ('replayed', 'corrected', 'explained')`,
+    ),
+    check(
+      "recon_breaks_resolved_coherence",
+      sql`(${t.state} = 'resolved') = (${t.resolvedAt} is not null)`,
+    ),
+    index("recon_breaks_state").on(t.state),
+    index("recon_breaks_business").on(t.businessId),
+  ],
+);
