@@ -23,6 +23,7 @@ function entry(over: Partial<EntryFact> & { id: string }): EntryFact {
     amount: 50000n,
     effectiveAt: at(0),
     authorizationToken: null,
+    providerTransferId: null,
     merchant: null,
     ...over,
   };
@@ -195,19 +196,99 @@ describe("card items", () => {
     expect(t.steps).toHaveLength(1);
   });
 
-  it("does not turn an outbound hold into a card item", () => {
-    expect(
+  it("shows an outbound hold as pending until submitted or returned", () => {
+    const pending = only(
       activityOf(
         facts({
           holds: [
             hold({
               id: "7",
               hold: { amount: 100n, placedAt: at(1), source: "ach_out" },
+              sourceRef: "tr_1",
+              merchant: null,
             }),
           ],
         }),
       ),
-    ).toEqual([]);
+    );
+    expect(pending).toMatchObject({
+      key: "h7",
+      status: "open",
+      headline: -100n,
+      title: "Payment being sent",
+    });
+    expect(pending.steps).toEqual([]);
+
+    const completed = only(
+      activityOf(
+        facts({
+          holds: [
+            hold({
+              id: "7",
+              hold: { amount: 100n, placedAt: at(1), source: "ach_out" },
+              sourceRef: "tr_1",
+              merchant: null,
+              events: [{ type: "released", amount: 100n, effectiveAt: at(2) }],
+            }),
+          ],
+          entries: [
+            entry({
+              id: "2",
+              kind: "ach_out_submitted",
+              direction: "debit",
+              amount: 100n,
+              effectiveAt: at(2),
+              providerTransferId: "tr_1",
+            }),
+          ],
+        }),
+      ),
+    );
+    expect(completed).toMatchObject({
+      status: "sent",
+      headline: -100n,
+      title: "Payment sent",
+    });
+    expect(completed.steps.map((s) => s.name)).toEqual(["Sent"]);
+
+    const returned = only(
+      activityOf(
+        facts({
+          holds: [
+            hold({
+              id: "7",
+              hold: { amount: 100n, placedAt: at(1), source: "ach_out" },
+              sourceRef: "tr_1",
+              merchant: null,
+              events: [{ type: "released", amount: 100n, effectiveAt: at(2) }],
+            }),
+          ],
+          entries: [
+            entry({
+              id: "2",
+              kind: "ach_out_submitted",
+              direction: "debit",
+              amount: 100n,
+              effectiveAt: at(2),
+              providerTransferId: "tr_1",
+            }),
+            entry({
+              id: "3",
+              kind: "ach_out_returned",
+              amount: 100n,
+              effectiveAt: at(3),
+              providerTransferId: "tr_1",
+            }),
+          ],
+        }),
+      ),
+    );
+    expect(returned).toMatchObject({
+      status: "returned",
+      headline: 0n,
+      title: "Payment returned",
+    });
+    expect(returned.steps.map((s) => s.name)).toEqual(["Sent", "Returned"]);
   });
   it("shows steps in time order even when the events arrived out of order", () => {
     const early = entry({

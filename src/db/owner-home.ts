@@ -14,6 +14,7 @@ import {
 const ENTRIES_SQL = `
 SELECT e.id::text AS id, e.kind, l.direction, l.amount, e.effective_at,
        p.payload->>'authorizationToken' AS authorization_token,
+       p.payload->>'providerTransferId' AS provider_transfer_id,
        p.payload->>'merchantDescriptor' AS merchant
 FROM journal_entries e
 JOIN journal_lines l ON l.entry_id = e.id
@@ -58,6 +59,7 @@ type EntryRow = {
   amount: string;
   effective_at: Date;
   authorization_token: string | null;
+  provider_transfer_id: string | null;
   merchant: string | null;
 };
 
@@ -159,6 +161,7 @@ export async function readOwnerHome(
     amount: BigInt(row.amount),
     effectiveAt: row.effective_at,
     authorizationToken: row.authorization_token,
+    providerTransferId: row.provider_transfer_id,
     merchant: row.merchant,
   }));
   const pulls: PullFact[] = pullResult.rows.map((row) => ({

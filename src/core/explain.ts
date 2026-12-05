@@ -16,6 +16,7 @@ export type EntryFact = {
   amount: Cents;
   effectiveAt: Date;
   authorizationToken: string | null;
+  providerTransferId: string | null;
   merchant: string | null;
 };
 

@@ -176,6 +176,52 @@ function cardActivityItem(
   };
 }
 
+function outboundActivityItem(
+  fact: HoldFact,
+  linked: readonly EntryFact[],
+  now: Date,
+): ActivityItem {
+  const submitted = linked.filter((e) => e.kind === "ach_out_submitted");
+  const returned = linked.filter((e) => e.kind === "ach_out_returned");
+  const stepOf = (name: StepName, entry: EntryFact): ItemStep => ({
+    name,
+    at: entry.effectiveAt,
+    amount: entry.amount,
+  });
+  const ended = endedWithoutClearing(fact, now);
+  const steps = [
+    ...submitted.map((e) => stepOf("Sent", e)),
+    ...returned.map((e) => stepOf("Returned", e)),
+    ...(submitted.length === 0 && ended.step !== null ? [ended.step] : []),
+  ].sort((a, b) => a.at.getTime() - b.at.getTime());
+  const status: ItemStatus =
+    returned.length > 0
+      ? "returned"
+      : submitted.length > 0
+        ? "sent"
+        : ended.status;
+  const headline =
+    returned.length > 0
+      ? 0n
+      : submitted.length > 0
+        ? -sumCents(submitted.map((e) => e.amount))
+        : -fact.hold.amount;
+  const title =
+    returned.length > 0
+      ? entryLabel("ach_out_returned", fact.merchant)
+      : submitted.length > 0
+        ? entryLabel("ach_out_submitted", fact.merchant)
+        : holdLabel(fact.hold.source, fact.merchant);
+  return {
+    key: `h${fact.id}`,
+    title,
+    headline,
+    status,
+    at: fact.hold.placedAt,
+    steps,
+  };
+}
+
 function newestFirst(a: ActivityItem, b: ActivityItem): number {
   const byTime = b.at.getTime() - a.at.getTime();
   if (byTime !== 0) {
@@ -186,7 +232,9 @@ function newestFirst(a: ActivityItem, b: ActivityItem): number {
 
 export function activityOf(facts: OwnerFacts): ActivityItem[] {
   const cardHolds = facts.holds.filter((h) => h.hold.source === "card_auth");
-  const tokens = new Set(cardHolds.map((h) => h.sourceRef));
+  const outboundHolds = facts.holds.filter((h) => h.hold.source === "ach_out");
+  const cardTokens = new Set(cardHolds.map((h) => h.sourceRef));
+  const outboundRefs = new Set(outboundHolds.map((h) => h.sourceRef));
   const cards = cardHolds.map((fact) =>
     cardActivityItem(
       fact,
@@ -194,12 +242,31 @@ export function activityOf(facts: OwnerFacts): ActivityItem[] {
       facts.now,
     ),
   );
+  const outbounds = outboundHolds.map((fact) =>
+    outboundActivityItem(
+      fact,
+      facts.entries.filter((e) => e.providerTransferId === fact.sourceRef),
+      facts.now,
+    ),
+  );
   const standalone = facts.entries
-    .filter(
-      (e) => e.authorizationToken === null || !tokens.has(e.authorizationToken),
-    )
+    .filter((e) => {
+      if (
+        e.authorizationToken !== null &&
+        cardTokens.has(e.authorizationToken)
+      ) {
+        return false;
+      }
+      if (
+        e.providerTransferId !== null &&
+        outboundRefs.has(e.providerTransferId)
+      ) {
+        return false;
+      }
+      return true;
+    })
     .map(entryActivityItem);
-  return [...cards, ...standalone].sort(newestFirst);
+  return [...cards, ...outbounds, ...standalone].sort(newestFirst);
 }
 
 export function dayOf(at: Date): string {

@@ -178,6 +178,51 @@ export async function createFundingPull(input: {
   return { id: transfer.id, status: transfer.status };
 }
 
+export async function createOutboundCredit(input: {
+  accountId: string;
+  amountCents: number;
+  routingNumber: string;
+  accountNumber: string;
+  individualName: string;
+  idempotencyKey: string;
+}): Promise<{ id: string; status: string }> {
+  const response = await fetch(`${baseUrl()}/ach_transfers`, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${apiKey()}`,
+      "Content-Type": "application/json",
+      "Idempotency-Key": input.idempotencyKey,
+    },
+    body: JSON.stringify({
+      account_id: input.accountId,
+      amount: input.amountCents,
+      routing_number: input.routingNumber,
+      account_number: input.accountNumber,
+      statement_descriptor: "PAYMENT",
+      company_name: "Shiba Bank",
+      individual_name: input.individualName,
+      company_entry_description: "PAYMENT",
+      standard_entry_class_code: "corporate_credit_or_debit",
+    }),
+  });
+  const text = await response.text();
+  let parsed: unknown = null;
+  if (text.length > 0) {
+    try {
+      parsed = JSON.parse(text);
+    } catch {
+      throw new Error("Increase POST /ach_transfers returned non-JSON");
+    }
+  }
+  if (!response.ok) {
+    throw new Error(
+      `Increase POST /ach_transfers failed with ${response.status}`,
+    );
+  }
+  const transfer = achTransferSchema.parse(parsed);
+  return { id: transfer.id, status: transfer.status };
+}
+
 export async function simulateAchTransfer(
   transferId: string,
   action: "submit" | "settle" | "return",

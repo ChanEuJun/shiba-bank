@@ -15,7 +15,7 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "tsx scripts/migrate.mts",
     "db:seed": "tsx scripts/seed-demo.mts",
-    "mutate": "stryker run",
+    "mutate": "next typegen && stryker run",
     "smoke": "./scripts/smoke.sh",
     "check": "pnpm typecheck && pnpm lint && pnpm test",
     "test:db": "./scripts/test-db.sh",

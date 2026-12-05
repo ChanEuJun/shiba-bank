@@ -38,7 +38,13 @@ export async function recordLocalFundingPull(input: {
 async function applyLocal(
   businessId: string,
   event: {
-    type: "credit_received" | "pull_settled" | "pull_returned";
+    type:
+      | "credit_received"
+      | "pull_settled"
+      | "pull_returned"
+      | "outbound_submitted"
+      | "outbound_settled"
+      | "outbound_returned";
     amount: Cents;
     occurredAt: Date;
     providerTransferId?: string;
@@ -99,6 +105,25 @@ export async function applyFundingPullSettledLocal(input: {
     input.businessId,
     {
       type: "pull_settled",
+      amount: input.amount,
+      occurredAt: input.occurredAt,
+      providerTransferId: input.providerTransferId,
+    },
+    input.occurredAt,
+  );
+}
+
+export async function applyOutboundLocal(input: {
+  businessId: string;
+  providerTransferId: string;
+  amount: Cents;
+  occurredAt: Date;
+  type: "outbound_submitted" | "outbound_settled" | "outbound_returned";
+}): Promise<ProcessOutcome> {
+  return applyLocal(
+    input.businessId,
+    {
+      type: input.type,
       amount: input.amount,
       occurredAt: input.occurredAt,
       providerTransferId: input.providerTransferId,

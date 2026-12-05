@@ -3,6 +3,7 @@ import { Shell } from "../_components/shell";
 
 const nav = [
   { label: "Home", href: "/app" },
+  { label: "Send", href: "/app/payments" },
   { label: "Activity", href: "/app#activity" },
 ] as const;
 
