@@ -9,7 +9,7 @@ const STATUS_WORDS: Record<ItemStatus, string> = {
   cancelled: "Cancelled",
   expired: "Expired",
   received: "Received",
-  sent: "Sent",
+  sent: "Completed",
   returned: "Returned",
   adjusted: "Adjusted",
 };

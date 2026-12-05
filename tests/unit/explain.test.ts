@@ -28,6 +28,7 @@ function entry(over: Partial<EntryFact> & { id: string }): EntryFact {
     amount: 100n,
     effectiveAt: at(0),
     authorizationToken: null,
+    providerTransferId: null,
     merchant: null,
     ...over,
   };
