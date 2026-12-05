@@ -1,17 +1,17 @@
-import { classify } from "../src/core/recon.ts";
-import { armFault } from "../src/db/faults.ts";
+import { classify } from "../src/core/recon";
+import { armFault } from "../src/db/faults";
 import {
   listOpenBreaks,
   loadOurAppliedRecords,
   loadProviderRecordsFromDb,
   runRecon,
-} from "../src/db/recon.ts";
+} from "../src/db/recon";
 import {
   authorise,
   clear,
   createFundedBusiness,
   replayDropped,
-} from "../src/db/sim.ts";
+} from "../src/db/sim";
 
 const funded = await createFundedBusiness({
   name: "P5 Fault Bakery",
