@@ -1,14 +1,15 @@
 #!/usr/bin/env bash
 # Checks the role gate against a running server, status codes only.
-#   SMOKE_OWNER_PASSWORD=... ./scripts/smoke-auth.sh http://localhost:3100
-# Optional: SMOKE_OWNER_HANDLE (default owner@shiba.test),
-#           SMOKE_OPS_HANDLE (default ops-alice) with SMOKE_OPS_PASSWORD.
+#   ./scripts/smoke-auth.sh http://localhost:3100
+# Demo passwords equal their handles. Optional overrides:
+#   SMOKE_OWNER_HANDLE, SMOKE_OWNER_PASSWORD, SMOKE_OPS_HANDLE, SMOKE_OPS_PASSWORD.
 set -uo pipefail
 
 BASE=${1:?usage: smoke-auth.sh <base-url>}
 OWNER_HANDLE=${SMOKE_OWNER_HANDLE:-owner@shiba.test}
 OPS_HANDLE=${SMOKE_OPS_HANDLE:-ops-alice}
-: "${SMOKE_OWNER_PASSWORD:?set SMOKE_OWNER_PASSWORD}"
+OWNER_PASSWORD=${SMOKE_OWNER_PASSWORD:-$OWNER_HANDLE}
+OPS_PASSWORD=${SMOKE_OPS_PASSWORD:-$OPS_HANDLE}
 
 failures=0
 
@@ -41,7 +42,7 @@ expect "GET /ops, forged cookie" 307 "$(status -H 'Cookie: shiba_session=forged.
 expect "GET /sign-in is open" 200 "$(status "$BASE/sign-in")"
 expect "GET /api/health is open" 200 "$(status "$BASE/api/health")"
 
-owner_cookie=$(cookie_for "$OWNER_HANDLE" "$SMOKE_OWNER_PASSWORD")
+owner_cookie=$(cookie_for "$OWNER_HANDLE" "$OWNER_PASSWORD")
 if [ -z "$owner_cookie" ]; then
   echo "FAIL  owner sign-in returned no session cookie"
   failures=$((failures + 1))
@@ -52,15 +53,23 @@ else
   expect "GET /api/ops/whoami, owner" 403 "$(status -H "Cookie: $owner_cookie" "$BASE/api/ops/whoami")"
 fi
 
-if [ -n "${SMOKE_OPS_PASSWORD:-}" ]; then
-  ops_cookie=$(cookie_for "$OPS_HANDLE" "$SMOKE_OPS_PASSWORD")
-  if [ -z "$ops_cookie" ]; then
-    echo "FAIL  ops sign-in returned no session cookie"
+ops_cookie=$(cookie_for "$OPS_HANDLE" "$OPS_PASSWORD")
+if [ -z "$ops_cookie" ]; then
+  echo "FAIL  ops sign-in returned no session cookie"
+  failures=$((failures + 1))
+else
+  expect "GET /ops, ops" 200 "$(status -H "Cookie: $ops_cookie" "$BASE/ops")"
+  expect "GET /app, ops" 307 "$(status -H "Cookie: $ops_cookie" "$BASE/app")"
+  expect "GET /api/app/summary, ops" 403 "$(status -H "Cookie: $ops_cookie" "$BASE/api/app/summary")"
+fi
+
+if [ -z "${SMOKE_OPS_HANDLE:-}" ]; then
+  bob_cookie=$(cookie_for ops-bob ops-bob)
+  if [ -z "$bob_cookie" ]; then
+    echo "FAIL  ops-bob sign-in returned no session cookie"
     failures=$((failures + 1))
   else
-    expect "GET /ops, ops" 200 "$(status -H "Cookie: $ops_cookie" "$BASE/ops")"
-    expect "GET /app, ops" 307 "$(status -H "Cookie: $ops_cookie" "$BASE/app")"
-    expect "GET /api/app/summary, ops" 403 "$(status -H "Cookie: $ops_cookie" "$BASE/api/app/summary")"
+    expect "GET /ops, ops-bob" 200 "$(status -H "Cookie: $bob_cookie" "$BASE/ops")"
   fi
 fi
 
