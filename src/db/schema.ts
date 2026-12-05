@@ -182,6 +182,12 @@ export const journalEntries = pgTable(
       sql`num_nonnulls(${t.sourceEventId}, ${t.correctionId}, ${t.simulationLabel}) = 1`,
     ),
     index("journal_entries_business_effective").on(t.businessId, t.effectiveAt),
+    uniqueIndex("journal_entries_kind_source_event")
+      .on(t.kind, t.sourceEventId)
+      .where(sql`${t.sourceEventId} is not null`),
+    uniqueIndex("journal_entries_kind_correction")
+      .on(t.kind, t.correctionId)
+      .where(sql`${t.correctionId} is not null`),
   ],
 );
 
@@ -259,6 +265,9 @@ export const holdEvents = pgTable(
       sql`${t.amount} is null or ${t.amount} > 0`,
     ),
     index("hold_events_hold").on(t.holdId),
+    uniqueIndex("hold_events_hold_source_event")
+      .on(t.holdId, t.sourceEventId)
+      .where(sql`${t.sourceEventId} is not null`),
   ],
 );
 
@@ -342,9 +351,14 @@ export const achTransfers = pgTable(
     holdId: ref("hold_id").references(() => holds.id),
     settledAt: at("settled_at"),
     availableAt: at("available_at"),
+    returnedAt: at("returned_at"),
     createdAt: createdAt(),
   },
   (t) => [
+    check(
+      "ach_transfers_returned_after_settled",
+      sql`${t.returnedAt} is null or ${t.settledAt} is null or ${t.returnedAt} >= ${t.settledAt}`,
+    ),
     check("ach_transfers_amount_check", sql`${t.amount} > 0`),
     check(
       "ach_transfers_available_after_settled",

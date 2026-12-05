@@ -93,6 +93,9 @@ export function activeHoldAmount(
   events: readonly HoldEvent[],
   now: Date,
 ): Cents {
+  if (hold.placedAt.getTime() > now.getTime()) {
+    return 0n;
+  }
   const status = holdStatus(hold, events, now);
   return status.state === "active" ? status.remaining : 0n;
 }

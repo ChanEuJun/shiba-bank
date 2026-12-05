@@ -715,8 +715,8 @@ describe("ledger schema", { timeout: 60000 }, () => {
       );
       expect(error).not.toBeNull();
       const shown = errorSummary(error);
-      expect(shown).not.toContain("hunter2secret");
-      expect(shown).not.toContain("postgres://");
+      expect(shown.includes("hunter2secret")).toBe(false);
+      expect(shown.includes("postgres://")).toBe(false);
     } finally {
       await bad.end();
     }

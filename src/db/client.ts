@@ -6,6 +6,28 @@ import * as schema from "./schema";
 
 const globalForDb = globalThis as unknown as { pool?: Pool };
 
+export class DatabaseFailure extends Error {
+  readonly code: string | undefined;
+
+  constructor(message: string, code: string | undefined) {
+    super(message);
+    this.code = code;
+  }
+}
+
+export function sanitizeDatabaseError(error: unknown): DatabaseFailure {
+  if (error instanceof Error) {
+    const code =
+      "code" in error && typeof error.code === "string"
+        ? error.code
+        : undefined;
+    const failure = new DatabaseFailure(error.message, code);
+    failure.stack = error.stack;
+    return failure;
+  }
+  return new DatabaseFailure("unknown database error", undefined);
+}
+
 export function pool(): Pool {
   if (!globalForDb.pool) {
     globalForDb.pool = new Pool({
@@ -22,16 +44,26 @@ export function db() {
 }
 
 export async function tx<T>(fn: (c: PoolClient) => Promise<T>): Promise<T> {
-  const c = await pool().connect();
+  let c: PoolClient;
+  try {
+    c = await pool().connect();
+  } catch (e) {
+    throw sanitizeDatabaseError(e);
+  }
+  let broken = false;
   try {
     await c.query("BEGIN");
     const result = await fn(c);
     await c.query("COMMIT");
     return result;
   } catch (e) {
-    await c.query("ROLLBACK");
-    throw e;
+    try {
+      await c.query("ROLLBACK");
+    } catch {
+      broken = true;
+    }
+    throw sanitizeDatabaseError(e);
   } finally {
-    c.release();
+    c.release(broken);
   }
 }

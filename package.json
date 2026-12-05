@@ -16,7 +16,10 @@
     "db:migrate": "tsx scripts/migrate.mts",
     "mutate": "stryker run",
     "smoke": "./scripts/smoke.sh",
-    "check": "pnpm typecheck && pnpm lint && pnpm test"
+    "check": "pnpm typecheck && pnpm lint && pnpm test",
+    "test:db": "./scripts/test-db.sh",
+    "test:integration:fresh": "TEST_DB_PORT=54330 pnpm test:db && TEST_DATABASE_URL=postgres://postgres:postgres@localhost:54330/shiba_test vitest run --project integration",
+    "test:db:migrate": "DATABASE_URL_UNPOOLED=postgres://postgres:postgres@localhost:54329/shiba_test pnpm db:migrate"
   },
   "dependencies": {
     "@vercel/functions": "^3.12.1",

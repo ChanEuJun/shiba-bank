@@ -1,0 +1,2 @@
+ALTER TABLE "ach_transfers" ADD COLUMN "returned_at" timestamp with time zone;--> statement-breakpoint
+ALTER TABLE "ach_transfers" ADD CONSTRAINT "ach_transfers_returned_after_settled" CHECK ("ach_transfers"."returned_at" is null or "ach_transfers"."settled_at" is null or "ach_transfers"."returned_at" >= "ach_transfers"."settled_at");

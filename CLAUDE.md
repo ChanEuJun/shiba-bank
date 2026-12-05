@@ -18,4 +18,5 @@ When something must be true of the code, enforce it before you write it down. In
 - `docs/CONVENTIONS.md` lists the rules and vocabulary. `docs/REVIEW_LOG.md` tracks review mistakes: the second time a mistake appears, it becomes a rule.
 - Work written by agents is verified (lint, conventions, invariants, full suite) before it is committed.
 - Never `source .env` in a shell: a parse error echoes the values. Load it with `node --env-file=.env` or the project scripts.
+- Integration tests run on a local Postgres in Docker, never on Neon: `pnpm test:db` creates it fresh, `pnpm test:db:migrate` applies a new migration to it, `pnpm test:integration:fresh` checks a commit on a separate fresh database.
 - Next.js specifics: see `AGENTS.md`.

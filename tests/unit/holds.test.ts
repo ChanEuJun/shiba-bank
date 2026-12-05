@@ -130,6 +130,12 @@ describe("holdStatus", () => {
 });
 
 describe("activeHoldAmount", () => {
+  it("is zero for a hold placed after now and full from the instant it is placed", () => {
+    expect(activeHoldAmount(cardHold, [], after(-1))).toBe(0n);
+    expect(activeHoldAmount(cardHold, [], after(0))).toBe(8000n);
+    expect(activeHoldAmount(achHold, [], after(-1))).toBe(0n);
+  });
+
   it("is the remaining amount while active", () => {
     const events: HoldEvent[] = [
       { type: "captured", amount: 3000n, effectiveAt: after(hourMs) },

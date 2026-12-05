@@ -30,6 +30,21 @@ const coreBanned = [
   /\bprocess\./,
 ];
 
+const guardedRoots = [
+  "src/app/app/",
+  "src/app/ops/",
+  "src/app/api/app/",
+  "src/app/api/ops/",
+];
+const ownerRoots = ["src/app/app/", "src/app/api/app/"];
+const guardedEntry = /(^|\/)(page\.tsx|route\.ts)$/;
+const ownerBanned = [
+  /from "@\/db\/client"/,
+  /from "@\/db\/schema"/,
+  /from "drizzle-orm/,
+  /from "pg"/,
+];
+
 function files(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {
     const path = join(dir, name);
@@ -100,6 +115,21 @@ for (const path of [...rootConfigs, ...roots.flatMap((r) => files(r))]) {
           problems.push(`${path}:${i + 1} a hold is a hold (${re.source})`);
     });
   }
+  if (
+    guardedRoots.some((root) => path.startsWith(root)) &&
+    guardedEntry.test(path) &&
+    !/requireRole(ForRequest)?\(/.test(text)
+  )
+    problems.push(`${path} must call requireRole or requireRoleForRequest`);
+  if (ownerRoots.some((root) => path.startsWith(root))) {
+    text.split("\n").forEach((l, i) => {
+      for (const re of ownerBanned)
+        if (re.test(l))
+          problems.push(
+            `${path}:${i + 1} owner code reads through scopedTo(session) from @/db/scoped, never the raw database (${re.source})`,
+          );
+    });
+  }
   if (path.startsWith("src/core/")) {
     for (const _ of text.matchAll(signedFold)) signedFolds.push(path);
     const test = `tests/unit/${basename(path).replace(/\.ts$/, ".test.ts")}`;
@@ -123,6 +153,20 @@ for (const name of readdirSync("src/db/migrations").filter((f) =>
       if (/(?<!NO KEY )FOR UPDATE/i.test(l))
         problems.push(
           `${path}:${i + 1} use FOR NO KEY UPDATE (FOR UPDATE deadlocks against foreign-key checks)`,
+        );
+    });
+}
+for (const path of files("tests")) {
+  readFileSync(path, "utf8")
+    .split("\n")
+    .forEach((l, i) => {
+      if (
+        /\.not\.(toContain|toMatch|toBe|toEqual)\([^)]*(password|secret|key|token|host)/i.test(
+          l,
+        )
+      )
+        problems.push(
+          `${path}:${i + 1} a failing negative assertion prints the secret; use expect(x.includes(secret)).toBe(false)`,
         );
     });
 }

@@ -36,6 +36,20 @@
       "when": 1796426369189,
       "tag": "0004_ledger_hardening",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796428450709,
+      "tag": "0005_ach_returned_at",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796487739023,
+      "tag": "0006_entry_idempotency",
+      "breakpoints": true
     }
   ]
 }
