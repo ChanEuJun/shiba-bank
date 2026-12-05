@@ -68,7 +68,17 @@ export type IncreasePullDraft = {
   occurredAt: Date;
 };
 
-export type IncreaseDraft = IncreaseCreditDraft | IncreasePullDraft;
+export type IncreaseOutboundDraft = {
+  type: "outbound_submitted" | "outbound_settled" | "outbound_returned";
+  providerTransferId: string;
+  amount: Cents;
+  occurredAt: Date;
+};
+
+export type IncreaseDraft =
+  | IncreaseCreditDraft
+  | IncreasePullDraft
+  | IncreaseOutboundDraft;
 
 export type IncreaseNormalizeOk = {
   ok: true;
@@ -126,7 +136,7 @@ function normalizePull(payload: unknown): IncreaseNormalizeResult | null {
   }
   const body = parsed.data;
   if (body.data.amount >= 0) {
-    return { ok: false, reason: "ignored_unknown" };
+    return null;
   }
   const amount = BigInt(-body.data.amount);
   if (amount <= 0n) {
@@ -159,6 +169,55 @@ function normalizePull(payload: unknown): IncreaseNormalizeResult | null {
   };
 }
 
+function normalizeOutbound(payload: unknown): IncreaseNormalizeResult | null {
+  const parsed = achTransferUpdated.safeParse(payload);
+  if (!parsed.success) {
+    return null;
+  }
+  const body = parsed.data;
+  if (body.data.amount <= 0) {
+    return null;
+  }
+  const amount = BigInt(body.data.amount);
+  if (body.data.status === "returned") {
+    return {
+      ok: true,
+      accountId: body.data.account_id,
+      draft: {
+        type: "outbound_returned",
+        providerTransferId: body.data.id,
+        amount,
+        occurredAt: body.created_at,
+      },
+    };
+  }
+  if (body.data.settlement != null) {
+    return {
+      ok: true,
+      accountId: body.data.account_id,
+      draft: {
+        type: "outbound_settled",
+        providerTransferId: body.data.id,
+        amount,
+        occurredAt: body.data.settlement.settled_at ?? body.created_at,
+      },
+    };
+  }
+  if (body.data.status === "submitted") {
+    return {
+      ok: true,
+      accountId: body.data.account_id,
+      draft: {
+        type: "outbound_submitted",
+        providerTransferId: body.data.id,
+        amount,
+        occurredAt: body.created_at,
+      },
+    };
+  }
+  return { ok: false, reason: "ignored_unknown" };
+}
+
 function categoryOf(payload: unknown): string | null {
   if (
     typeof payload === "object" &&
@@ -181,6 +240,10 @@ export function normalizeIncreaseWebhook(
   const pull = normalizePull(payload);
   if (pull !== null) {
     return pull;
+  }
+  const outbound = normalizeOutbound(payload);
+  if (outbound !== null) {
+    return outbound;
   }
   const category = categoryOf(payload);
   if (category === null) {

@@ -74,7 +74,28 @@ describe("normalizeIncreaseWebhook", () => {
     });
   });
 
-  it("ignores outbound ACH credits and unsettled pulls", () => {
+  it("maps outbound ACH credits through submit, settle and return", () => {
+    expect(
+      normalizeIncreaseWebhook({
+        category: "ach_transfer.updated",
+        created_at: at,
+        data: {
+          id: "ach_transfer_out",
+          account_id: "acct_1",
+          amount: 5000,
+          status: "submitted",
+        },
+      }),
+    ).toEqual({
+      ok: true,
+      accountId: "acct_1",
+      draft: {
+        type: "outbound_submitted",
+        providerTransferId: "ach_transfer_out",
+        amount: 5000n,
+        occurredAt: new Date(at),
+      },
+    });
     expect(
       normalizeIncreaseWebhook({
         category: "ach_transfer.updated",
@@ -87,7 +108,40 @@ describe("normalizeIncreaseWebhook", () => {
           settlement: { settled_at: at },
         },
       }),
-    ).toEqual({ ok: false, reason: "ignored_unknown" });
+    ).toEqual({
+      ok: true,
+      accountId: "acct_1",
+      draft: {
+        type: "outbound_settled",
+        providerTransferId: "ach_transfer_out",
+        amount: 5000n,
+        occurredAt: new Date(at),
+      },
+    });
+    expect(
+      normalizeIncreaseWebhook({
+        category: "ach_transfer.updated",
+        created_at: at,
+        data: {
+          id: "ach_transfer_out",
+          account_id: "acct_1",
+          amount: 5000,
+          status: "returned",
+        },
+      }),
+    ).toEqual({
+      ok: true,
+      accountId: "acct_1",
+      draft: {
+        type: "outbound_returned",
+        providerTransferId: "ach_transfer_out",
+        amount: 5000n,
+        occurredAt: new Date(at),
+      },
+    });
+  });
+
+  it("ignores unsettled funding pulls", () => {
     expect(
       normalizeIncreaseWebhook({
         category: "ach_transfer.updated",
