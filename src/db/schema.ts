@@ -6,6 +6,7 @@ import {
   char,
   check,
   index,
+  integer,
   jsonb,
   pgTable,
   text,
@@ -432,6 +433,34 @@ export const users = pgTable(
     check(
       "users_business_check",
       sql`(${t.businessId} is not null) = (${t.role} = 'owner')`,
+    ),
+  ],
+);
+
+export const idempotencyKeys = pgTable(
+  "idempotency_keys",
+  {
+    id: id(),
+    scope: text("scope").notNull(),
+    key: text("key").notNull(),
+    businessId: ref("business_id")
+      .notNull()
+      .references(() => businesses.id),
+    requestHash: text("request_hash").notNull(),
+    responseStatus: integer("response_status").notNull(),
+    responseBody: jsonb("response_body").notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    uniqueIndex("idempotency_keys_scope_key").on(t.scope, t.key),
+    index("idempotency_keys_business").on(t.businessId),
+    check(
+      "idempotency_keys_scope_check",
+      sql`${t.scope} in ('owner_send_payment')`,
+    ),
+    check(
+      "idempotency_keys_response_status_check",
+      sql`${t.responseStatus} >= 100 and ${t.responseStatus} < 600`,
     ),
   ],
 );
