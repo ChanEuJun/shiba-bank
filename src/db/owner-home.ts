@@ -115,9 +115,30 @@ function groupOwnerHolds(rows: readonly OwnerHoldRow[]): HoldFact[] {
   return [...byHold.values()];
 }
 
+export type OwnerDepositAccount = {
+  providerRef: string | null;
+  routingNumber: string;
+  accountNumberLastFour: string;
+};
+
 export type OwnerHomeData = {
   balance: BalanceBreakdown;
   facts: OwnerFacts;
+  deposit: OwnerDepositAccount | null;
+};
+
+const DEPOSIT_SQL = `
+SELECT provider_ref, routing_number, account_number_last_four
+FROM external_accounts
+WHERE business_id = $1
+  AND kind = 'funding_account'
+ORDER BY id
+LIMIT 1`;
+
+type DepositRow = {
+  provider_ref: string | null;
+  routing_number: string;
+  account_number_last_four: string;
 };
 
 export async function readOwnerHome(
@@ -130,6 +151,7 @@ export async function readOwnerHome(
   const entryResult = await c.query<EntryRow>(ENTRIES_SQL, params);
   const holdResult = await c.query<OwnerHoldRow>(HOLDS_SQL, params);
   const pullResult = await c.query<PullRow>(PULLS_SQL, params);
+  const depositResult = await c.query<DepositRow>(DEPOSIT_SQL, [businessId]);
   const entries: EntryFact[] = entryResult.rows.map((row) => ({
     id: row.id,
     kind: parseKind(row.kind),
@@ -145,8 +167,17 @@ export async function readOwnerHome(
     settledAt: row.settled_at,
     returnedAt: row.returned_at,
   }));
+  const depositRow = depositResult.rows[0];
   return {
     balance,
     facts: { entries, holds: groupOwnerHolds(holdResult.rows), pulls, now },
+    deposit:
+      depositRow === undefined
+        ? null
+        : {
+            providerRef: depositRow.provider_ref,
+            routingNumber: depositRow.routing_number,
+            accountNumberLastFour: depositRow.account_number_last_four,
+          },
   };
 }

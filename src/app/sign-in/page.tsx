@@ -48,7 +48,10 @@ async function Form({ searchParams }: PageProps<"/sign-in">) {
         </button>
       </form>
       <p className="text-[13px] text-ink-subtle">
-        Sandbox only: fictional business, no real money.
+        Sandbox only: fictional business, no real money.{" "}
+        <a href="/sign-up" className="text-link">
+          Open a business account
+        </a>
       </p>
     </main>
   );

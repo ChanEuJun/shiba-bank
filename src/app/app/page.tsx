@@ -3,6 +3,7 @@ import { activityOf, groupByDay } from "@/core/activity";
 import { explainBreakdown } from "@/core/explain";
 import { formatUsd } from "@/core/money";
 import { scopedTo } from "@/db/scoped";
+import { DepositAccount } from "./_components/deposit-account";
 import {
   DayHeading,
   ExplainDrawer,
@@ -37,6 +38,14 @@ export default async function OwnerHome() {
           As of <When at={home.facts.now} />
         </p>
       </header>
+
+      {home.deposit !== null ? (
+        <DepositAccount
+          providerRef={home.deposit.providerRef}
+          routingNumber={home.deposit.routingNumber}
+          accountNumberLastFour={home.deposit.accountNumberLastFour}
+        />
+      ) : null}
 
       <section aria-labelledby="available-heading" className="flex flex-col">
         <h2 id="available-heading" className="text-[14px] text-ink-muted">
