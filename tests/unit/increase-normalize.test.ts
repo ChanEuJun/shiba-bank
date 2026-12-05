@@ -26,6 +26,82 @@ describe("normalizeIncreaseWebhook", () => {
     });
   });
 
+  it("maps a funding-pull settle from ach_transfer.updated with settlement", () => {
+    const settledAt = "2026-12-04T10:00:00.000Z";
+    const result = normalizeIncreaseWebhook({
+      category: "ach_transfer.updated",
+      created_at: at,
+      data: {
+        id: "ach_transfer_pull_1",
+        account_id: "acct_1",
+        amount: -9000,
+        status: "submitted",
+        settlement: { settled_at: settledAt },
+      },
+    });
+    expect(result).toEqual({
+      ok: true,
+      accountId: "acct_1",
+      draft: {
+        type: "pull_settled",
+        providerTransferId: "ach_transfer_pull_1",
+        amount: 9000n,
+        occurredAt: new Date(settledAt),
+      },
+    });
+  });
+
+  it("maps a funding-pull return", () => {
+    const result = normalizeIncreaseWebhook({
+      category: "ach_transfer.updated",
+      created_at: at,
+      data: {
+        id: "ach_transfer_pull_2",
+        account_id: "acct_1",
+        amount: -4000,
+        status: "returned",
+      },
+    });
+    expect(result).toEqual({
+      ok: true,
+      accountId: "acct_1",
+      draft: {
+        type: "pull_returned",
+        providerTransferId: "ach_transfer_pull_2",
+        amount: 4000n,
+        occurredAt: new Date(at),
+      },
+    });
+  });
+
+  it("ignores outbound ACH credits and unsettled pulls", () => {
+    expect(
+      normalizeIncreaseWebhook({
+        category: "ach_transfer.updated",
+        created_at: at,
+        data: {
+          id: "ach_transfer_out",
+          account_id: "acct_1",
+          amount: 5000,
+          status: "submitted",
+          settlement: { settled_at: at },
+        },
+      }),
+    ).toEqual({ ok: false, reason: "ignored_unknown" });
+    expect(
+      normalizeIncreaseWebhook({
+        category: "ach_transfer.updated",
+        created_at: at,
+        data: {
+          id: "ach_transfer_pull_pending",
+          account_id: "acct_1",
+          amount: -1000,
+          status: "submitted",
+        },
+      }),
+    ).toEqual({ ok: false, reason: "ignored_unknown" });
+  });
+
   it("ignores non-inbound sources and unknown categories", () => {
     expect(
       normalizeIncreaseWebhook({

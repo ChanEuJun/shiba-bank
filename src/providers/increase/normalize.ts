@@ -38,16 +38,42 @@ const inboundCredit = z.object({
   amount: centsFromNumber.optional(),
 });
 
+const achTransferUpdated = z.object({
+  category: z.literal("ach_transfer.updated"),
+  created_at: instant,
+  data: z.object({
+    id: z.string().min(1),
+    account_id: z.string().min(1),
+    amount: z.number().int(),
+    status: z.string().min(1),
+    settlement: z
+      .object({
+        settled_at: instant.optional(),
+      })
+      .nullable()
+      .optional(),
+  }),
+});
+
 export type IncreaseCreditDraft = {
   type: "credit_received";
   amount: Cents;
   occurredAt: Date;
 };
 
+export type IncreasePullDraft = {
+  type: "pull_settled" | "pull_returned";
+  providerTransferId: string;
+  amount: Cents;
+  occurredAt: Date;
+};
+
+export type IncreaseDraft = IncreaseCreditDraft | IncreasePullDraft;
+
 export type IncreaseNormalizeOk = {
   ok: true;
   accountId: string;
-  draft: IncreaseCreditDraft;
+  draft: IncreaseDraft;
 };
 
 export type IncreaseNormalizeErr = {
@@ -67,26 +93,10 @@ function isInboundSource(source: {
   return label.includes("inbound_ach") || label.includes("inbound ach");
 }
 
-export function normalizeIncreaseWebhook(
-  payload: unknown,
-): IncreaseNormalizeResult {
+function normalizeInbound(payload: unknown): IncreaseNormalizeResult | null {
   const parsed = inboundCredit.safeParse(payload);
   if (!parsed.success) {
-    const category =
-      typeof payload === "object" &&
-      payload !== null &&
-      "category" in payload &&
-      typeof payload.category === "string"
-        ? payload.category
-        : null;
-    if (category === null) return { ok: false, reason: "malformed" };
-    if (
-      category.startsWith("inbound_ach_transfer.") ||
-      category === "transaction.created"
-    ) {
-      return { ok: false, reason: "malformed" };
-    }
-    return { ok: false, reason: "ignored_unknown" };
+    return null;
   }
   const body = parsed.data;
   const data = body.data;
@@ -107,4 +117,81 @@ export function normalizeIncreaseWebhook(
       occurredAt: body.created_at,
     },
   };
+}
+
+function normalizePull(payload: unknown): IncreaseNormalizeResult | null {
+  const parsed = achTransferUpdated.safeParse(payload);
+  if (!parsed.success) {
+    return null;
+  }
+  const body = parsed.data;
+  if (body.data.amount >= 0) {
+    return { ok: false, reason: "ignored_unknown" };
+  }
+  const amount = BigInt(-body.data.amount);
+  if (amount <= 0n) {
+    return { ok: false, reason: "malformed" };
+  }
+  if (body.data.status === "returned") {
+    return {
+      ok: true,
+      accountId: body.data.account_id,
+      draft: {
+        type: "pull_returned",
+        providerTransferId: body.data.id,
+        amount,
+        occurredAt: body.created_at,
+      },
+    };
+  }
+  if (body.data.settlement == null) {
+    return { ok: false, reason: "ignored_unknown" };
+  }
+  return {
+    ok: true,
+    accountId: body.data.account_id,
+    draft: {
+      type: "pull_settled",
+      providerTransferId: body.data.id,
+      amount,
+      occurredAt: body.data.settlement.settled_at ?? body.created_at,
+    },
+  };
+}
+
+function categoryOf(payload: unknown): string | null {
+  if (
+    typeof payload === "object" &&
+    payload !== null &&
+    "category" in payload &&
+    typeof payload.category === "string"
+  ) {
+    return payload.category;
+  }
+  return null;
+}
+
+export function normalizeIncreaseWebhook(
+  payload: unknown,
+): IncreaseNormalizeResult {
+  const inbound = normalizeInbound(payload);
+  if (inbound !== null) {
+    return inbound;
+  }
+  const pull = normalizePull(payload);
+  if (pull !== null) {
+    return pull;
+  }
+  const category = categoryOf(payload);
+  if (category === null) {
+    return { ok: false, reason: "malformed" };
+  }
+  if (
+    category.startsWith("inbound_ach_transfer.") ||
+    category === "transaction.created" ||
+    category.startsWith("ach_transfer.")
+  ) {
+    return { ok: false, reason: "malformed" };
+  }
+  return { ok: false, reason: "ignored_unknown" };
 }

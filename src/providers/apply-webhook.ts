@@ -157,10 +157,7 @@ export async function applySignedWebhook(input: {
       normalised.accountId,
     );
   }
-  const event: NormalisedEvent = {
-    ...normalised.draft,
-    businessId,
-  };
+  const event: NormalisedEvent = { ...normalised.draft, businessId };
   const process = await processEvent(
     incomingOf(provider, eventId, payloadSha256, event),
     now,
