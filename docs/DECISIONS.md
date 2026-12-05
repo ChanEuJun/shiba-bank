@@ -254,3 +254,9 @@ Decision: the session is an HMAC-SHA256 signed cookie (`HttpOnly`, `SameSite=Lax
 Options considered: a sessions table (revocable); a rate limit on `/api/sign-in`; a CSRF token on every form.
 Why: this is a sandbox-only demo with seeded users and fictional money. `SameSite=Lax` stops cross-site POSTs from carrying the cookie, which is the CSRF defence. Accepted consequences: a deleted or demoted user stays valid until their cookie expires, and passwords can be guessed at network speed (scrypt cost is the only brake).
 Assumption(s) recorded: revisit all three before any real use.
+
+## 2026-12-05 — Error pages are exempt from the requireRole lint rule
+Decision: `error.tsx` files under `/app` and `/ops` need not call `requireRole`. Lint still fails if one imports from `@/db`, `@/auth`, `@/core` or `@/providers`.
+Options considered: a single site-wide `src/app/error.tsx` outside the checked folders; no error page at all (Next's default page).
+Why: an error boundary is a client component and cannot call `requireRole`. It shows fixed copy and a retry button and touches no customer data. The page it replaces has already passed the proxy and its own `requireRole`. The import ban keeps that true as the file changes.
+Assumption(s) recorded: none.

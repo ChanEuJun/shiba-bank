@@ -19,6 +19,7 @@ This log records mistakes found when reviewing agent (and human) output. A mista
 | P11 | An invariant checked in application code when the database could enforce it (idempotency by `WHERE NOT EXISTS` under a lock; balance pull return time taken from a row's insert time) | B2-W, B2-B | 2 | **Brief template:** "if the database can enforce it, add the constraint; the agent is authorised for one migration". Unique indexes and the `returned_at` column were added |
 | P12 | Integration tests use fixed ids on append-only tables, so rows from earlier runs collide (a unique index could not be built on dev) | B2-W | 1 | **Rule:** integration tests run on a local Docker Postgres (`pnpm test:db`); each commit is checked on a fresh one (`pnpm test:integration:fresh`). Random ids still required, because agents share the local database |
 | P13 | An auth check that runs after the response has started: `requireRole` inside a streamed Suspense block, so a protected page answers 200 with its shell and redirects in the browser | C3 (found by curl against production) | 1 | **Rule:** `src/proxy.ts` gates `/app` and `/ops` before rendering; a smoke script curls the deployed URL and expects 307, not 200 |
+| P14 | An agent reformatted the whole tree (`biome check --write` on `src` and `tests`) while another agent was editing files in it | C5 | 1 | **Brief template:** format only your own files (`biome check --write <files>`) |
 
 ## Rules added before they were needed (CLAUDE.md: rules over prose)
 

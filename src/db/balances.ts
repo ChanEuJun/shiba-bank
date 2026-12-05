@@ -39,7 +39,7 @@ WHERE business_id = $1
 
 type LineRow = { direction: string; amount: string };
 
-type HoldRow = {
+export type HoldRow = {
   hold_id: string;
   source: string;
   amount: string;
@@ -51,21 +51,21 @@ type HoldRow = {
 
 type PullRow = { amount: string; settled_at: Date; returned_at: Date | null };
 
-function parseDirection(value: string): Direction {
+export function parseDirection(value: string): Direction {
   if (value === "debit" || value === "credit") {
     return value;
   }
   throw new Error(`unexpected direction ${value}`);
 }
 
-function parseSource(value: string): HoldSource {
+export function parseSource(value: string): HoldSource {
   if (value === "card_auth" || value === "ach_out") {
     return value;
   }
   throw new Error(`unexpected hold source ${value}`);
 }
 
-function parseHoldEvent(row: HoldRow): HoldEvent | null {
+export function parseHoldEvent(row: HoldRow): HoldEvent | null {
   if (row.event_type === null || row.event_effective_at === null) {
     return null;
   }

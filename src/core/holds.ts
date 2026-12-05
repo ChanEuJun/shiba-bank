@@ -36,11 +36,16 @@ export const HOLD_LIFETIME_DAYS = 7;
 
 const DAY_MS = 86_400_000;
 
-function expiresByTime(hold: Hold, now: Date): boolean {
+export function holdExpiresAt(hold: Hold): Date | null {
   if (hold.source !== "card_auth") {
-    return false;
+    return null;
   }
-  return hold.placedAt.getTime() + HOLD_LIFETIME_DAYS * DAY_MS <= now.getTime();
+  return new Date(hold.placedAt.getTime() + HOLD_LIFETIME_DAYS * DAY_MS);
+}
+
+function expiresByTime(hold: Hold, now: Date): boolean {
+  const expiresAt = holdExpiresAt(hold);
+  return expiresAt !== null && expiresAt.getTime() <= now.getTime();
 }
 
 type EventEffect = { captured: Cents; released: Cents; expired: boolean };

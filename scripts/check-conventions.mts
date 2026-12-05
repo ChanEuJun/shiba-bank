@@ -164,9 +164,18 @@ for (const path of [...rootConfigs, ...roots.flatMap((r) => files(r))]) {
     guardedRoots.some((root) => path.startsWith(root)) &&
     guardedEntry.test(path) &&
     !path.endsWith("/layout.tsx") &&
+    !path.endsWith("/error.tsx") &&
     !path.includes("/_")
   )
     problems.push(...unguardedExports(path, text));
+  if (
+    guardedRoots.some((root) => path.startsWith(root)) &&
+    path.endsWith("/error.tsx") &&
+    /from\s+["']@\/(db|auth|core|providers)/.test(text)
+  )
+    problems.push(
+      `${path} an error page is exempt from requireRole only while it reads no data: no imports from @/db, @/auth, @/core or @/providers`,
+    );
   if (ownerRoots.some((root) => path.startsWith(root))) {
     text.split("\n").forEach((l, i) => {
       for (const re of ownerBanned)

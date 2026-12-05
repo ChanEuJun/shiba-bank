@@ -3,7 +3,7 @@ import { Shell } from "../_components/shell";
 
 const nav = [
   { label: "Home", href: "/app" },
-  { label: "Activity", href: null },
+  { label: "Activity", href: "/app#activity" },
 ] as const;
 
 export default function OwnerLayout({ children }: LayoutProps<"/app">) {

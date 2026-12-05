@@ -29,22 +29,24 @@ export function recordedBalance(lines: readonly BalanceLine[]): Cents {
   return signedSum(lines);
 }
 
+export function pullNotYetAvailable(pull: FundingPull, now: Date): Cents {
+  const settled = pull.settledAt.getTime() <= now.getTime();
+  const returned =
+    pull.returnedAt !== null && pull.returnedAt.getTime() <= now.getTime();
+  const waiting =
+    settled &&
+    !returned &&
+    fundsAvailableAt(pull.settledAt).getTime() > now.getTime();
+  return waiting ? pull.amount : 0n;
+}
+
 export function notYetAvailable(
   pulls: readonly FundingPull[],
   now: Date,
 ): Cents {
   let total: Cents = 0n;
   for (const pull of pulls) {
-    const settled = pull.settledAt.getTime() <= now.getTime();
-    const returned =
-      pull.returnedAt !== null && pull.returnedAt.getTime() <= now.getTime();
-    if (
-      settled &&
-      !returned &&
-      fundsAvailableAt(pull.settledAt).getTime() > now.getTime()
-    ) {
-      total += pull.amount;
-    }
+    total += pullNotYetAvailable(pull, now);
   }
   return total;
 }

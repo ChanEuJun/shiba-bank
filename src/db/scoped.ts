@@ -1,6 +1,8 @@
 import { and, eq } from "drizzle-orm";
+import { simulatedNow } from "@/core/clock";
 import { readBalance } from "./balances";
 import { db, pool } from "./client";
+import { type OwnerHomeData, readOwnerHome } from "./owner-home";
 import { businesses, ledgerAccounts } from "./schema";
 
 export type OwnerScope = ReturnType<typeof scopedTo>;
@@ -37,6 +39,33 @@ export function scopedTo(session: { role: "owner"; businessId: string }) {
       const c = await pool().connect();
       try {
         return await readBalance(c, session.businessId, now);
+      } finally {
+        c.release();
+      }
+    },
+    async home(): Promise<(OwnerHomeData & { name: string }) | null> {
+      const c = await pool().connect();
+      try {
+        await c.query("BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY");
+        const { rows } = await c.query<{
+          name: string;
+          offset_seconds: string;
+        }>(
+          "SELECT name, clock_offset_seconds::text AS offset_seconds FROM businesses WHERE id = $1",
+          [session.businessId],
+        );
+        const row = rows[0];
+        if (row === undefined) {
+          await c.query("ROLLBACK");
+          return null;
+        }
+        const now = simulatedNow(new Date(), BigInt(row.offset_seconds));
+        const data = await readOwnerHome(c, session.businessId, now);
+        await c.query("COMMIT");
+        return { ...data, name: row.name };
+      } catch (error) {
+        await c.query("ROLLBACK").catch(() => undefined);
+        throw error;
       } finally {
         c.release();
       }
