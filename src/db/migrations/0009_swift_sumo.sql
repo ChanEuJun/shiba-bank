@@ -1,0 +1,1 @@
+ALTER TABLE "businesses" ADD CONSTRAINT "businesses_clock_offset_check" CHECK ("businesses"."clock_offset_seconds" >= 0 and ("businesses"."is_test" or "businesses"."clock_offset_seconds" = 0));

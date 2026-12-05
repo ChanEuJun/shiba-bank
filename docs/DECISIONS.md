@@ -33,7 +33,7 @@ Why: separating when something happened from when we learned about it is how rep
 Assumption(s) recorded: none.
 
 ## 2026-12-04 — Testing surface: API first, UI on top
-Decision: a documented, ops-only scenario API drives every simulated step (card auth, settle, reverse, ACH in/out, returns). Each step uses the provider's sandbox simulation where one exists (labelled LIVE) and our simulator where not (labelled SIMULATED). Either way, effects arrive through the real webhook endpoint. An ops replay endpoint re-delivers a stored raw event through the same path. `POST /api/sim/accounts` creates a fresh funded test business per run. The ops scenario-runner page and the repo's acceptance tests are clients of this API.
+Decision: a documented, ops-only scenario API drives every simulated step (card auth, settle, reverse, ACH in/out, returns). Each step uses the provider's sandbox simulation where one exists (labelled LIVE) and our simulator where not (labelled SIMULATED). Either way, effects arrive through the real webhook endpoint. An ops replay endpoint re-delivers a stored raw event through the same path. `POST /api/ops/sim/businesses` creates a fresh funded test business per run. The ops scenario-runner page and the repo's acceptance tests are clients of this API.
 Options considered: a UI-only runner; driving steps from scripts or provider dashboards.
 Why: reviewers can test by clicking or with their own HTTP tests, and isolated accounts stop runs interfering with each other. A replayed duplicate proves the same thing as a real provider retry.
 Assumption(s) recorded: none.

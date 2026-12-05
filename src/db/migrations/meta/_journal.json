@@ -64,6 +64,13 @@
       "when": 1796490318859,
       "tag": "0008_tan_iron_patriot",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796491377096,
+      "tag": "0009_swift_sumo",
+      "breakpoints": true
     }
   ]
 }

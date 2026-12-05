@@ -14,17 +14,26 @@ import {
   uniqueIndex,
 } from "drizzle-orm/pg-core";
 
-export const businesses = pgTable("businesses", {
-  id: bigserial("id", { mode: "bigint" }).primaryKey(),
-  name: text("name").notNull(),
-  isTest: boolean("is_test").notNull().default(false),
-  clockOffsetSeconds: bigint("clock_offset_seconds", { mode: "bigint" })
-    .notNull()
-    .default(sql`0`),
-  createdAt: timestamp("created_at", { withTimezone: true })
-    .notNull()
-    .defaultNow(),
-});
+export const businesses = pgTable(
+  "businesses",
+  {
+    id: bigserial("id", { mode: "bigint" }).primaryKey(),
+    name: text("name").notNull(),
+    isTest: boolean("is_test").notNull().default(false),
+    clockOffsetSeconds: bigint("clock_offset_seconds", { mode: "bigint" })
+      .notNull()
+      .default(sql`0`),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    check(
+      "businesses_clock_offset_check",
+      sql`${t.clockOffsetSeconds} >= 0 and (${t.isTest} or ${t.clockOffsetSeconds} = 0)`,
+    ),
+  ],
+);
 
 export const providerEvents = pgTable(
   "provider_events",

@@ -192,7 +192,7 @@ Provider → our decision endpoint → lock the business row → compute `availa
 On demand, and before each reconciliation run: pull provider event and transaction list APIs. Events we don't have yet go through the **same** pipeline from step 4. This catches missed webhooks, and is required for sandboxes that don't retry.
 
 ### 7.4 Scenario API (testing surface)
-Ops-only, documented with curl examples. `POST /api/sim/accounts` creates a fresh funded test business. Then card authorise, settle, reverse; ACH in, pull, outbound settle and return; advance clock; fault switches; `POST /api/ops/events/{id}/replay`. Each call triggers the provider's sandbox simulation (LIVE) or our simulator (SIMULATED). The effects always come back through §7.1. The UI scenario runner and the acceptance tests both use this API.
+Ops-only, documented with curl examples. `POST /api/ops/sim/businesses` creates a fresh funded test business. Then card authorise, settle, reverse; ACH in, pull, outbound settle and return; advance clock; fault switches; `POST /api/ops/events/{id}/replay`. Each call triggers the provider's sandbox simulation (LIVE) or our simulator (SIMULATED). The effects always come back through §7.1. The UI scenario runner and the acceptance tests both use this API.
 
 ---
 
