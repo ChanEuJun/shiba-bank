@@ -248,3 +248,9 @@ Decision:
 Options considered: code review by hand only; ESLint with a large plugin set; comments or JSDoc as documentation.
 Why: many agents write code at speed, and mechanical checks scale where prose does not.
 Assumption(s) recorded: none.
+
+## 2026-12-05 — Sessions: stateless, 12 hours, Lax cookie
+Decision: the session is an HMAC-SHA256 signed cookie (`HttpOnly`, `SameSite=Lax`, `Secure` in production) that lasts 12 hours and carries the user id, role and business id. Nothing is stored server-side. There is no sign-in rate limit.
+Options considered: a sessions table (revocable); a rate limit on `/api/sign-in`; a CSRF token on every form.
+Why: this is a sandbox-only demo with seeded users and fictional money. `SameSite=Lax` stops cross-site POSTs from carrying the cookie, which is the CSRF defence. Accepted consequences: a deleted or demoted user stays valid until their cookie expires, and passwords can be guessed at network speed (scrypt cost is the only brake).
+Assumption(s) recorded: revisit all three before any real use.

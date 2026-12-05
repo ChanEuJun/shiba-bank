@@ -405,3 +405,24 @@ export const achTransferEvents = pgTable(
     ),
   ],
 );
+
+export const users = pgTable(
+  "users",
+  {
+    id: id(),
+    businessId: ref("business_id").references(() => businesses.id),
+    role: text("role").notNull(),
+    handle: text("handle").notNull(),
+    displayName: text("display_name").notNull(),
+    passwordHash: text("password_hash").notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    uniqueIndex("users_handle").on(t.handle),
+    check("users_role_check", sql`${t.role} in ('owner','ops')`),
+    check(
+      "users_business_check",
+      sql`(${t.businessId} is not null) = (${t.role} = 'owner')`,
+    ),
+  ],
+);

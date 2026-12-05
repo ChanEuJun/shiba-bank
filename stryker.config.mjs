@@ -7,7 +7,7 @@ export default {
     "@stryker-mutator/typescript-checker",
   ],
   vitest: { configFile: "stryker.vitest.config.mjs" },
-  mutate: ["src/core/**/*.ts"],
+  mutate: ["src/core/**/*.ts", "src/auth/password.ts"],
   incremental: true,
   incrementalFile: "reports/stryker-incremental.json",
   reporters: ["clear-text", "json"],

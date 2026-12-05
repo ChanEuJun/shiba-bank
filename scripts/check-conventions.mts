@@ -37,13 +37,58 @@ const guardedRoots = [
   "src/app/api/ops/",
 ];
 const ownerRoots = ["src/app/app/", "src/app/api/app/"];
-const guardedEntry = /(^|\/)(page\.tsx|route\.ts)$/;
+const guardedEntry = /\.(ts|tsx|js)$/;
+const guardCall = /^requireRole(ForRequest)?$/;
 const ownerBanned = [
   /from "@\/db\/client"/,
   /from "@\/db\/schema"/,
   /from "drizzle-orm/,
   /from "pg"/,
 ];
+
+function callsGuard(node: ts.Node): boolean {
+  if (
+    ts.isCallExpression(node) &&
+    ts.isIdentifier(node.expression) &&
+    guardCall.test(node.expression.text)
+  )
+    return true;
+  return ts.forEachChild(node, callsGuard) ?? false;
+}
+
+function unguardedExports(path: string, text: string): string[] {
+  const source = ts.createSourceFile(path, text, ts.ScriptTarget.Latest, true);
+  const found: string[] = [];
+  let exportedFunctions = 0;
+  for (const statement of source.statements) {
+    const exported = ts
+      .getModifiers(statement as ts.HasModifiers)
+      ?.some((m) => m.kind === ts.SyntaxKind.ExportKeyword);
+    if (!exported) continue;
+    const line =
+      source.getLineAndCharacterOfPosition(statement.getStart()).line + 1;
+    if (ts.isFunctionDeclaration(statement)) {
+      exportedFunctions++;
+      if (!statement.body || !callsGuard(statement.body))
+        found.push(
+          `${path}:${line} exported function must call requireRole or requireRoleForRequest`,
+        );
+    } else if (ts.isVariableStatement(statement)) {
+      for (const d of statement.declarationList.declarations)
+        if (
+          d.initializer &&
+          (ts.isArrowFunction(d.initializer) ||
+            ts.isFunctionExpression(d.initializer))
+        )
+          found.push(
+            `${path}:${line} export a guarded function declaration, not a function value`,
+          );
+    }
+  }
+  if (/\/(page|route)\.(ts|tsx|js)$/.test(path) && exportedFunctions === 0)
+    found.push(`${path} exports no function`);
+  return found;
+}
 
 function files(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {
@@ -118,9 +163,10 @@ for (const path of [...rootConfigs, ...roots.flatMap((r) => files(r))]) {
   if (
     guardedRoots.some((root) => path.startsWith(root)) &&
     guardedEntry.test(path) &&
-    !/requireRole(ForRequest)?\(/.test(text)
+    !path.endsWith("/layout.tsx") &&
+    !path.includes("/_")
   )
-    problems.push(`${path} must call requireRole or requireRoleForRequest`);
+    problems.push(...unguardedExports(path, text));
   if (ownerRoots.some((root) => path.startsWith(root))) {
     text.split("\n").forEach((l, i) => {
       for (const re of ownerBanned)
