@@ -52,6 +52,7 @@ const STATUS: Record<SimFailure, number> = {
   authorisation_not_found: 404,
   event_not_found: 404,
   not_a_test_business: 409,
+  dropped_payload_missing: 404,
 };
 
 export function invalid(): Response {

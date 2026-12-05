@@ -9,13 +9,15 @@ import {
 } from "@/providers/fake/events";
 import { readBalance } from "./balances";
 import { pool, tx } from "./client";
-import { decodeEvent } from "./event-codec";
+import { decodeEvent, encodeEvent } from "./event-codec";
+import { dropWebhookOutsideTx } from "./faults";
 import { lockBusiness } from "./ledger";
 import {
   type DeliveryLogger,
   type ProcessOutcome,
   processEvent,
 } from "./pipeline";
+import { resolveBreakByReplay } from "./recon";
 
 export const SIM_MERCHANT = "SHIBA SIM BAKERY";
 
@@ -23,7 +25,10 @@ export type SimFailure =
   | "business_not_found"
   | "not_a_test_business"
   | "authorisation_not_found"
-  | "event_not_found";
+  | "event_not_found"
+  | "dropped_payload_missing";
+
+export type SimOutcome = ProcessOutcome["status"] | "dropped_by_fault";
 
 export type SimBalances = {
   now: string;
@@ -37,7 +42,7 @@ export type SimBalances = {
 export type SimStep = {
   ok: true;
   eventId: string;
-  outcome: ProcessOutcome["status"];
+  outcome: SimOutcome;
   balances: SimBalances;
 };
 
@@ -143,6 +148,33 @@ async function send(
   eventId: string,
   delivery: ReturnType<typeof fakeDelivery>,
 ): Promise<SimStepResult> {
+  if (await dropWebhookOutsideTx(businessId)) {
+    await pool().query(
+      `INSERT INTO webhook_deliveries
+         (provider, channel, event_id, outcome, payload_sha256, detail, received_at)
+       VALUES ($1, 'webhook', $2, 'dropped_by_fault', $3, $4, $5)`,
+      [
+        delivery.provider,
+        delivery.eventId,
+        delivery.payloadSha256,
+        JSON.stringify({
+          businessId,
+          provider: delivery.provider,
+          payloadSha256: delivery.payloadSha256,
+          amountCents:
+            "amount" in delivery.event ? delivery.event.amount.toString() : "0",
+          event: encodeEvent(delivery.event),
+        }),
+        now,
+      ],
+    );
+    return {
+      ok: true,
+      eventId,
+      outcome: "dropped_by_fault",
+      balances: await balancesAt(businessId, now),
+    };
+  }
   const outcome = await processEvent(
     delivery,
     now,
@@ -331,6 +363,68 @@ export async function resend(input: {
     payloadSha256: stored.payload_sha256,
     event: decodeEvent(stored.payload),
   });
+}
+
+type DroppedDelivery = {
+  event_id: string;
+  detail: string;
+  payload_sha256: string | null;
+};
+
+export async function replayDropped(input: {
+  businessId: string;
+  eventId: string;
+  actorUserId: string | null;
+}): Promise<SimStepResult> {
+  const clock = await simClock(input.businessId);
+  if (!clock.ok) {
+    return clock;
+  }
+  const { rows } = await pool().query<DroppedDelivery>(
+    `SELECT event_id, detail, payload_sha256
+       FROM webhook_deliveries
+      WHERE event_id = $1
+        AND outcome = 'dropped_by_fault'
+      ORDER BY id DESC
+      LIMIT 1`,
+    [input.eventId],
+  );
+  const row = rows[0];
+  if (row === undefined) {
+    return { ok: false, reason: "event_not_found" };
+  }
+  let detail: {
+    event?: unknown;
+    payloadSha256?: string;
+    provider?: string;
+    businessId?: string;
+  };
+  try {
+    detail = JSON.parse(row.detail) as typeof detail;
+  } catch {
+    return { ok: false, reason: "dropped_payload_missing" };
+  }
+  if (detail.event === undefined || detail.businessId !== input.businessId) {
+    return { ok: false, reason: "dropped_payload_missing" };
+  }
+  const event = decodeEvent(detail.event);
+  const payloadSha256 =
+    detail.payloadSha256 ??
+    row.payload_sha256 ??
+    fakeDelivery(input.eventId, event).payloadSha256;
+  const step = await send(input.businessId, clock.now, input.eventId, {
+    provider: detail.provider ?? FAKE_PROVIDER,
+    eventId: input.eventId,
+    payloadSha256,
+    event,
+  });
+  if (step.ok && step.outcome === "applied") {
+    await resolveBreakByReplay({
+      providerRef: input.eventId,
+      actorUserId: input.actorUserId,
+    });
+  }
+  return step;
 }
 
 type LogRow = {

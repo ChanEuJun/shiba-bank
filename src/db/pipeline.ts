@@ -16,6 +16,7 @@ import { matchRefund, type SettlementCandidate } from "@/core/refund-match";
 import { readBalance } from "./balances";
 import { tx } from "./client";
 import { decodeEvent, encodeEvent } from "./event-codec";
+import { consumeSkewAmount } from "./faults";
 import {
   linkEntries,
   lockBusiness,
@@ -141,10 +142,12 @@ async function postEntry(
   if (plan.kind === "correction") {
     throw new Error("events never post corrections");
   }
+  const skew = await consumeSkewAmount(c, businessId);
+  const amount = skew === null ? plan.amount : plan.amount + skew;
   const result = await writeEntry(c, {
     businessId,
     kind: plan.kind,
-    amount: plan.amount,
+    amount,
     effectiveAt: plan.effectiveAt,
     origin: { providerEventId: providerEventRowId },
   });

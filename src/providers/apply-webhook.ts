@@ -1,4 +1,6 @@
 import type { IncomingEvent, NormalisedEvent } from "@/core/events";
+import { encodeEvent } from "@/db/event-codec";
+import { dropWebhookOutsideTx } from "@/db/faults";
 import {
   type DeliveryLogger,
   type ProcessOutcome,
@@ -12,6 +14,21 @@ import { logDelivery, type Provider, sha256 } from "@/providers/inbound";
 import { normalizeIncreaseWebhook } from "@/providers/increase/normalize";
 import { resolveIncreaseWebhookPayload } from "@/providers/increase/resolve-webhook";
 import { normalizeLithicWebhook } from "@/providers/lithic/normalize";
+
+function droppedDetail(
+  businessId: string,
+  provider: Provider,
+  payloadSha256: string,
+  event: NormalisedEvent,
+): string {
+  return JSON.stringify({
+    businessId,
+    provider,
+    payloadSha256,
+    amountCents: "amount" in event ? event.amount.toString() : "0",
+    event: encodeEvent(event),
+  });
+}
 
 export type ApplyWebhookResult = {
   httpStatus: number;
@@ -125,6 +142,15 @@ export async function applySignedWebhook(input: {
             businessId: mapped.businessId,
             cardId: mapped.cardId,
           };
+    if (await dropWebhookOutsideTx(mapped.businessId)) {
+      return note(
+        provider,
+        eventId,
+        "dropped_by_fault",
+        payloadSha256,
+        droppedDetail(mapped.businessId, provider, payloadSha256, event),
+      );
+    }
     const process = await processEvent(
       incomingOf(provider, eventId, payloadSha256, event),
       now,
@@ -179,6 +205,15 @@ export async function applySignedWebhook(input: {
     );
   }
   const event: NormalisedEvent = { ...normalised.draft, businessId };
+  if (await dropWebhookOutsideTx(businessId)) {
+    return note(
+      provider,
+      eventId,
+      "dropped_by_fault",
+      payloadSha256,
+      droppedDetail(businessId, provider, payloadSha256, event),
+    );
+  }
   const process = await processEvent(
     incomingOf(provider, eventId, payloadSha256, event),
     now,
