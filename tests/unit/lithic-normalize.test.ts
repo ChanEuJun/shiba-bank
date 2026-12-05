@@ -50,12 +50,20 @@ describe("normalizeLithicWebhook", () => {
     });
   });
 
-  it("ignores void-style events and rejects empty bodies", () => {
+  it("maps AUTHORIZATION_REVERSAL to card expiry and rejects empty bodies", () => {
     expect(
       normalizeLithicWebhook(
         body([{ type: "AUTHORIZATION_REVERSAL", amount: -2000 }]),
       ),
-    ).toEqual({ ok: false, reason: "ignored_unknown" });
+    ).toEqual({
+      ok: true,
+      cardToken: "card_abc",
+      draft: {
+        type: "card_expiry",
+        authorizationToken: "txn_1",
+        occurredAt: new Date(at),
+      },
+    });
     expect(normalizeLithicWebhook({})).toEqual({
       ok: false,
       reason: "malformed",

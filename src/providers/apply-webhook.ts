@@ -112,11 +112,19 @@ export async function applySignedWebhook(input: {
         normalised.cardToken,
       );
     }
-    const event: NormalisedEvent = {
-      ...normalised.draft,
-      businessId: mapped.businessId,
-      cardId: mapped.cardId,
-    };
+    const event: NormalisedEvent =
+      normalised.draft.type === "card_expiry"
+        ? {
+            type: "card_expiry",
+            businessId: mapped.businessId,
+            authorizationToken: normalised.draft.authorizationToken,
+            occurredAt: normalised.draft.occurredAt,
+          }
+        : {
+            ...normalised.draft,
+            businessId: mapped.businessId,
+            cardId: mapped.cardId,
+          };
     const process = await processEvent(
       incomingOf(provider, eventId, payloadSha256, event),
       now,

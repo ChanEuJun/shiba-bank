@@ -29,13 +29,19 @@ const wrapped = z.object({
   card_transaction: lithicCardBody.optional(),
 });
 
-export type LithicCardDraft = {
-  type: "card_authorization" | "card_clearing" | "card_reversal";
-  authorizationToken: string;
-  merchantDescriptor: string;
-  amount: Cents;
-  occurredAt: Date;
-};
+export type LithicCardDraft =
+  | {
+      type: "card_authorization" | "card_clearing" | "card_reversal";
+      authorizationToken: string;
+      merchantDescriptor: string;
+      amount: Cents;
+      occurredAt: Date;
+    }
+  | {
+      type: "card_expiry";
+      authorizationToken: string;
+      occurredAt: Date;
+    };
 
 export type LithicNormalizeOk = {
   ok: true;
@@ -117,6 +123,16 @@ export function normalizeLithicWebhook(
         ok: true,
         cardToken: body.card_token,
         draft: { type: "card_reversal", ...shared },
+      };
+    case "AUTHORIZATION_REVERSAL":
+      return {
+        ok: true,
+        cardToken: body.card_token,
+        draft: {
+          type: "card_expiry",
+          authorizationToken: body.token,
+          occurredAt: at,
+        },
       };
     default:
       return { ok: false, reason: "ignored_unknown" };

@@ -26,9 +26,12 @@ describe("applySignedWebhook", () => {
        VALUES ($1, 'lithic', $2, '4242', 'open') RETURNING id::text`,
       [businessId, cardToken],
     );
+    const authToken = `txn_auth_${randomUUID()}`;
+    const authEventId = `msg_auth_${randomUUID()}`;
+    const clearEventId = `msg_clear_${randomUUID()}`;
     const at = "2026-12-05T10:00:00.000Z";
     const authBody = JSON.stringify({
-      token: "txn_auth_1",
+      token: authToken,
       card_token: cardToken,
       created: at,
       merchant: { descriptor: "CAFE" },
@@ -36,7 +39,7 @@ describe("applySignedWebhook", () => {
     });
     const auth = await applySignedWebhook({
       provider: "lithic",
-      eventId: "msg_auth_1",
+      eventId: authEventId,
       body: authBody,
       payload: JSON.parse(authBody),
       now: new Date(at),
@@ -46,7 +49,7 @@ describe("applySignedWebhook", () => {
 
     const clearAt = "2026-12-05T12:00:00.000Z";
     const clearBody = JSON.stringify({
-      token: "txn_auth_1",
+      token: authToken,
       card_token: cardToken,
       created: clearAt,
       merchant: { descriptor: "CAFE" },
@@ -57,14 +60,14 @@ describe("applySignedWebhook", () => {
     });
     const first = await applySignedWebhook({
       provider: "lithic",
-      eventId: "msg_clear_1",
+      eventId: clearEventId,
       body: clearBody,
       payload: JSON.parse(clearBody),
       now: new Date(clearAt),
     });
     const second = await applySignedWebhook({
       provider: "lithic",
-      eventId: "msg_clear_1",
+      eventId: clearEventId,
       body: clearBody,
       payload: JSON.parse(clearBody),
       now: new Date(clearAt),
@@ -81,19 +84,20 @@ describe("applySignedWebhook", () => {
 
     const status = await scalar(
       "SELECT status FROM provider_events WHERE provider = 'lithic' AND event_id = $1",
-      ["msg_clear_1"],
+      [clearEventId],
     );
     expect(status).toBe("applied");
     expect(
       await scalar(
         "SELECT business_id::text FROM provider_events WHERE event_id = $1",
-        ["msg_clear_1"],
+        [clearEventId],
       ),
     ).toBe(businessId);
 
     const deliveries = await scalar(
       `SELECT count(*)::text FROM webhook_deliveries
-       WHERE provider = 'lithic' AND event_id = 'msg_clear_1'`,
+       WHERE provider = 'lithic' AND event_id = $1`,
+      [clearEventId],
     );
     expect(Number(deliveries)).toBeGreaterThanOrEqual(2);
     void cardId;
@@ -110,9 +114,11 @@ describe("applySignedWebhook", () => {
        VALUES ($1, 'lithic', $2, '4242', 'open') RETURNING id::text`,
       [businessId, cardToken],
     );
+    const authToken = `txn_conflict_${randomUUID()}`;
+    const eventId = `msg_conflict_${randomUUID()}`;
     const at = "2026-12-05T10:00:00.000Z";
     const firstBody = JSON.stringify({
-      token: "txn_conflict",
+      token: authToken,
       card_token: cardToken,
       created: at,
       merchant: { descriptor: "CAFE" },
@@ -120,13 +126,13 @@ describe("applySignedWebhook", () => {
     });
     await applySignedWebhook({
       provider: "lithic",
-      eventId: "msg_conflict",
+      eventId,
       body: firstBody,
       payload: JSON.parse(firstBody),
       now: new Date(at),
     });
     const secondBody = JSON.stringify({
-      token: "txn_conflict",
+      token: authToken,
       card_token: cardToken,
       created: at,
       merchant: { descriptor: "CAFE" },
@@ -134,7 +140,7 @@ describe("applySignedWebhook", () => {
     });
     const conflict = await applySignedWebhook({
       provider: "lithic",
-      eventId: "msg_conflict",
+      eventId,
       body: secondBody,
       payload: JSON.parse(secondBody),
       now: new Date(at),
@@ -149,15 +155,16 @@ describe("applySignedWebhook", () => {
 
   it("logs unmapped_business when no card row matches", async () => {
     const at = "2026-12-05T10:00:00.000Z";
+    const eventId = `msg_unmapped_${randomUUID()}`;
     const body = JSON.stringify({
-      token: "txn_none",
+      token: `txn_none_${randomUUID()}`,
       card_token: `missing_${randomUUID()}`,
       created: at,
       events: [{ type: "AUTHORIZATION", amount: 1000, created: at }],
     });
     const result = await applySignedWebhook({
       provider: "lithic",
-      eventId: "msg_unmapped",
+      eventId,
       body,
       payload: JSON.parse(body),
       now: new Date(at),
@@ -168,13 +175,15 @@ describe("applySignedWebhook", () => {
     });
     expect(
       await scalar(
-        "SELECT count(*)::text FROM provider_events WHERE event_id = 'msg_unmapped'",
+        "SELECT count(*)::text FROM provider_events WHERE event_id = $1",
+        [eventId],
       ),
     ).toBe("0");
     expect(
       await scalar(
         `SELECT outcome FROM webhook_deliveries
-         WHERE event_id = 'msg_unmapped' ORDER BY id DESC LIMIT 1`,
+         WHERE event_id = $1 ORDER BY id DESC LIMIT 1`,
+        [eventId],
       ),
     ).toBe("unmapped_business");
   });
@@ -193,11 +202,12 @@ describe("applySignedWebhook", () => {
       [businessId, accountId],
     );
     const at = "2026-12-05T11:00:00.000Z";
+    const eventId = `evt_in_${randomUUID()}`;
     const body = JSON.stringify({
       category: "transaction.created",
       created_at: at,
       data: {
-        id: "txn_in_1",
+        id: `txn_in_${randomUUID()}`,
         account_id: accountId,
         amount: 50000,
         source: { category: "inbound_ach_transfer" },
@@ -205,7 +215,7 @@ describe("applySignedWebhook", () => {
     });
     const result = await applySignedWebhook({
       provider: "increase",
-      eventId: "evt_in_1",
+      eventId,
       body,
       payload: JSON.parse(body),
       now: new Date(at),
