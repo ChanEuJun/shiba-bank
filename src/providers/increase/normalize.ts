@@ -188,6 +188,13 @@ export function normalizeIncreaseWebhook(
   }
   if (
     category.startsWith("inbound_ach_transfer.") ||
+    category === "account.created" ||
+    category === "account_number.created" ||
+    category.startsWith("pending_transaction.")
+  ) {
+    return { ok: false, reason: "ignored_unknown" };
+  }
+  if (
     category === "transaction.created" ||
     category.startsWith("ach_transfer.")
   ) {

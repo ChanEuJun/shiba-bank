@@ -10,6 +10,7 @@ import {
 } from "@/db/provider-resolve";
 import { logDelivery, type Provider, sha256 } from "@/providers/inbound";
 import { normalizeIncreaseWebhook } from "@/providers/increase/normalize";
+import { resolveIncreaseWebhookPayload } from "@/providers/increase/resolve-webhook";
 import { normalizeLithicWebhook } from "@/providers/lithic/normalize";
 
 export type ApplyWebhookResult = {
@@ -137,7 +138,19 @@ export async function applySignedWebhook(input: {
     };
   }
 
-  const normalised = normalizeIncreaseWebhook(payload);
+  let increasePayload = payload;
+  try {
+    increasePayload = await resolveIncreaseWebhookPayload(payload);
+  } catch {
+    return note(
+      provider,
+      eventId,
+      "malformed",
+      payloadSha256,
+      "increase_resolve_failed",
+    );
+  }
+  const normalised = normalizeIncreaseWebhook(increasePayload);
   if (!normalised.ok) {
     return note(
       provider,

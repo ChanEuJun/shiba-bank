@@ -18,7 +18,7 @@ function apiKey(): string {
   return key;
 }
 
-async function call(
+export async function fetchIncreaseJson(
   method: string,
   path: string,
   body?: unknown,
@@ -46,6 +46,14 @@ async function call(
     );
   }
   return parsed;
+}
+
+async function call(
+  method: string,
+  path: string,
+  body?: unknown,
+): Promise<unknown> {
+  return fetchIncreaseJson(method, path, body);
 }
 
 const accountSchema = z.object({ id: z.string().min(1) });
