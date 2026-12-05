@@ -1,11 +1,14 @@
 import { notFound } from "next/navigation";
 import { requireRole } from "@/auth/session";
 import { formatUsd } from "@/core/money";
+import { listArmedFaults } from "@/db/faults";
 import { loadAuthorisations, loadTimeline } from "@/db/ops-read";
 import { snapshot } from "@/db/sim";
 import { OutcomeBadge, TimelineTable } from "../../../_components/ops-ui";
 import {
   advanceClockAction,
+  armDropAction,
+  armSkewAction,
   authoriseAction,
   clearingAction,
   resendAction,
@@ -19,6 +22,7 @@ const STEP_LABEL: Record<string, string> = {
   reversal: "Reversal",
   advance: "Advance clock",
   resend: "Send settlement again",
+  fault: "Fault switch",
 };
 
 const FIELD =
@@ -47,6 +51,7 @@ export default async function ScenarioRunner({
   }
   const timeline = await loadTimeline(businessId);
   const authorisations = await loadAuthorisations(businessId);
+  const armedFaults = await listArmedFaults(businessId);
   const step = first(query.step);
   const outcome = first(query.outcome);
   const error = first(query.error);
@@ -249,6 +254,60 @@ export default async function ScenarioRunner({
             Reverse
           </button>
         </form>
+
+        <div className="flex flex-col gap-3 md:col-span-2">
+          <h2 className="text-[16px] font-semibold">
+            SIMULATED FAULT switches
+          </h2>
+          <p className="text-ink-muted">
+            Test businesses only. Drop the next inbound delivery, or skew the
+            next ledger amount by a fixed number of cents.
+          </p>
+          {armedFaults.length > 0 ? (
+            <ul className="list-disc pl-6">
+              {armedFaults.map((fault) => (
+                <li key={fault.id}>
+                  Armed: {fault.kind.replaceAll("_", " ")}
+                  {fault.params.skewCents !== undefined
+                    ? ` (+${fault.params.skewCents} cents)`
+                    : ""}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="text-ink-muted">No fault armed.</p>
+          )}
+          <div className="flex flex-wrap gap-4">
+            <form action={armDropAction}>
+              <input type="hidden" name="businessId" value={businessId} />
+              <button type="submit" className={BUTTON}>
+                Drop next webhook
+              </button>
+            </form>
+            <form action={armSkewAction} className="flex items-end gap-2">
+              <input type="hidden" name="businessId" value={businessId} />
+              <label className="flex flex-col gap-1">
+                Skew dollars
+                <input
+                  name="skewDollars"
+                  required
+                  defaultValue="1.00"
+                  className={FIELD}
+                />
+              </label>
+              <button type="submit" className={BUTTON}>
+                Skew next amount
+              </button>
+            </form>
+          </div>
+          <p>
+            After arming a fault, run a step above, then open{" "}
+            <a className="text-link underline" href="/ops/breaks">
+              Breaks
+            </a>{" "}
+            and run recon.
+          </p>
+        </div>
       </div>
 
       <TimelineTable

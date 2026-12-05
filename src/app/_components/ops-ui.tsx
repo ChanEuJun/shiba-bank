@@ -14,6 +14,7 @@ const OUTCOME_LABEL: Record<string, string> = {
   stale: "Stale (ignored)",
   duplicate: "Duplicate (nothing applied)",
   conflict: "Conflict (same id, different payload)",
+  dropped_by_fault: "Dropped (SIMULATED FAULT)",
 };
 
 const OUTCOME_CLASS: Record<string, string> = {
@@ -23,6 +24,7 @@ const OUTCOME_CLASS: Record<string, string> = {
   stale: "bg-surface-inline text-ink-muted",
   duplicate: "border border-border-strong bg-surface text-ink",
   conflict: "bg-problem text-white",
+  dropped_by_fault: "bg-problem text-white",
 };
 
 export function OutcomeBadge({ outcome }: { outcome: string }) {
