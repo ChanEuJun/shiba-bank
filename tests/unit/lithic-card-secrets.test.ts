@@ -78,7 +78,7 @@ describe("readLithicCardSecrets", () => {
   const fetchMock = vi.fn();
 
   beforeEach(() => {
-    vi.stubEnv("DATABASE_URL", "postgres://u:p@localhost:5432/unit");
+    vi.stubEnv("DATABASE_URL", "postgres://localhost:5432/unit");
     vi.stubEnv("LITHIC_API_KEY", "unit-key");
     vi.stubEnv("LITHIC_ENV", "sandbox");
     fetchMock.mockReset();

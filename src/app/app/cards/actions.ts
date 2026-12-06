@@ -4,10 +4,6 @@ import { revalidatePath } from "next/cache";
 import { requireRole } from "@/auth/session";
 import { type Cents, formatUsd, parseUsd } from "@/core/money";
 import { type OwnerScope, scopedTo } from "@/db/scoped";
-import {
-  type AsaDecision,
-  lithicAsaResult,
-} from "@/providers/lithic/asa-decide";
 import { readLithicAuthorizationResult } from "@/providers/lithic/authorization-result";
 import { readLithicCardSecrets } from "@/providers/lithic/card-secrets";
 import { lithicIsSandbox } from "@/providers/lithic/client";
@@ -29,23 +25,6 @@ const MERCHANT_MAX = 40;
 const MERCHANT_PATTERN = /^[A-Za-z0-9 .,&'*#\-/]+$/;
 const POLL_INTERVAL_MS = 250;
 const POLL_LIMIT_MS = 3000;
-
-type DeclineReason = Extract<AsaDecision, { result: "DECLINED" }>["reason"];
-
-const DECLINE_WORDS: Record<DeclineReason, (amount: Cents) => string> = {
-  insufficient: (amount) =>
-    `Declined: ${formatUsd(amount)} is more than the available balance.`,
-  unknown_card: () =>
-    "Declined: this card is not known to the bank that decides purchases. Card activity is decided by the deployed app, so try it there.",
-  malformed: () =>
-    "Declined: the bank that decides purchases could not read this purchase, so it refused it.",
-};
-
-const DECLINE_REASONS: readonly DeclineReason[] = [
-  "insufficient",
-  "unknown_card",
-  "malformed",
-];
 
 type Prepared = {
   scope: OwnerScope;
@@ -101,16 +80,6 @@ function isPrepared(value: Prepared | CardActionState): value is Prepared {
   return "cardToken" in value;
 }
 
-function declineMessage(result: string, amount: Cents): string {
-  const reason = DECLINE_REASONS.find(
-    (candidate) =>
-      lithicAsaResult({ result: "DECLINED", reason: candidate }) === result,
-  );
-  return reason === undefined
-    ? `Declined by Lithic (${result}).`
-    : DECLINE_WORDS[reason](amount);
-}
-
 function wait(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
@@ -151,7 +120,10 @@ async function awaitDecision(
   }
   return {
     status: "declined",
-    message: declineMessage(lithic.result, amount),
+    message:
+      lithic.result === "INSUFFICIENT_FUNDS"
+        ? `Declined: ${formatUsd(amount)} is more than the available balance.`
+        : `Declined by Lithic (${lithic.result}).`,
   };
 }
 
@@ -290,6 +262,6 @@ export async function refundToCard(
   refresh();
   return {
     status: "ok",
-    message: `Refund of ${formatUsd(amount)} from ${merchant} sent to Lithic. Your balance does not change yet: Lithic reports a refund as a separate card event that does not name the purchase, so the bank sets it aside for ops to review.`,
+    message: `Refund of ${formatUsd(amount)} from ${merchant} sent; Activity updates when Lithic reports it.`,
   };
 }

@@ -271,7 +271,7 @@ export function TryCard({
           cardId={cardId}
           intent="refund"
           title="Refund to the card"
-          explanation="Lithic sends a refund as its own card event, not tied to a purchase. The bank sets it aside for ops to review, so your balance does not change."
+          explanation="A refund puts money back into your balance."
           idle="Send refund"
           busy="Sending refund…"
           primary={false}

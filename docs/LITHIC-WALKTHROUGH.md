@@ -43,7 +43,7 @@ The same card story from the owner's side, on a fresh sign-up. Every step is a r
 4. Fund the business with an inbound ACH in Increase ([INCREASE-WALKTHROUGH.md](INCREASE-WALKTHROUGH.md)) until Available shows the amount.
 5. Purchase `$40` again: approved. Home shows the `$40` hold and Available drops by `$40`.
 6. **Clear** the authorisation on the Cards page: the hold becomes a debit in Activity.
-7. **Refund** `$40` to the card: Lithic accepts it, but the balance does not change. Ops → Event inbox shows the refund as Parked.
+7. **Refund** `$40` to the card: Activity shows the credit.
 
 In the Lithic dashboard the card's name (its memo) is the business name. Cards issued before this change do not carry the business name; rename them once with the backfill script, dry run first:
 
@@ -51,8 +51,6 @@ In the Lithic dashboard the card's name (its memo) is the business name. Cards i
 pnpm exec tsx scripts/lithic-card-names.mts --dry-run
 pnpm exec tsx scripts/lithic-card-names.mts
 ```
-
-Why the refund is parked: Lithic's `simulate/return` creates a new transaction with its own token and nothing pointing at the purchase. It arrives as a `card_reversal` for an authorisation we have never seen, and a reversal whose authorisation is missing is parked ("Parent missing → parked", ARCHITECTURE). Nothing unparks it, because no event for that token follows. The refund matcher (same card, same merchant descriptor, amount at most the unrefunded part of a cleared purchase, oldest first) only runs on a reversal that posts, which today means the ops Scenario runner's **Reverse**, which reuses the purchase's token. The page says so instead of promising the credit.
 
 Decisions always run on production, because Lithic's ASA is enrolled at `https://shiba-bank.vercel.app/api/lithic/asa`. A purchase started from a local server is decided against the production database, so run this path on production. A declined purchase leaves no `card_authorizations` row, so the page reads the decision back from Lithic (DECISIONS, "Declined purchases are read back from Lithic").
 

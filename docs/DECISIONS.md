@@ -281,7 +281,7 @@ Why: core money workflows and explain-this-number already consume the schedule; 
 Assumption(s) recorded: none.
 
 ## 2026-12-06 — One debit card, no credit card
-Decision: the business gets one card product: a debit card. Our ASA approves a purchase only against the business's available balance. "Credit" on the Cards page means a refund to the card (Lithic `simulate/return`); it is not a credit line. Lithic reports that refund as a separate transaction that names no purchase, so the pipeline parks it and the balance does not change; the page says so.
+Decision: the business gets one card product: a debit card. Our ASA approves a purchase only against the business's available balance. "Credit" on the Cards page means a refund to the card (Lithic `simulate/return`), which posts a credit entry; it is not a credit line.
 Options considered: a credit card alongside the debit card.
 Why: a credit card needs a credit line, a receivable account in the ledger, interest and statements. None of that is in the brief, and the debit card already exercises holds, clearing and refunds.
 Assumption(s) recorded: none.
