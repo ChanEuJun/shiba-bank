@@ -122,6 +122,7 @@ curl -sS https://shiba-bank.vercel.app/api/health
 | Cold sign-up + inbound `$500` | [`evidence/P3-signup-increase.log`](evidence/P3-signup-increase.log) |
 | Outbound ACH + idempotent replay / 422 | [`evidence/P4-outbound.log`](evidence/P4-outbound.log), [`evidence/P4-P5-live-proof.log`](evidence/P4-P5-live-proof.log) |
 | Drop → `missing_internally` on prod | [`evidence/P5-recon.log`](evidence/P5-recon.log), [`evidence/P4-P5-live-proof.log`](evidence/P4-P5-live-proof.log) |
+| New frontend on prod: sign-up, ACH in/out, real card ASA, recon replay | [`evidence/P6-live-frontend.log`](evidence/P6-live-frontend.log) |
 | Early sandbox smoke | [`evidence/smoke-*.log`](evidence/) |
 
 ## Develop locally

@@ -1,0 +1,76 @@
+deployment: shiba-bank-3rd1l7klp (commit 29bffd7)
+── 0. Role gate
+ok    GET /ops, no cookie (307)
+ok    GET /app, no cookie (307)
+ok    GET /ops/anything, no cookie (307)
+ok    GET /api/app/summary, no cookie (401)
+ok    GET /api/ops/whoami, no cookie (401)
+ok    GET /ops, forged cookie (307)
+ok    GET /sign-in is open (200)
+ok    GET /api/health is open (200)
+ok    GET /app, owner (200)
+ok    GET /ops, owner (307)
+ok    GET /api/app/summary, owner (200)
+ok    GET /api/ops/whoami, owner (403)
+ok    GET /ops, ops (200)
+ok    GET /app, ops (307)
+ok    GET /api/app/summary, ops (403)
+ok    GET /ops, ops-bob (200)
+auth smoke passed
+Shiba live frontend check — 2026-12-06T11:31:00.884Z — https://shiba-bank.vercel.app
+
+── 1. Public sign-up (LIVE Increase account + Lithic card)
+ok    sign-up redirects to /app — 303 /app
+ok    new owner can sign in
+ok    owner page /app — 200
+ok    owner page /app/balance — 200
+ok    owner page /app/activity — 200
+ok    owner page /app/payments — 200
+ok    owner page /app/account — 200
+ok    Increase account exists for the business — sandbox_account_sk67m6f54suot365e5l7
+ok    Lithic virtual card issued — token=c303d247-2972-434a-a07a-4dcbd54703a9 last_four=1717 memo=shiba:7
+
+── 2. Inbound ACH $500 (Increase → webhook → ledger)
+ok    inbound ACH simulated — sandbox_inbound_ach_transfer_ytfsqfd5yz8zwwzqaksr status=accepted
+ok    owner home shows $500.00 after webhook
+
+── 3. Outbound ACH $25 with idempotency
+ok    payment sent — /app?payment=sent
+ok    same key + same body replays without a second payment — /app?payment=sent
+ok    same key + different amount rejected — /app/payments?error=key_conflict
+ok    owner home shows $475.00
+ok    exactly one $25 ACH transfer at Increase — sandbox_ach_transfer_bkovlzgybxk9iux2vs38 status=submitted
+
+── 4. Real card authorisation (Lithic → ASA on prod → webhooks)
+ok    Lithic authorisation simulated — txn=12292e53-88af-4ab0-964d-c84c041b0286
+ok    ASA approved the $12.34 authorisation — status=PENDING result=APPROVED
+ok    owner Available drops to $462.66 (hold)
+ok    Lithic clearing simulated — 201
+ok    Recorded settles to $462.66 after clearing
+
+── 5. Ops: scenario runner, drop → recon break → replay
+ok    create funded test business — businessId=8 available=50000
+ok    authorise $80 → available $420 — 42000
+ok    clear $65 → recorded $435 — 43500
+ok    reverse $65 → recorded $500 — 50000
+ok    arm drop next webhook
+ok    next event dropped by fault — dropped_by_fault
+ok    recon finds missing_internally break — run=3 fake_d1999d5f-8b22-4466-8a41-19e3a895cc65
+ok    replay applies the dropped event — applied
+ok    break closed after replay — openBreaks=2
+ok    ops page /ops — 200
+ok    ops page /ops/breaks — 200
+ok    ops page /ops/events — 200
+ok    ops page /ops/scenario — 200
+ok    ops page /ops/scenario/8 — 200
+ok    ops page /ops/timeline — 200
+ok    ops page /ops/timeline/8 — 200
+ok    ops page /ops/authorisations/auth_dd63c517-9212-4dc7-ae93-34bce47e3933 — 200
+
+IDs for the sandbox dashboards:
+  owner handle: live-qa-1796556660890@shiba.test
+  Increase account: sandbox_account_sk67m6f54suot365e5l7  inbound: sandbox_inbound_ach_transfer_ytfsqfd5yz8zwwzqaksr  outbound: sandbox_ach_transfer_bkovlzgybxk9iux2vs38
+  Lithic card: c303d247-2972-434a-a07a-4dcbd54703a9 (last four 1717)  authorisation: 12292e53-88af-4ab0-964d-c84c041b0286
+  scenario business: 8
+
+LIVE_OK
