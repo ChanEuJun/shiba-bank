@@ -1,5 +1,4 @@
 import { z } from "zod";
-import { pool } from "@/db/client";
 import { lithicConfigured, lithicRequest } from "./client";
 
 export type IssuedLithicCard = {
@@ -29,11 +28,6 @@ export async function issueLithicCard(
   if (!parsed.success) {
     return null;
   }
-  await pool().query(
-    `INSERT INTO cards (business_id, provider, provider_token, last_four, status)
-     VALUES ($1, 'lithic', $2, $3, 'open')`,
-    [businessId, parsed.data.token, parsed.data.last_four],
-  );
   return {
     lastFour: parsed.data.last_four,
     providerToken: parsed.data.token,
