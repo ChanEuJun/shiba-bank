@@ -5,10 +5,10 @@ import { type Explanation, explainBreakdown } from "@/core/explain";
 import { pool, tx } from "@/db/client";
 import { scopedTo } from "@/db/scoped";
 import {
-  advanceClock,
   authorise,
   clear,
   createFundedBusiness,
+  moveClock,
   reverse,
 } from "@/db/sim";
 
@@ -78,7 +78,11 @@ describe("owner home data", () => {
       ["Deposit received", "received"],
     ]);
 
-    const advanced = await advanceClock({ businessId, seconds: 172_800n });
+    const advanced = await moveClock({
+      businessId,
+      seconds: 172_800n,
+      direction: "forward",
+    });
     expect(advanced.ok).toBe(true);
     const later = await load(businessId);
     expect(later.home.balance.available).toBe(42000n);
@@ -192,9 +196,10 @@ describe("owner home data", () => {
     expect(part?.kind === "hold" ? part.expiresAt?.getTime() : null).toBe(
       placedAt + 7 * 86_400_000,
     );
-    const advanced = await advanceClock({
+    const advanced = await moveClock({
       businessId,
       seconds: 8n * 86_400n,
+      direction: "forward",
     });
     expect(advanced.ok).toBe(true);
     const after = await load(businessId);

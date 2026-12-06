@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
-  advanceClockForm,
   authoriseForm,
   cardFollowUpForm,
   createBusinessForm,
+  moveClockForm,
   parseForm,
   resendForm,
 } from "@/sim/form";
@@ -43,12 +43,18 @@ describe("scenario forms", () => {
     });
     expect(
       parseForm(
-        advanceClockForm,
-        form({ businessId: "7", days: "2", hours: "", minutes: "30" }),
+        moveClockForm,
+        form({
+          businessId: "7",
+          direction: "back",
+          days: "2",
+          hours: "",
+          minutes: "30",
+        }),
       ),
     ).toEqual({
       ok: true,
-      data: { businessId: "7", seconds: 172_800n + 1800n },
+      data: { businessId: "7", seconds: 172_800n + 1800n, direction: "back" },
     });
     expect(
       parseForm(resendForm, form({ businessId: "7", eventId: "fake_1" })),
@@ -105,22 +111,27 @@ describe("scenario forms", () => {
     );
   });
 
-  it("refuses a bad advance clock form", () => {
-    const base = { businessId: "1", days: "1", hours: "0", minutes: "0" };
-    expect(reason(advanceClockForm, { ...base, days: "-1" })).toBe(
+  it("refuses a bad move clock form", () => {
+    const base = {
+      businessId: "1",
+      direction: "forward",
+      days: "1",
+      hours: "0",
+      minutes: "0",
+    };
+    expect(reason(moveClockForm, { ...base, days: "-1" })).toBe(
       "invalid_duration",
     );
-    expect(reason(advanceClockForm, { ...base, hours: "1.5" })).toBe(
+    expect(reason(moveClockForm, { ...base, hours: "1.5" })).toBe(
       "invalid_duration",
     );
-    expect(reason(advanceClockForm, { ...base, days: "0" })).toBe(
-      "not_positive",
-    );
-    expect(reason(advanceClockForm, { ...base, days: "9999" })).toBe(
-      "too_long",
-    );
-    expect(reason(advanceClockForm, { ...base, businessId: "" })).toBe(
+    expect(reason(moveClockForm, { ...base, days: "0" })).toBe("not_positive");
+    expect(reason(moveClockForm, { ...base, days: "9999" })).toBe("too_long");
+    expect(reason(moveClockForm, { ...base, businessId: "" })).toBe(
       "invalid_business",
+    );
+    expect(reason(moveClockForm, { ...base, direction: "sideways" })).toBe(
+      "invalid_direction",
     );
   });
 

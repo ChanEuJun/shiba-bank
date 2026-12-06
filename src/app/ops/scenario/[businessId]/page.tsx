@@ -16,12 +16,13 @@ import {
   PageHeader,
   SandboxBadge,
 } from "../../../_components/ui";
+import { LiveClock } from "../_components/live-clock";
 import {
-  advanceClockAction,
   armDropAction,
   armSkewAction,
   authoriseAction,
   clearingAction,
+  moveClockAction,
   resendAction,
   reversalAction,
 } from "../actions";
@@ -31,7 +32,7 @@ const STEP_LABEL: Record<string, string> = {
   authorise: "Authorisation",
   clearing: "Clearing",
   reversal: "Reversal",
-  advance: "Advance clock",
+  clock: "Move clock",
   resend: "Send settlement again",
   fault: "Fault switch",
 };
@@ -131,7 +132,6 @@ export default async function ScenarioRunner({
       <PageHeader
         back={{ href: "/ops/scenario", label: "Scenario runner" }}
         title={state.name}
-        subtitle={`Simulated now: ${balances.now}`}
         actions={
           <a className={BUTTON_SECONDARY} href={`/ops/timeline/${businessId}`}>
             Account timeline
@@ -288,45 +288,66 @@ export default async function ScenarioRunner({
         </StepCard>
 
         <StepCard
-          title="Advance the clock"
-          hint="Moves this test business's clock, so holds expire and deposits become available."
+          title="Move the clock"
+          hint="Moves this test business's clock forward, so holds expire and deposits become available, or back again, no earlier than real time."
           simulated
         >
-          <form action={advanceClockAction} className="flex items-end gap-2">
+          <LiveClock
+            initialNow={balances.now}
+            offsetSeconds={state.clockOffsetSeconds}
+          />
+          <form action={moveClockAction} className="flex flex-col gap-2">
             <input type="hidden" name="businessId" value={businessId} />
-            <Labelled label="Days" htmlFor="advance-days">
-              <input
-                id="advance-days"
-                name="days"
-                type="number"
-                min={0}
-                defaultValue={2}
-                className={FIELD}
-              />
-            </Labelled>
-            <Labelled label="Hours" htmlFor="advance-hours">
-              <input
-                id="advance-hours"
-                name="hours"
-                type="number"
-                min={0}
-                defaultValue={0}
-                className={FIELD}
-              />
-            </Labelled>
-            <Labelled label="Minutes" htmlFor="advance-minutes">
-              <input
-                id="advance-minutes"
-                name="minutes"
-                type="number"
-                min={0}
-                defaultValue={0}
-                className={FIELD}
-              />
-            </Labelled>
-            <button type="submit" className={BUTTON_SECONDARY}>
-              Advance
-            </button>
+            <div className="flex items-end gap-2">
+              <Labelled label="Days" htmlFor="advance-days">
+                <input
+                  id="advance-days"
+                  name="days"
+                  type="number"
+                  min={0}
+                  defaultValue={2}
+                  className={FIELD}
+                />
+              </Labelled>
+              <Labelled label="Hours" htmlFor="advance-hours">
+                <input
+                  id="advance-hours"
+                  name="hours"
+                  type="number"
+                  min={0}
+                  defaultValue={0}
+                  className={FIELD}
+                />
+              </Labelled>
+              <Labelled label="Minutes" htmlFor="advance-minutes">
+                <input
+                  id="advance-minutes"
+                  name="minutes"
+                  type="number"
+                  min={0}
+                  defaultValue={0}
+                  className={FIELD}
+                />
+              </Labelled>
+            </div>
+            <div className="flex gap-2">
+              <button
+                type="submit"
+                name="direction"
+                value="forward"
+                className={`${BUTTON_SECONDARY} flex-1`}
+              >
+                Forward
+              </button>
+              <button
+                type="submit"
+                name="direction"
+                value="back"
+                className={`${BUTTON_SECONDARY} flex-1`}
+              >
+                Back
+              </button>
+            </div>
           </form>
         </StepCard>
 

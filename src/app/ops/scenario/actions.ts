@@ -5,19 +5,19 @@ import { requireRole } from "@/auth/session";
 import { parseUsd } from "@/core/money";
 import { armFault } from "@/db/faults";
 import {
-  advanceClock,
   authorise,
   clear,
   createFundedBusiness,
+  moveClock,
   resend,
   reverse,
   type SimStepResult,
 } from "@/db/sim";
 import {
-  advanceClockForm,
   authoriseForm,
   cardFollowUpForm,
   createBusinessForm,
+  moveClockForm,
   parseForm,
   resendForm,
 } from "@/sim/form";
@@ -99,13 +99,13 @@ export async function reversalAction(form: FormData): Promise<void> {
   finish(input.data.businessId, "reversal", await reverse(input.data));
 }
 
-export async function advanceClockAction(form: FormData): Promise<void> {
+export async function moveClockAction(form: FormData): Promise<void> {
   await requireRole("ops");
-  const input = parseForm(advanceClockForm, form);
+  const input = parseForm(moveClockForm, form);
   if (!input.ok) {
-    return back(rawBusiness(form), { step: "advance", error: input.reason });
+    return back(rawBusiness(form), { step: "clock", error: input.reason });
   }
-  finish(input.data.businessId, "advance", await advanceClock(input.data));
+  finish(input.data.businessId, "clock", await moveClock(input.data));
 }
 
 export async function resendAction(form: FormData): Promise<void> {

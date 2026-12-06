@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { advancedOffset, simulatedNow } from "@/core/clock";
+import { type ClockDirection, movedOffset, simulatedNow } from "@/core/clock";
 import type { NormalisedEvent } from "@/core/events";
 import type { Cents } from "@/core/money";
 import { ourRecordKey, reconProviderOf } from "@/core/recon";
@@ -28,7 +28,8 @@ export type SimFailure =
   | "not_a_test_business"
   | "authorisation_not_found"
   | "event_not_found"
-  | "dropped_payload_missing";
+  | "dropped_payload_missing"
+  | "before_real_time";
 
 export type SimOutcome = ProcessOutcome["status"] | "dropped_by_fault";
 
@@ -63,11 +64,12 @@ export type SimSnapshot = {
   ok: true;
   businessId: string;
   name: string;
+  clockOffsetSeconds: string;
   balances: SimBalances;
   events: SimEventRow[];
 };
 
-type Clock = { now: Date; isTest: boolean };
+type Clock = { now: Date; offsetSeconds: bigint; isTest: boolean };
 
 async function loadClock(businessId: string): Promise<Clock | null> {
   const { rows } = await pool().query<{
@@ -81,8 +83,10 @@ async function loadClock(businessId: string): Promise<Clock | null> {
   if (row === undefined) {
     return null;
   }
+  const offsetSeconds = BigInt(row.offset_seconds);
   return {
-    now: simulatedNow(new Date(), BigInt(row.offset_seconds)),
+    now: simulatedNow(new Date(), offsetSeconds),
+    offsetSeconds,
     isTest: row.is_test,
   };
 }
@@ -313,9 +317,10 @@ export async function reverse(input: {
   return cardFollowUp("card_reversal", input);
 }
 
-export async function advanceClock(input: {
+export async function moveClock(input: {
   businessId: string;
   seconds: bigint;
+  direction: ClockDirection;
 }): Promise<
   { ok: true; balances: SimBalances } | { ok: false; reason: SimFailure }
 > {
@@ -323,23 +328,33 @@ export async function advanceClock(input: {
   if (!clock.ok) {
     return clock;
   }
-  const now = await tx(async (c) => {
+  const moved = await tx(async (c) => {
     await lockBusiness(c, input.businessId);
     const { rows } = await c.query<{ offset_seconds: string }>(
       "SELECT clock_offset_seconds::text AS offset_seconds FROM businesses WHERE id = $1",
       [input.businessId],
     );
-    const next = advancedOffset(
+    const next = movedOffset(
       BigInt(rows[0]?.offset_seconds ?? "0"),
       input.seconds,
+      input.direction,
     );
+    if (!next.ok) {
+      return next;
+    }
     await c.query(
       "UPDATE businesses SET clock_offset_seconds = $2 WHERE id = $1",
-      [input.businessId, next.toString()],
+      [input.businessId, next.offsetSeconds.toString()],
     );
-    return simulatedNow(new Date(), next);
+    return {
+      ok: true as const,
+      now: simulatedNow(new Date(), next.offsetSeconds),
+    };
   });
-  return { ok: true, balances: await balancesAt(input.businessId, now) };
+  if (!moved.ok) {
+    return moved;
+  }
+  return { ok: true, balances: await balancesAt(input.businessId, moved.now) };
 }
 
 type StoredEvent = { payload: unknown; payload_sha256: string };
@@ -472,6 +487,7 @@ export async function snapshot(
     ok: true,
     businessId,
     name: name.rows[0]?.name ?? "",
+    clockOffsetSeconds: clock.offsetSeconds.toString(),
     balances: await balancesAt(businessId, clock.now),
     events: log.rows.map((row) => ({
       eventId: row.event_id,

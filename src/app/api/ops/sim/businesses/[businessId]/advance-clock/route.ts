@@ -1,6 +1,6 @@
 import { requireRoleForRequest } from "@/auth/session";
-import { advanceClock } from "@/db/sim";
-import { advanceClockBody, runForBusiness } from "@/sim/http";
+import { moveClock } from "@/db/sim";
+import { moveClockBody, runForBusiness } from "@/sim/http";
 
 export async function POST(
   request: Request,
@@ -11,7 +11,7 @@ export async function POST(
   return runForBusiness(
     request,
     ctx.params,
-    advanceClockBody,
-    (businessId, body) => advanceClock({ businessId, seconds: body }),
+    moveClockBody,
+    (businessId, body) => moveClock({ businessId, ...body }),
   );
 }

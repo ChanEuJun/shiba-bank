@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { durationSeconds } from "@/core/clock";
+import { CLOCK_DIRECTIONS, durationSeconds } from "@/core/clock";
 import { parseUsd } from "@/core/money";
 
 const businessId = z
@@ -51,9 +51,10 @@ export const cardFollowUpForm = z.strictObject({
   amount: dollars,
 });
 
-export const advanceClockForm = z
+export const moveClockForm = z
   .strictObject({
     businessId,
+    direction: z.enum(CLOCK_DIRECTIONS, { error: "invalid_direction" }),
     days: wholeNumber,
     hours: wholeNumber,
     minutes: wholeNumber,
@@ -64,7 +65,11 @@ export const advanceClockForm = z
       ctx.addIssue({ code: "custom", message: result.reason });
       return z.NEVER;
     }
-    return { businessId: value.businessId, seconds: result.seconds };
+    return {
+      businessId: value.businessId,
+      seconds: result.seconds,
+      direction: value.direction,
+    };
   });
 
 export const resendForm = z.strictObject({ businessId, eventId });

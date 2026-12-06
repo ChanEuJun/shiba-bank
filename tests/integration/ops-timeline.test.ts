@@ -6,10 +6,10 @@ import { lockBusiness } from "@/db/ledger";
 import { loadDeliveries, loadEventTrail, loadTimeline } from "@/db/ops-read";
 import { processEvent } from "@/db/pipeline";
 import {
-  advanceClock,
   authorise,
   clear,
   createFundedBusiness,
+  moveClock,
   resend,
   reverse,
   SIM_MERCHANT,
@@ -45,7 +45,11 @@ describe("ops timeline and trail", () => {
       throw new Error("authorise failed");
     }
     const token = authorised.authorizationToken;
-    await advanceClock({ businessId, seconds: 2n * 86_400n });
+    await moveClock({
+      businessId,
+      seconds: 2n * 86_400n,
+      direction: "forward",
+    });
     const cleared = await clear({
       businessId,
       authorizationToken: token,

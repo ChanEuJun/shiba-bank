@@ -82,34 +82,41 @@ export function ItemAvatar({ item }: { item: ActivityItem }) {
   );
 }
 
+type AmountStyle = "signed" | "held";
+
 export const FIGURE_WORDS: Record<
   FigureName,
-  { name: string; question: string; empty: string }
+  { name: string; question: string; empty: string; amounts: AmountStyle }
 > = {
   available: {
     name: "Available balance",
     question: "How we got your available balance",
     empty: "Nothing contributes to this balance yet.",
+    amounts: "signed",
   },
   recorded: {
     name: "Recorded balance",
     question: "Every entry in your recorded balance",
     empty: "No money has been recorded yet.",
+    amounts: "signed",
   },
   cardHolds: {
     name: "Card holds",
     question: "Card purchases waiting for the merchant to settle",
     empty: "No card purchase is held.",
+    amounts: "held",
   },
   outboundHolds: {
     name: "Payments in progress",
     question: "Payments set aside until the bank completes them",
     empty: "No payment is in progress.",
+    amounts: "held",
   },
   notYetAvailable: {
     name: "Arriving, not yet available",
     question: "Deposits recorded but not yet available",
     empty: "No deposit is waiting to become available.",
+    amounts: "signed",
   },
 };
 
@@ -227,7 +234,13 @@ export function ExplainList({ explanation }: { explanation: Explanation }) {
                   <PartNote part={part} />
                 </span>
               </span>
-              <SignedAmount cents={part.amount} />
+              {words.amounts === "held" ? (
+                <span className="font-medium text-tone-held-ink">
+                  {formatUsd(part.amount)}
+                </span>
+              ) : (
+                <SignedAmount cents={part.amount} />
+              )}
             </li>
           ))}
         </ul>

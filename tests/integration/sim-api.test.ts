@@ -217,6 +217,7 @@ describe("scenario API", () => {
       ["/advance-clock", {}],
       ["/advance-clock", { days: -1 }],
       ["/advance-clock", { days: 1.5 }],
+      ["/advance-clock", { direction: "sideways", days: 1 }],
       ["/advance-clock", { days: 4000 }],
       ["/resend", {}],
     ];
@@ -497,6 +498,53 @@ describe("scenario API", () => {
     );
     expect(resent.outcome).toBe("duplicate");
     expect(await counts()).toEqual(before);
+  });
+
+  it("moves the clock back, but never before real time", async () => {
+    const created = await step<Step & { businessId: string }>(
+      await createRoute(
+        post("", { name: `Sim ${randomUUID()}`, amount: 50000 }, opsCookie),
+      ),
+    );
+    const id = created.businessId;
+    await step<Step>(
+      await authoriseRoute(
+        post(`/${id}/authorise`, { amount: 8000 }, opsCookie),
+        withId(id),
+      ),
+    );
+    const expired = await step<{ balances: Balances }>(
+      await advanceClockRoute(
+        post(`/${id}/advance-clock`, { days: 8 }, opsCookie),
+        withId(id),
+      ),
+    );
+    expect(figures(expired.balances)).toEqual(["50000", "0", "50000"]);
+    const rewound = await step<{ balances: Balances }>(
+      await advanceClockRoute(
+        post(`/${id}/advance-clock`, { direction: "back", days: 6 }, opsCookie),
+        withId(id),
+      ),
+    );
+    expect(figures(rewound.balances)).toEqual(["50000", "8000", "42000"]);
+    expect(
+      await scalar(
+        "SELECT clock_offset_seconds FROM businesses WHERE id = $1",
+        [id],
+      ),
+    ).toBe(172800);
+    const tooFar = await advanceClockRoute(
+      post(`/${id}/advance-clock`, { direction: "back", days: 3 }, opsCookie),
+      withId(id),
+    );
+    expect(tooFar.status).toBe(409);
+    expect(await tooFar.json()).toEqual({ error: "before_real_time" });
+    expect(
+      await scalar(
+        "SELECT clock_offset_seconds FROM businesses WHERE id = $1",
+        [id],
+      ),
+    ).toBe(172800);
   });
 
   it("adds up advances made at the same time", async () => {

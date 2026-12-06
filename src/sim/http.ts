@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { durationSeconds } from "@/core/clock";
+import { CLOCK_DIRECTIONS, durationSeconds } from "@/core/clock";
 import { MAX_AMOUNT } from "@/core/money";
 import type { SimFailure } from "@/db/sim";
 
@@ -28,8 +28,9 @@ export const cardFollowUpBody = z.strictObject({
   currency,
 });
 
-export const advanceClockBody = z
+export const moveClockBody = z
   .strictObject({
+    direction: z.enum(CLOCK_DIRECTIONS).default("forward"),
     days,
     hours: z.number().int().min(0).max(87_600).default(0),
     minutes: z.number().int().min(0).max(5_256_000).default(0),
@@ -40,7 +41,7 @@ export const advanceClockBody = z
       ctx.addIssue({ code: "custom", message: result.reason });
       return z.NEVER;
     }
-    return result.seconds;
+    return { seconds: result.seconds, direction: value.direction };
   });
 
 export const resendBody = z.strictObject({
@@ -53,6 +54,7 @@ const STATUS: Record<SimFailure, number> = {
   event_not_found: 404,
   not_a_test_business: 409,
   dropped_payload_missing: 404,
+  before_real_time: 409,
 };
 
 export function invalid(): Response {
