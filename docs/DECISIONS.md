@@ -244,13 +244,13 @@ Assumption(s) recorded: none.
 
 ## 2026-12-04 — How we keep code quality high
 Decision:
-- Rules over prose: when something must be true, enforce it with a type, a database constraint, a lint rule, a test or a shared helper before writing it down (CLAUDE.md).
+- Rules over prose: when something must be true, enforce it with a type, a database constraint, a lint rule, a test or a shared helper before writing it down. Vocabulary lives in `docs/CONVENTIONS.md`.
 - Biome, with these rules set as errors in `biome.json`: `noExplicitAny`, `noNonNullAssertion`, `noParameterAssign`, `useConst`, `noUnusedVariables`, `noUnusedImports`. Its recommended rules are on too.
 - `scripts/check-conventions.mts` (run by `pnpm lint`) fails on: comments in any `.ts`, `.tsx` or `.mts` file, root config files included; top-level arrow or function-expression constants (use `function` declarations); impure `src/core` (no `next`, `pg`, `drizzle-orm`, `@/db`, `@/providers`, `Date.now()`, `new Date()`, `Math.random()` or `process`); banned synonyms in `src/core`, `src/db` and `src/app`; a `src/core` module without its `tests/unit/<name>.test.ts`.
 - No comments: names, types and tests carry the meaning. Rationale lives here.
 - `pnpm check` runs typecheck, lint and tests, including property tests (fast-check) and integration tests on real Postgres. It must pass before any commit. CI runs the same steps on every push to `main` and every pull request, against a Postgres service container.
 - Agent-written work is checked by a separate verifier agent (lint, conventions, the ARCHITECTURE §10 invariants, full suite) before it is committed. The owner reviewed the first agent outputs by hand. Only once those passed was work handed to a swarm.
-- Mistakes are logged in `docs/REVIEW_LOG.md`. A mistake seen twice becomes a rule.
+- A mistake seen twice becomes a lint or convention rule, not another prose note.
 Options considered: code review by hand only; ESLint with a large plugin set; comments or JSDoc as documentation.
 Why: many agents write code at speed, and mechanical checks scale where prose does not.
 Assumption(s) recorded: none.
@@ -275,7 +275,7 @@ Later if time: un-cut as a focused slice on existing ledger plumbing (`writeEntr
 Assumption(s) recorded: the submission video shows an open `amount_mismatch` (or only `missing_internally` + replay) rather than alice/bob approving a correction.
 
 ## 2026-12-05 — Payment defence and TOTP left out
-Decision: confirm the BUILD_PLAN cut: no cooling-off hold on new payees and no TOTP step-up. Outbound payments create → submit without `held_for_review` for the demo path.
+Decision: no cooling-off hold on new payees and no TOTP step-up. Outbound payments create → submit without `held_for_review` for the demo path.
 Options considered: build D6/H3 as originally decided for trust-lite.
 Why: core money workflows and explain-this-number already consume the schedule; payment defence was marked Should and cut to meet the deadline. Threat model and residual risk live in `docs/SECURITY.md`.
 Assumption(s) recorded: none.
