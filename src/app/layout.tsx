@@ -14,8 +14,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: { default: "Shiba", template: "%s · Shiba" },
-  description: "Business banking sandbox",
+  title: { default: "Shiba · Banking for startups", template: "%s · Shiba" },
+  description: "Banking for startups",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

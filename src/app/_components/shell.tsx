@@ -10,13 +10,7 @@ const ROLE_WORDS = {
 
 export function BrandMark({ size = 32 }: { size?: number }) {
   return (
-    <Image
-      src="/brand/shiba-mascot.png"
-      alt=""
-      width={size}
-      height={size}
-      priority
-    />
+    <Image src="/brand/mascot.png" alt="" width={size} height={size} priority />
   );
 }
 
