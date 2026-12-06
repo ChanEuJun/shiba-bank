@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { afterAll, describe, expect, it } from "vitest";
 import { readBalance } from "@/db/balances";
 import { pool, tx } from "@/db/client";
+import { armFault } from "@/db/faults";
 import { lockBusiness } from "@/db/ledger";
 import { loadDeliveries, loadEventTrail, loadTimeline } from "@/db/ops-read";
 import { processEvent } from "@/db/pipeline";
@@ -10,6 +11,7 @@ import {
   clear,
   createFundedBusiness,
   moveClock,
+  replayDropped,
   resend,
   reverse,
   SIM_MERCHANT,
@@ -222,6 +224,49 @@ describe("ops timeline and trail", () => {
       [created.businessId],
     );
     expect(entries.rowCount).toBe(1);
+  });
+
+  it("credits a replayed delivery, not the one the fault dropped", async () => {
+    const created = await createFundedBusiness({
+      name: `Dropped ${randomUUID()}`,
+      amount: 50000n,
+    });
+    if (!created.ok) {
+      throw new Error("create failed");
+    }
+    const businessId = created.businessId;
+    const authorised = await authorise({ businessId, amount: 2000n });
+    if (!authorised.ok || authorised.authorizationToken === undefined) {
+      throw new Error("authorise failed");
+    }
+    await armFault({
+      businessId,
+      kind: "drop_next_webhook",
+      actorUserId: null,
+    });
+    const dropped = await clear({
+      businessId,
+      authorizationToken: authorised.authorizationToken,
+      amount: 2000n,
+    });
+    if (!dropped.ok) {
+      throw new Error("clear failed");
+    }
+    expect(dropped.outcome).toBe("dropped_by_fault");
+    const replayed = await replayDropped({
+      businessId,
+      eventId: dropped.eventId,
+      actorUserId: null,
+    });
+    expect(replayed.ok && replayed.outcome).toBe("applied");
+
+    const timeline = await loadTimeline(businessId);
+    const clearing = timeline?.rows.filter(
+      (row) => row.providerEventId === dropped.eventId,
+    );
+    expect(clearing?.map((row) => [row.outcome, ...figures(row)])).toEqual([
+      ["applied", 48000n, 0n, 48000n],
+    ]);
   });
 
   it("returns null for a business or event that does not exist", async () => {

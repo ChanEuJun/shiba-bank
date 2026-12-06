@@ -34,6 +34,7 @@ SELECT d.id::text AS delivery_id, d.outcome AS delivery_outcome, d.received_at A
        e.payload->>'key' AS parent_key, e.received_at AS event_at
 FROM provider_events e
 LEFT JOIN webhook_deliveries d ON d.provider = e.provider AND d.event_id = e.event_id
+  AND d.outcome <> 'dropped_by_fault'
 WHERE e.business_id = $1`;
 
 function statusOf(value: string): EventStatus {

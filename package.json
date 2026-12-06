@@ -15,6 +15,8 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "tsx scripts/migrate.mts",
     "db:seed": "tsx scripts/seed-demo.mts",
+    "evidence:mark": "tsx scripts/export-evidence.mts --mark",
+    "evidence:export": "node --env-file=.env.production.local --import tsx scripts/export-evidence.mts",
     "mutate": "next typegen && stryker run",
     "smoke": "./scripts/smoke.sh",
     "check": "pnpm typecheck && pnpm lint && pnpm test",
