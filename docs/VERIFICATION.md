@@ -16,7 +16,7 @@ Maps the money and auth risks that matter for this demo to the check that guards
 | Refund / return without losing original | `entry_links`; original entry kept | Owner activity + integration ledger links; workflow 4 live on scenario / Lithic |
 | ACH return after "Completed" | New linked credit; state machine any-order | Send-payment integration; P4 live settle→return ([`evidence/P4-P5-live-proof.log`](../evidence/P4-P5-live-proof.log)) |
 | Pull availability too early | Push available at settle; pull at settle + 2 banking days | Unit availability; Increase walkthrough |
-| Skewed or dropped provider delivery | Fault switches; recon compares the ledger with the fake provider's own records | `tests/integration/recon.test.ts`; `scripts/p5-handbreak.mts`; prod drop → `missing_internally` ([`evidence/P5-recon.log`](../evidence/P5-recon.log)) |
+| Skewed or dropped provider delivery | Fault switches; recon compares the ledger with the fake provider's own records | `tests/integration/recon.test.ts`; prod drop → `missing_internally` ([`evidence/P5-recon.log`](../evidence/P5-recon.log)) |
 | Expected Increase timing treated as break | Classifier skips an unsettled funding pull intention | `src/core/recon.ts` + unit recon tests (properties, mutation 100%) |
 | Provider has money we never booked (returned inbound credit) | Recon on Increase `/transactions` and Lithic `/v1/transactions`, keyed per movement, signed | Unit tests on recorded sandbox payloads (`tests/fixtures/recon/`); live run ([`evidence/P7-live-recon.log`](../evidence/P7-live-recon.log)) |
 | Provider list API down or rate-limited gives false breaks | Failed provider excluded on both sides; run marked partial / failed; 429 retried | `tests/integration/recon.test.ts`, `tests/unit/lithic-recon-records.test.ts` |
@@ -62,4 +62,4 @@ pnpm test:integration:fresh   # separate Docker DB for a commit
 ./scripts/smoke-auth.sh https://shiba-bank.vercel.app
 ```
 
-Hand-break examples used in phase logs: `scripts/p5-handbreak.mts` (recon faults), `scripts/p7-live-recon.mts` (live recon on a local database), mutation on `src/core` when that tree changes.
+Mutation testing: `pnpm mutate` on `src/core` when that tree changes. Live recon proof: [`evidence/P7-live-recon.log`](../evidence/P7-live-recon.log).

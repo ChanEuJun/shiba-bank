@@ -7,7 +7,7 @@ if [ -n "$hits" ]; then
   echo "staged changes look like they contain a secret; nothing printed. Inspect with: git diff --cached | grep -nE '$pattern'"
   exit 1
 fi
-if git diff --cached --name-only | grep -qE '(^|/)(\.env[^/]*|SPEC\.md|prod\.env|demo-credentials\.env)$'; then
+if git diff --cached --name-only | grep -E '(^|/)(\.env[^/]*|SPEC\.md|prod\.env|demo-credentials\.env)$' | grep -qvE '(^|/)\.env\.example$'; then
   echo "a secrets or private file is staged"
   exit 1
 fi
