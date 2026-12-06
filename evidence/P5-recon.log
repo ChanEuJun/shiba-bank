@@ -1,0 +1,52 @@
+# P5 — Reconciliation and faults (C10). Workflow 5
+
+Tip at hand-off: see git log on branch `p5-recon`.
+
+## Goal
+Ops compare applied activity to provider list records; surface `missing_internally`
+and `amount_mismatch`. Fault switches make both demoable on test businesses.
+
+## What shipped
+- Migration `0012_recon_and_faults.sql`: `audit_log`, `fault_switches`, `recon_runs`,
+  `recon_breaks` with CHECK constraints on kind/state; fault_switches test-only trigger.
+- Pure `classify()` in `src/core/recon.ts` (rule table; intention-before-settle = skip).
+- Fault arm/consume + audit_log labelled `SIMULATED FAULT`.
+- Drop next webhook in `apply-webhook` and sim send → `dropped_by_fault`.
+- Skew next amount at `postEntry` (payload keeps provider amount; journal skewed).
+- Poll helpers → same `processEvent` dedupe; `/api/cron/poll` (CRON_SECRET).
+- Ops `/ops/breaks` queue + run recon + replay missing; scenario fault toggles.
+- Fault kind code name `skew_next_amount` (CONVENTIONS bans the word "posting").
+
+## Local proof (Docker `TEST_DB_PORT=54332`)
+```
+pnpm test:db   # port 54332
+DATABASE_URL=postgres://postgres:postgres@localhost:54332/shiba_test \
+DATABASE_URL_UNPOOLED=postgres://postgres:postgres@localhost:54332/shiba_test \
+  pnpm exec tsx scripts/p5-handbreak.mts
+```
+Observed:
+- drop clear → `dropped_by_fault` → recon `missing_internally`
+- replay → `applied` → break resolved (`replayed`)
+- skew +$1.00 on clear → journal 6600 vs provider 6500 → `amount_mismatch`
+- `pnpm check` green (550 tests)
+
+## Demo steps (after prod migrate + deploy — operator)
+1. Sign in as ops-alice. Open Scenario runner → test business.
+2. Arm **Drop next webhook**. Clear (or cause) a card clearing. Outcome: Dropped.
+3. Open **Breaks** → Run recon now → see `missing internally`.
+4. Replay → break resolves; balances update.
+5. Arm **Skew next amount** ($1.00). Clear another auth. Run recon → `amount mismatch`.
+
+## Remaining live / prod (ask operator — do not do unprompted)
+1. Apply migration 0012 on Neon production (ask first).
+   Suggested ask wording:
+   > Ready to apply production migration `0012_recon_and_faults.sql`
+   > (audit_log, fault_switches, recon_runs, recon_breaks) on Neon?
+   > Local Docker on 54332 is green; `pnpm check` passed. No Vercel deploy yet.
+2. Confirm `CRON_SECRET` still set for GitHub Actions → `/api/cron/poll`.
+3. Manual `pnpm dlx vercel --prod --yes` after merge (review-gated; do not merge yet).
+4. Live sandbox: poll recovers an Increase event that never retried; measure recon page load.
+
+## Not in this PR
+- P4 outbound / idempotency_keys
+- P6 maker-checker corrections queue

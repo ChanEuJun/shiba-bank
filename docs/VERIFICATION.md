@@ -6,7 +6,7 @@ Maps the money and auth risks that matter for this demo to the check that guards
 
 | Risk | Check | Evidence |
 | --- | --- | --- |
-| Double-post the same provider event | UNIQUE `(provider, event_id)` + `processEvent` duplicate path | Integration: duplicate settlement charges once. Live: Lithic resend → deliveries `duplicate` (`.progress/archive/P1-webhook-bridge.log`, `.progress/P2-lithic.log`) |
+| Double-post the same provider event | UNIQUE `(provider, event_id)` + `processEvent` duplicate path | Integration: duplicate settlement charges once. Live: Lithic resend → deliveries `duplicate` ([`evidence/P1-webhook-bridge.log`](../evidence/P1-webhook-bridge.log), [`evidence/P2-lithic.log`](../evidence/P2-lithic.log)) |
 | Same event id, different payload | Conflict outcome; no ledger write | Integration + unit pipeline tests |
 | Concurrent spends on the last dollars | Business row `FOR NO KEY UPDATE`; ASA decides against available | `tests/integration/asa-concurrency.test.ts` — two `$300` vs `$500`, exactly one approved (P2 verifier) |
 | Journal lines do not balance | Deferred trigger on `journal_lines` | `tests/integration/ledger-schema.test.ts` |
@@ -14,9 +14,9 @@ Maps the money and auth risks that matter for this demo to the check that guards
 | Hold captured + released ≤ placed | Core hold math + property tests | `tests/unit` holds / money modules |
 | Reversal before settlement | Park then apply | Pipeline out-of-order tests |
 | Refund / return without losing original | `entry_links`; original entry kept | Owner activity + integration ledger links; workflow 4 live on scenario / Lithic |
-| ACH return after "Completed" | New linked credit; state machine any-order | Send-payment integration; P4 live settle→return (`.progress/P4-P5-live-proof.log`) |
+| ACH return after "Completed" | New linked credit; state machine any-order | Send-payment integration; P4 live settle→return ([`evidence/P4-P5-live-proof.log`](../evidence/P4-P5-live-proof.log)) |
 | Pull availability too early | Push available at settle; pull at settle + 2 banking days | Unit availability; Increase walkthrough |
-| Skewed or dropped provider delivery | Fault switches + recon classifier | `scripts/p5-handbreak.mts`; prod drop → `missing_internally` (`.progress/P5-recon.log`) |
+| Skewed or dropped provider delivery | Fault switches + recon classifier | `scripts/p5-handbreak.mts`; prod drop → `missing_internally` ([`evidence/P5-recon.log`](../evidence/P5-recon.log)) |
 | Expected Increase timing treated as break | Classifier skips intention-before-settle | `src/core/recon.ts` + unit recon tests |
 
 ## Auth and tenancy
@@ -33,7 +33,7 @@ Maps the money and auth risks that matter for this demo to the check that guards
 | Risk | Check | Evidence |
 | --- | --- | --- |
 | Double-click create payment | `idempotency_keys` unique; same key+body returns stored response | Integration send-payment; live 201 replay (P4) |
-| Same key, different body | 422 conflict | Live conflict 422 (`.progress/P4-P5-live-proof.log`) |
+| Same key, different body | 422 conflict | Live conflict 422 ([`evidence/P4-P5-live-proof.log`](../evidence/P4-P5-live-proof.log)) |
 
 ## Provider boundary
 
@@ -41,7 +41,7 @@ Maps the money and auth risks that matter for this demo to the check that guards
 | --- | --- | --- |
 | Unsigned / stale webhook | Standard Webhooks verify; bad deliveries logged | Webhook route tests; INTEGRATIONS live findings |
 | Increase Event envelope without associated object | `resolve-webhook.ts` fetch before normalise | Fix `d73bae3`; P3 live inbound |
-| ASA always-approve stub | Real decide against available | Prod: Mochi `$80` declined insufficient ~120ms (`.progress/P2-lithic.log`) |
+| ASA always-approve stub | Real decide against available | Prod: Mochi `$80` declined insufficient ~120ms ([`evidence/P2-lithic.log`](../evidence/P2-lithic.log)) |
 | Missed Increase webhook (no retry) | Poll + recon; cron `/api/cron/poll` | P5 poll helpers; Actions CRON_SECRET |
 
 ## What we do not claim

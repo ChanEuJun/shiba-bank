@@ -35,7 +35,7 @@ Scenario runner → test business with `$500` → Authorise `$80` → Clear `$65
 
 ## Concurrency
 
-Integration test `approves one of two concurrent $300 auths against $500 available` in `tests/integration/asa-concurrency.test.ts`. Live proof: Mochi `$80` insufficient decline in ~120ms decide path (`.progress/P2-lithic.log`).
+Integration test `approves one of two concurrent $300 auths against $500 available` in `tests/integration/asa-concurrency.test.ts`. Live proof: Mochi `$80` insufficient decline in ~120ms decide path ([`evidence/P2-lithic.log`](../evidence/P2-lithic.log)).
 
 ## Screens to read aloud
 

@@ -24,3 +24,6 @@ next-env.d.ts
 /.progress/
 /reports/
 /.stryker-tmp/
+
+# Agent and Cursor working files (kept locally)
+/.audit/

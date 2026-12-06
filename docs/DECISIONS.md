@@ -262,9 +262,10 @@ Why: an error boundary is a client component and cannot call `requireRole`. It s
 Assumption(s) recorded: none.
 
 ## 2026-12-05 — C11 maker-checker corrections cut (P6)
-Decision: **cut.** Do not ship the `corrections` table, propose/approve UI, or self-approve refusal for submission. Workflow 5 is carried by C10/P5: ops surface `missing_internally` and `amount_mismatch` on `/ops/breaks`. Closing `missing_internally` uses Replay (already live). Closing `amount_mismatch` via maker-checker stays unbuilt.
+Decision: **cut for submission.** Do not ship the `corrections` table, propose/approve UI, or self-approve refusal before the deadline. Workflow 5 is carried by C10/P5: ops surface `missing_internally` and `amount_mismatch` on `/ops/breaks`. Closing `missing_internally` uses Replay (already live). Closing `amount_mismatch` via maker-checker stays unbuilt for now.
 Options considered: build C11 before the video; document cut and submit with breaks visible.
 Why: the five demo workflows require surfacing a missing or mismatched transaction, not closing an amount mismatch on camera. Replay already resolves dropped webhooks. Time after P5 goes to submission docs (C12) and the video. `audit_log` already exists from P5 fault switches; no production migration is needed for this cut.
+Later if time: un-cut as a focused slice on existing ledger plumbing (`writeEntry` correction effect, `entry_links.corrects`, `journal_entries.correction_id`). Shape: `corrections` table owns propose → approve/reject; approve in one TX posts the adjusting entry, links it, resolves the break, audits; DB refuses self-approve. Not required for SPEC core workflow 5.
 Assumption(s) recorded: the submission video shows an open `amount_mismatch` (or only `missing_internally` + replay) rather than alice/bob approving a correction.
 
 ## 2026-12-05 — Payment defence and TOTP left out

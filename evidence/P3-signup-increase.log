@@ -1,0 +1,44 @@
+P3 live Increase evidence 2026-12-05T23:01:02.981Z
+Webhook target assumed: https://shiba-bank.vercel.app/api/webhooks/increase
+I1 create account ok accountId=sandbox_account_w2gzf2jx6rcokgvfkxqh
+I1 routing=123308582 lastFour=6190 accountNumberId=sandbox_account_number_zaeyolyy1phx6xqcfb5w
+I1b fetch by account_id ok lastFour=6190 matches=true
+I2 inbound credit $500 simulated id=sandbox_inbound_ach_transfer_li5c6uaqve989upng55h
+I3 funding pull created id=sandbox_ach_transfer_c61rghgv77atg84yg5ed status=pending_submission
+I3b submitted
+I3c settle ok
+LIVE_OK create+inbound+pull path completed without printing secrets
+I4 openBusiness+live Increase ok businessId=160 isTest=false
+I4 increase accountId=sandbox_account_ul9r4bmh54yv3q2wbu3w routing=123308582 lastFour=9124
+I4 persisted funding_account rows=1 kind=funding_account provider_ref_set=true
+I4 business is_test=false
+pnpm check: green (535 tests) before live evidence
+commits: 4f0f3fb openBusiness; 628ef72 Increase helpers; c4db8b9 sign-up+deposit; ac5e4dc walkthrough
+Remaining live-proof needing deploy: public /sign-up on vercel with INCREASE_API_KEY set, webhook delivery for inbound to processEvent, owner home account number fetch on prod.
+Webhook left on https://shiba-bank.vercel.app (no re-point; live calls did not prove otherwise).
+
+## Tests
+- openBusiness: creates one business and one owner with is_test false
+- openBusiness: rejects a duplicate handle and never grants ops
+- openBusiness: persists Increase deposit instructions and optional card via rails
+- public sign-up: creates a business, sets a session cookie, and lands on /app
+- public sign-up: rejects a duplicate handle
+- public sign-up: lets a new owner see only their own business
+- owner deposit account: surfaces Increase routing from the funding account row
+- owner deposit account: hides another business deposit from the scoped owner
+- Increase inbound availability: makes a push credit available at settlement
+- Increase inbound availability: holds a funding pull for two banking days after settle
+- Increase inbound availability: applies a pull settle webhook when settlement details are present
+- normalizeIncreaseWebhook: maps funding-pull settle/return
+- fundsAvailableAt hand-break: FUNDS_AVAILABILITY_BANKING_DAYS=1 fails "is two banking days after settlement"
+
+## Open choices
+- accountNumberId not stored (no migration); owner home fetches full number via GET /account_numbers?account_id=
+- Lithic issue remains null stub (P2)
+- Ops create-business scenario left intact
+P3 cold proof 2026-12-05T23:05:42Z
+main=d73bae3 deployed
+sign-up: GET 200, POST 303 Set-Cookie, /app 200
+deposit LIVE routing present, account number fetched
+inbound2: delivery accepted/applied; owner home has_500; journal ach_credit_in 50000
+fix: resolveIncreaseWebhookPayload fetches transaction/ach_transfer for Event envelopes

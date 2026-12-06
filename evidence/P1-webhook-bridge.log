@@ -1,0 +1,21 @@
+# P1 webhook → processEvent — done
+
+Goal: accepted Lithic/Increase webhooks resolve business_id, call processEvent, log via DeliveryLogger.
+
+## Shipped
+- Commit: 8cf9022 on main
+- Deploy: dpl_4H91BEKkfyCvBEr5bZftaHATJH3d → https://shiba-bank.vercel.app
+
+## Local verification
+- Unit normalize 7/7; webhook-apply integration 4/4; pipeline 14/14; unit suite 375; lint ok
+
+## Live proof A (synthetic signed Lithic webhook; not Lithic API)
+- Inserted temporary `cards` row on Mochi (business 1, provider=lithic)
+- POST auth → 200 accepted in 788ms; clearing → 200 accepted in 407ms; resend → 200 duplicate in 118ms
+- provider_events: both applied with business_id=1
+- webhook_deliveries: accepted, accepted, duplicate
+- Ledger: customer_deposits debit 6500 (card_settlement)
+- Ops UI Deliveries shows lithic card authorization/clearing Applied and Duplicate for Business 1
+
+## Judging note
+Proof A only verifies our webhook apply path. Real Lithic + Increase sandbox evidence (simulate, ASA, screenshots, provider event logs) remains P2/P3 and submission docs. A does not replace those.

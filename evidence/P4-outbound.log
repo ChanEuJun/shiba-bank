@@ -1,0 +1,37 @@
+# P4 — Outbound payment (C9). Workflow 3
+
+Branch: p4-outbound
+Base: 9eee591
+
+## Shipped
+- Migration `0011_idempotency_keys` + schema table with UNIQUE (scope, key)
+- `sendPayment` under business lock: claim → Increase originated credit (Idempotency-Key) → hold + ach_transfers row
+- Owner UI `/app/payments` + `POST /api/app/payments` (form + JSON; Idempotency-Key header or form field)
+- Auto-submit via Increase simulate after first create (created → submitted; skip held_for_review)
+- Increase normalize maps outbound credit submit/settle/return into pipeline events
+- Activity: ach_out holds show Pending (status open); Sent/Completed after submit; Returned with linked credit
+- Tests: unit parse/hash + normalize outbound; integration unique key, replay, 422 conflict, money net submit→settle→return, activity steps
+
+## How to demo (after prod migrate + deploy)
+1. Sign in as owner with available balance (or fund via Increase inbound).
+2. Open Send → enter amount (cents), payee, routing, account → submit.
+3. Home activity: item moves Pending → Completed after webhook/submit; available dips on hold then recorded drops on submit.
+4. Ops/Increase: simulate settle then return on the transfer id → Returned; original debit kept; linked credit.
+5. Replay: same Idempotency-Key + body → stored 201; same key + different body → 422.
+
+## Local proof
+```
+TEST_DB_PORT=54331 pnpm test:db
+TEST_DATABASE_URL=postgres://postgres:postgres@localhost:54331/shiba_test pnpm check
+```
+Evidence: 552 tests passed; conventions ok; typecheck ok.
+
+## Remaining for coordinator
+- Ask operator before applying `0011_idempotency_keys` on production Neon.
+- Review-gate this PR; do not merge without review.
+- Manual deploy after merge: `pnpm dlx vercel --prod --yes` from clean tree.
+- Live sandbox walkthrough screenshots / video of Pending → Completed → Returned + ops trail.
+- Settle/return still need Increase simulate (or webhook) after create; create path auto-submits only.
+
+## Operator prod-migration ask (exact wording)
+Please approve applying migration `0011_idempotency_keys` (table `idempotency_keys`, unique on scope+key) to production Neon for Shiba Bank. Local Docker proof is green on branch p4-outbound; no deploy until after migrate + review merge.

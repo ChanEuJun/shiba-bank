@@ -116,13 +116,13 @@ curl -sS https://shiba-bank.vercel.app/api/health
 
 | Proof | Where |
 | --- | --- |
-| Auth / role gate on prod | `.progress/archive/P0-smoke-prod.txt` |
-| Webhook apply + duplicate | `.progress/archive/P1-webhook-bridge.log` |
-| ASA decide (~120ms), decline, funded clear | `.progress/P2-lithic.log` |
-| Cold sign-up + inbound `$500` | `.progress/P3-signup-increase.log` |
-| Outbound ACH + idempotent replay / 422 | `.progress/P4-outbound.log`, `.progress/P4-P5-live-proof.log` |
-| Drop → `missing_internally` on prod | `.progress/P5-recon.log`, `.progress/P4-P5-live-proof.log` |
-| Early sandbox smoke | `evidence/smoke-*.log` |
+| Auth / role gate on prod | [`evidence/P0-smoke-prod.txt`](evidence/P0-smoke-prod.txt) |
+| Webhook apply + duplicate | [`evidence/P1-webhook-bridge.log`](evidence/P1-webhook-bridge.log) |
+| ASA decide (~120ms), decline, funded clear | [`evidence/P2-lithic.log`](evidence/P2-lithic.log) |
+| Cold sign-up + inbound `$500` | [`evidence/P3-signup-increase.log`](evidence/P3-signup-increase.log) |
+| Outbound ACH + idempotent replay / 422 | [`evidence/P4-outbound.log`](evidence/P4-outbound.log), [`evidence/P4-P5-live-proof.log`](evidence/P4-P5-live-proof.log) |
+| Drop → `missing_internally` on prod | [`evidence/P5-recon.log`](evidence/P5-recon.log), [`evidence/P4-P5-live-proof.log`](evidence/P4-P5-live-proof.log) |
+| Early sandbox smoke | [`evidence/smoke-*.log`](evidence/) |
 
 ## Develop locally
 

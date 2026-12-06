@@ -1,0 +1,45 @@
+ok  health: status=200
+ok  owner payments UI: status=200
+FAIL  send payment: status=422 body={"error":"no_deposit_account"}
+FAIL  idempotent replay: status=422
+ok  idempotent conflict: status=422
+ok  owner activity mentions outbound: status=200 snippet_hit=true
+ok  ops breaks UI: status=200
+ok  create test business: status=200 id=4
+ok  authorise: status=200 token=auth_40598922-c101-4635-95ed-204ecac4543f
+ok  arm drop: status=200
+ok  clear under drop: status=200 outcome=dropped_by_fault
+ok  recon run: status=200 body={"ok":true,"runId":"1","counts":{"providerRecords":8,"ourRecords":7,"openBreaks":1},"breaks":[{"kind":"missing_internally","providerRef":"fake_d350b68f-76d1-4a61-9550-63c7930f3a3b","ourRef":null,"businessId":"4","detail":{"providerAmount":"6500"}}]}
+ok  breaks queue shows missing: hit=true
+PROOF_FAIL 2/13
+deposit lastFour=2918
+inbound id=sandbox_inbound_ach_transfer_wh00c09jc88qg3tykjw3
+balance_probe try=0 cents≈0
+balance_probe try=1 cents≈50000
+pay status=502 {
+  error: 'provider_failed',
+  detail: 'Increase POST /ach_transfers failed with 400'
+}
+deposit lastFour=2918
+inbound id=sandbox_inbound_ach_transfer_mvmnt6haffohee73il14
+balance_probe try=0 cents≈100000
+pay status=201 {
+  transferId: '1',
+  providerTransferId: 'sandbox_ach_transfer_lob9zhlaex5yg5o2psnq',
+  amountCents: '2500',
+  payeeName: 'P4 Live Payee',
+  state: 'created'
+}
+settle ok
+return ok
+replay status=201
+conflict status=422
+activity_hit=true
+P4_LIVE_OK
+{
+  "businessId": "6",
+  "clearOutcome": "dropped_by_fault",
+  "missing": true,
+  "openBreaks": 2
+}
+P5_LIVE_OK

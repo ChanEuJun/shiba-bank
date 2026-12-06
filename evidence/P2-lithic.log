@@ -1,0 +1,54 @@
+# P2 Lithic progress
+
+## Goal
+Real Lithic ASA + card lifecycle for workflows 2 and 4. Decide against available under lock. Simulate helpers. issueLithicCard. Concurrency proof.
+
+## Commits (branch p2-lithic-live)
+- `5a08957` Decide Lithic ASA against available under the business lock.
+- `dc5f2ce` Add Lithic issue and simulate helpers; map auth reversal to hold release.
+
+## Choices
+- Shape A: decide + place hold inside ASA under business lock via `processCardAuthIfAvailable` (available gate before insert).
+- AUTHORIZATION_REVERSAL maps to `card_expiry` (releases hold). State label is expired not voided; both release.
+- `issueLithicCard` returns null when `LITHIC_API_KEY` is missing; inserts `cards` row when present.
+- Decline Lithic codes: insufficient → INSUFFICIENT_FUNDS; unknown_card → CARD_PAUSED; malformed → UNAUTHORIZED_MERCHANT.
+- Randomized fixed event ids in `webhook-apply.test.ts` so `pnpm check` is reentrant (P12).
+
+## Verification
+- `pnpm check` green twice on Docker Postgres (`TEST_DATABASE_URL=postgres://postgres:postgres@localhost:54329/shiba_test`).
+- Unit: `tests/unit/asa-decide.test.ts`, `tests/unit/lithic-normalize.test.ts` (AUTHORIZATION_REVERSAL → card_expiry).
+- Integration: `tests/integration/asa-concurrency.test.ts`
+  - `approves one of two concurrent $300 auths against $500 available`
+  - `declines an unknown card without placing a hold`
+
+## Live sandbox (keys approved; no secrets printed)
+Endpoint enrolment unchanged:
+- ASA: `https://shiba-bank.vercel.app/api/lithic/asa` (AUTH_STREAM_ACCESS enrolled)
+- Webhooks: `https://shiba-bank.vercel.app/api/webhooks/lithic`
+
+Helpers exercised against Lithic sandbox API:
+- Create virtual card → last_four=2441 (evidence run)
+- `simulateAuthorize` $80 → ok
+- `simulateClearing` $65 → ok; txn SETTLED amount=6500 result=APPROVED
+- `simulateReturn` $65 → ok (new txn token)
+- `simulateVoid` after $20 auth → ok
+- `resendLithicEvent` → ok (`msg_3N4gSuudJr5pnxxZJJoIvkj176d`)
+- `issueLithicCard` → last_four=7689, cards row inserted (local test DB)
+
+## Remaining live-proof (needs deploy of this branch)
+Production ASA still runs the pre-P2 always-APPROVED stub until `p2-lithic-live` is deployed.
+After deploy:
+1. Map a sandbox card to a funded business (`cards.provider_token`).
+2. Simulate $80 auth → owner available drops under real decide path; ASA latency ≪ 6s.
+3. Clear $65 → balances/holds match walkthrough.
+4. Resend clearing → deliveries `duplicate`.
+5. Return $65 → linked credit; activity keeps original debit.
+6. Optional: two concurrent sandbox auths (harder to orchestrate than the integration test).
+
+## Walkthrough
+`.progress/LITHIC-WALKTHROUGH.md`
+
+P2 prod ASA proof 2026-12-05T23:14:59Z main=cb889c9
+Mochi insufficient decline in 120ms (decide path live, not stub)
+biz3 P3 Demo Bakery: authorize 8000 accepted/applied; clearing 201
+verifier PASS; concurrency test green
