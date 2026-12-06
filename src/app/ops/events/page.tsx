@@ -1,73 +1,112 @@
 import { requireRole } from "@/auth/session";
-import { loadDeliveries } from "@/db/ops-read";
 import {
-  Cell,
-  formatInstant,
-  OutcomeBadge,
-  Table,
-} from "../../_components/ops-ui";
+  type DeliveryLogRow,
+  listBusinesses,
+  loadDeliveries,
+} from "@/db/ops-read";
+import { ATTENTION_OUTCOMES, Table } from "../../_components/ops-ui";
+import {
+  FilterPills,
+  KpiStrip,
+  KpiTile,
+  PageHeader,
+} from "../../_components/ui";
+import { DELIVERY_HEAD, DeliveryRows } from "../_components/delivery-rows";
 
 const LIMIT = 200;
 
-export default async function Deliveries() {
+const VIEWS = {
+  all: { label: "All", keep: (_row: DeliveryLogRow) => true },
+  attention: {
+    label: "Needs attention",
+    keep: (row: DeliveryLogRow) => ATTENTION_OUTCOMES.has(row.outcome),
+  },
+  duplicates: {
+    label: "Duplicates",
+    keep: (row: DeliveryLogRow) => row.outcome === "duplicate",
+  },
+  applied: {
+    label: "Applied",
+    keep: (row: DeliveryLogRow) =>
+      row.outcome === "applied" || row.outcome === "accepted",
+  },
+} as const;
+
+type View = keyof typeof VIEWS;
+
+function isView(value: unknown): value is View {
+  return typeof value === "string" && Object.hasOwn(VIEWS, value);
+}
+
+export default async function EventInbox({
+  searchParams,
+}: PageProps<"/ops/events">) {
   await requireRole("ops");
-  const rows = await loadDeliveries(LIMIT);
+  const { show } = await searchParams;
+  const view: View = isView(show) ? show : "all";
+  const [rows, businesses] = await Promise.all([
+    loadDeliveries(LIMIT),
+    listBusinesses(),
+  ]);
+  const names = new Map(
+    businesses.map((business) => [business.id, business.name]),
+  );
+  const counts = Object.fromEntries(
+    Object.entries(VIEWS).map(([key, spec]) => [
+      key,
+      rows.filter(spec.keep).length,
+    ]),
+  ) as Record<View, number>;
+  const shown = rows.filter(VIEWS[view].keep);
   return (
-    <section className="flex flex-col gap-4">
-      <h1 className="text-[20px] font-semibold">Deliveries</h1>
-      <p className="text-ink-muted">
-        Newest {LIMIT} deliveries across all businesses. Duplicates, conflicts
-        and stale events are applied to nothing and are labelled.
-      </p>
+    <>
+      <PageHeader
+        title="Event inbox"
+        subtitle={`Newest ${LIMIT} provider deliveries across all businesses. Duplicates, conflicts and stale events change nothing and say so.`}
+      />
+      <KpiStrip>
+        <KpiTile
+          label="Deliveries"
+          value={counts.all}
+          tone="neutral"
+          href="/ops/events"
+        />
+        <KpiTile
+          label="Needs attention"
+          value={counts.attention}
+          tone={counts.attention > 0 ? "held" : "done"}
+          href="/ops/events?show=attention"
+        />
+        <KpiTile
+          label="Duplicates ignored"
+          value={counts.duplicates}
+          tone="arriving"
+          href="/ops/events?show=duplicates"
+        />
+        <KpiTile
+          label="Applied"
+          value={counts.applied}
+          tone="done"
+          href="/ops/events?show=applied"
+        />
+      </KpiStrip>
+      <div className="mb-3">
+        <FilterPills
+          current={view}
+          options={(Object.keys(VIEWS) as View[]).map((key) => ({
+            key,
+            label: VIEWS[key].label,
+            count: counts[key],
+            href: key === "all" ? "/ops/events" : `/ops/events?show=${key}`,
+          }))}
+        />
+      </div>
       <Table
-        caption="Provider deliveries, newest first"
-        head={[
-          "Received",
-          "Provider",
-          "Channel",
-          "Event",
-          "Outcome",
-          "Business",
-        ]}
+        caption={`${VIEWS[view].label} · newest first`}
+        head={DELIVERY_HEAD}
       >
-        {rows.map((row) => (
-          <tr key={row.deliveryId ?? `event-${row.eventRow}`}>
-            <Cell>{formatInstant(row.at)}</Cell>
-            <Cell>{row.provider}</Cell>
-            <Cell>{row.channel}</Cell>
-            <Cell>
-              {row.eventRow === null ? (
-                (row.eventId ?? "no event id")
-              ) : (
-                <a
-                  className="text-link underline"
-                  href={`/ops/events/${row.eventRow}`}
-                >
-                  {(row.eventType ?? "event").replaceAll("_", " ")}
-                </a>
-              )}
-              <div className="font-mono text-[12px] text-ink-subtle">
-                {row.eventId}
-              </div>
-            </Cell>
-            <Cell>
-              <OutcomeBadge outcome={row.outcome} />
-            </Cell>
-            <Cell>
-              {row.businessId === null ? (
-                ""
-              ) : (
-                <a
-                  className="text-link underline"
-                  href={`/ops/timeline/${row.businessId}`}
-                >
-                  Business {row.businessId}
-                </a>
-              )}
-            </Cell>
-          </tr>
-        ))}
+        <DeliveryRows rows={shown} names={names} />
       </Table>
-    </section>
+    </>
   );
 }

@@ -1,11 +1,14 @@
 import { Suspense } from "react";
+import type { NavItem } from "../_components/nav-links";
 import { Shell } from "../_components/shell";
 
-const nav = [
-  { label: "Home", href: "/app" },
-  { label: "Send", href: "/app/payments" },
-  { label: "Activity", href: "/app#activity" },
-] as const;
+const nav: readonly NavItem[] = [
+  { label: "Home", href: "/app", icon: "home" },
+  { label: "Payments", href: "/app/payments", icon: "send" },
+  { label: "Activity", href: "/app/activity", icon: "activity" },
+  { label: "Balance", href: "/app/balance", icon: "scale" },
+  { label: "Account details", href: "/app/account", icon: "account" },
+];
 
 export default function OwnerLayout({ children }: LayoutProps<"/app">) {
   return (

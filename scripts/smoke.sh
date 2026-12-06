@@ -54,7 +54,7 @@ step()  { echo; echo "── $*"; }
 ok()    { echo "  ✓ $*"; }
 probe_fail() { echo "  ⚠ PROBE: $* (recorded as a finding, continuing)"; }
 
-echo "Shiba Bank sandbox smoke test — $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+echo "Shiba sandbox smoke test — $(date -u +%Y-%m-%dT%H:%M:%SZ)"
 
 # ───────────────────────────── Increase ─────────────────────────────
 if [ "$ONLY" = all ] || [ "$ONLY" = increase ]; then

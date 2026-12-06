@@ -1,5 +1,5 @@
 import { requireRoleForRequest } from "@/auth/session";
-import { parseSendPayment } from "@/core/send-payment";
+import { amountCentsFromForm, parseSendPayment } from "@/core/send-payment";
 import { sendPayment } from "@/db/send-payment";
 import { env } from "@/env";
 import {
@@ -41,7 +41,10 @@ export async function POST(request: Request) {
 
   if (asForm) {
     const form = await request.formData();
-    amountCents = formString(form, "amount_cents");
+    amountCents = amountCentsFromForm({
+      dollars: formString(form, "amount"),
+      cents: formString(form, "amount_cents"),
+    });
     payeeName = formString(form, "payee_name");
     routingNumber = formString(form, "routing_number");
     accountNumber = formString(form, "account_number");

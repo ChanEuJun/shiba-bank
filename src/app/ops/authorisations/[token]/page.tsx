@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { requireRole } from "@/auth/session";
 import { eventRowsOfAuthorisation, loadEventTrail } from "@/db/ops-read";
 import { TrailView } from "../../../_components/trail-view";
+import { PageHeader } from "../../../_components/ui";
 
 function decodeToken(raw: string): string | null {
   try {
@@ -25,28 +26,29 @@ export default async function AuthorisationTrail({
   }
   const trails = await Promise.all(rows.map(loadEventTrail));
   return (
-    <section className="flex flex-col gap-8">
-      <h1 className="text-[20px] font-semibold">
-        Trail of authorisation {token}
-      </h1>
-      {trails.map((trail) =>
-        trail === null ? null : (
-          <div
-            key={trail.eventRow}
-            className="flex flex-col gap-2 border-t border-border-strong pt-4"
-          >
-            <h2 className="text-[18px] font-semibold">
-              <a
-                className="text-link underline"
-                href={`/ops/events/${trail.eventRow}`}
-              >
-                {trail.eventType.replaceAll("_", " ")}
-              </a>
-            </h2>
-            <TrailView trail={trail} />
-          </div>
-        ),
-      )}
-    </section>
+    <>
+      <PageHeader
+        back={{ href: "/ops/events", label: "Event inbox" }}
+        title={`Authorisation ${token}`}
+        subtitle={`${trails.length} provider events, oldest first`}
+      />
+      <div className="flex flex-col gap-10">
+        {trails.map((trail) =>
+          trail === null ? null : (
+            <section key={trail.eventRow} className="flex flex-col gap-3">
+              <h2 className="text-[18px] font-semibold">
+                <a
+                  className="text-link hover:underline"
+                  href={`/ops/events/${trail.eventRow}`}
+                >
+                  {trail.eventType.replaceAll("_", " ")}
+                </a>
+              </h2>
+              <TrailView trail={trail} />
+            </section>
+          ),
+        )}
+      </div>
+    </>
   );
 }

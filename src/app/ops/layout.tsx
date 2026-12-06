@@ -1,13 +1,14 @@
 import { Suspense } from "react";
+import type { NavItem } from "../_components/nav-links";
 import { Shell } from "../_components/shell";
 
-const nav = [
-  { label: "Home", href: "/ops" },
-  { label: "Timeline", href: "/ops/timeline" },
-  { label: "Deliveries", href: "/ops/events" },
-  { label: "Breaks", href: "/ops/breaks" },
-  { label: "Scenario runner", href: "/ops/scenario" },
-] as const;
+const nav: readonly NavItem[] = [
+  { label: "Overview", href: "/ops", icon: "overview" },
+  { label: "Event inbox", href: "/ops/events", icon: "inbox" },
+  { label: "Reconciliation", href: "/ops/breaks", icon: "scale" },
+  { label: "Account timeline", href: "/ops/timeline", icon: "timeline" },
+  { label: "Scenario runner", href: "/ops/scenario", icon: "play" },
+];
 
 export default function OpsLayout({ children }: LayoutProps<"/ops">) {
   return (

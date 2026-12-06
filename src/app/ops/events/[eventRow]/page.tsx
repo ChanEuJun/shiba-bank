@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { requireRole } from "@/auth/session";
 import { loadEventTrail } from "@/db/ops-read";
 import { TrailView } from "../../../_components/trail-view";
+import { PageHeader } from "../../../_components/ui";
 
 export default async function EventTrailPage({
   params,
@@ -16,9 +17,13 @@ export default async function EventTrailPage({
     notFound();
   }
   return (
-    <section className="flex flex-col gap-4">
-      <h1 className="text-[20px] font-semibold">Trail of one event</h1>
+    <>
+      <PageHeader
+        back={{ href: "/ops/events", label: "Event inbox" }}
+        title={trail.eventType.replaceAll("_", " ")}
+        subtitle={`Trail of one ${trail.provider} event, from receipt to balances`}
+      />
       <TrailView trail={trail} />
-    </section>
+    </>
   );
 }

@@ -1,6 +1,8 @@
 # Design
 
-Shiba Bank is calm and precise. It is light mode only, desktop only, and favours polish over breadth. There are two surfaces: the **owner app** (spacious, plain language) and the **ops console** (dense, every detail).
+The product is called **Shiba**. It is calm and precise. It is light mode only, desktop only, and favours polish over breadth. There are two surfaces: the **owner app** (spacious, plain language) and the **ops console** (dense, every detail).
+
+The layout follows Revolut Business, because its shell keeps a dense banking product legible: a fixed white sidebar, white cards on a warm page, one hero balance, pill buttons and round action buttons. The colours and type below stay our own.
 
 ## Colour
 
@@ -23,7 +25,21 @@ The palette follows corgi.com's own tokens: warm off-white surfaces, near-black 
 | `accent` | `#ff5c00` | Focus ring, the sandbox marker, small highlights |
 | `link` | `#c44800` | Links (accessible orange on `page`) |
 | `emphasis` | `#a84209` | Emphasised text on light orange |
-| `dark` | `#191918` | Rare dark panels |
+| `dark` | `#191918` | Rare dark panels: the sign-in panel, the stored payload |
+| `surface-muted` | `#faf6f2` | Inset notes and summary rows inside cards |
+| `accent-soft` | `#fff1e8` | Owner avatar, the row an event created |
+
+### Status chips
+
+Every status is one `StatusChip` with a tone. Colour is never the only signal: the chip always carries words.
+
+| Tone | Means |
+|---|---|
+| `held` | Money set aside, or a delivery parked |
+| `done` | Settled, received, applied |
+| `arriving` | On its way, or informational (duplicate ignored, live sandbox) |
+| `problem` | Returned, conflict, break, rejected |
+| `neutral` | Finished with no money effect: released, expired, reversed, test |
 
 ### What money colours mean
 
@@ -43,6 +59,12 @@ These rules work the way Revolut's do.
 - Urbanist was considered and dropped: its digits vary in width (checked from the font file), so amounts in columns would not line up.
 - Type scale: 13 / 14 / 16 / 20 / 28 / 40 px. Headings use slight negative tracking (−0.015em), as corgi.com does.
 
+## Shell and density
+
+One `Shell` serves both surfaces: a 248px sidebar with the mascot, the nav as filled pills, and the role at the bottom. The surface sets `data-density` on the shell, and cards, rows and controls read their padding and height from CSS variables, so owner and ops share every component and differ only in spacing (`comfortable` 24px cards and 44px controls; `compact` 16px and 36px).
+
+Owner pages use a two-column grid, a primary card and a right rail. Ops pages run KPI strip → filter pills → table → detail.
+
 ## Sandbox marker
 
 A sandbox marker sits at the very top of every page, in the style of Lithic and Increase:
@@ -55,9 +77,9 @@ The ops console adds "Ops" to the left of its header so it is never mistaken for
 
 ## Owner app (spacious)
 
-- The home page shows the available balance in large type, with the recorded balance underneath.
-- Below the balance, one balance bar splits the money into available, held (striped) and arriving (dashed).
-- Activity is a list grouped by day. Each row shows the merchant or payee, a plain status (Pending, Paid, Returned) and the signed amount.
+- The home page shows the available balance in large type, with smaller cents, then the four figures it is made from. Each figure links to the Balance page, which lists the entries, holds and arriving money behind it.
+- The right rail shows what is in progress and one bar that splits the money into available, held (striped) and arriving (dashed).
+- Activity is a list grouped by day. Each row shows the merchant or payee, a plain status chip (Held, Settled, Returned) and the signed amount. A held amount is muted, because it is not in the recorded balance yet.
 - A transaction's detail page shows a three-step progress line, for example Authorised → Settled, or Sent → Settled. Owners never see event IDs, entries or ledger accounts.
 
 ## Ops console (dense): the audit trail is the centrepiece

@@ -14,7 +14,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Shiba Bank",
+  title: { default: "Shiba", template: "%s · Shiba" },
   description: "Business banking sandbox",
 };
 

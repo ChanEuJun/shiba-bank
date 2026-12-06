@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { parseSendPayment, requestHashOf } from "@/core/send-payment";
+import {
+  amountCentsFromForm,
+  parseSendPayment,
+  requestHashOf,
+} from "@/core/send-payment";
 
 describe("parseSendPayment", () => {
   it("accepts a positive cent amount and a nine-digit routing number", () => {
@@ -70,5 +74,29 @@ describe("requestHashOf", () => {
         payee: { ...base.payee, accountNumber: "8888" },
       }),
     ).not.toBe(same);
+  });
+});
+
+describe("amountCentsFromForm", () => {
+  it("converts a dollar amount typed by the owner into cents", () => {
+    expect(amountCentsFromForm({ dollars: "$1,250.5", cents: "" })).toBe(
+      "125050",
+    );
+  });
+
+  it("falls back to the cent amount when no dollar amount is given", () => {
+    expect(amountCentsFromForm({ dollars: "  ", cents: "2500" })).toBe("2500");
+  });
+
+  it("returns an empty amount for dollars that do not parse, so the payment is refused", () => {
+    expect(amountCentsFromForm({ dollars: "12.345", cents: "2500" })).toBe("");
+    expect(
+      parseSendPayment({
+        amountCents: amountCentsFromForm({ dollars: "-5", cents: "" }),
+        payeeName: "Acme",
+        routingNumber: "110000000",
+        accountNumber: "123456789",
+      }),
+    ).toEqual({ ok: false, reason: "invalid_amount" });
   });
 });

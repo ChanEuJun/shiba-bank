@@ -1,4 +1,4 @@
-# Shiba Bank
+# Shiba
 
 ## Guiding principle: rules and patterns over prose
 

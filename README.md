@@ -1,4 +1,4 @@
-# Shiba Bank
+# Shiba
 
 https://shiba-bank.vercel.app
 

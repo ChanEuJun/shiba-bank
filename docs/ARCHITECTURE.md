@@ -1,4 +1,4 @@
-# Shiba Bank — Architecture
+# Shiba — Architecture
 
 > Track 3 · Neobank (business banking). Phase 1 output, 2026-12-04.
 > Every decision here has a dated entry in [`DECISIONS.md`](./DECISIONS.md).

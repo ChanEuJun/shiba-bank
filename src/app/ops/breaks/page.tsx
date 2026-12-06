@@ -1,7 +1,57 @@
 import { requireRole } from "@/auth/session";
 import { listOpenBreaks } from "@/db/recon";
-import { Cell, formatInstant, Table } from "../../_components/ops-ui";
+import {
+  Cell,
+  EmptyRow,
+  formatInstant,
+  Mono,
+  Table,
+} from "../../_components/ops-ui";
+import {
+  BUTTON_PRIMARY,
+  KpiStrip,
+  KpiTile,
+  Notice,
+  PageHeader,
+  StatusChip,
+  type Tone,
+} from "../../_components/ui";
 import { replayBreakAction, runReconAction } from "./actions";
+
+const KIND_WORDS: Record<string, { label: string; tone: Tone }> = {
+  missing_internally: { label: "Missing in our ledger", tone: "problem" },
+  amount_mismatch: { label: "Amount mismatch", tone: "held" },
+};
+
+const STATE_WORDS: Record<string, { label: string; tone: Tone }> = {
+  open: { label: "Open", tone: "problem" },
+  investigating: { label: "Investigating", tone: "held" },
+};
+
+function Words({
+  map,
+  value,
+}: {
+  map: Record<string, { label: string; tone: Tone }>;
+  value: string;
+}) {
+  const known = map[value];
+  return (
+    <StatusChip tone={known?.tone ?? "neutral"} data={value}>
+      {known?.label ?? value.replaceAll("_", " ")}
+    </StatusChip>
+  );
+}
+
+const HEAD = [
+  "Opened",
+  "Kind",
+  "Business",
+  "Provider ref",
+  "Our ref",
+  "State",
+  "Action",
+] as const;
 
 export default async function BreaksQueue({
   searchParams,
@@ -11,80 +61,116 @@ export default async function BreaksQueue({
   const message = typeof query.message === "string" ? query.message : null;
   const error = typeof query.error === "string" ? query.error : null;
   const rows = await listOpenBreaks();
+  const count = (kind: string) =>
+    rows.filter((row) => row.kind === kind).length;
   return (
-    <section className="flex flex-col gap-6">
-      <h1 className="text-[20px] font-semibold">Reconciliation breaks</h1>
-      <p className="text-ink-muted">
-        Compare provider list records to applied entries. Open breaks stay here
-        until replayed, corrected, or explained.
-      </p>
-      {message !== null ? (
-        <p className="text-ink">{message.replaceAll("_", " ")}</p>
+    <>
+      <PageHeader
+        title="Reconciliation"
+        subtitle="Provider records compared with what we applied. A break stays open until it is replayed."
+        actions={
+          <form action={runReconAction}>
+            <button type="submit" className={BUTTON_PRIMARY}>
+              Run recon now
+            </button>
+          </form>
+        }
+      />
+      {message !== null || error !== null ? (
+        <div className="mb-4 flex flex-col gap-2">
+          {message !== null ? (
+            <Notice tone="done">{message.replaceAll("_", " ")}</Notice>
+          ) : null}
+          {error !== null ? (
+            <Notice tone="problem">{error.replaceAll("_", " ")}</Notice>
+          ) : null}
+        </div>
       ) : null}
-      {error !== null ? (
-        <p role="alert" className="text-problem">
-          {error.replaceAll("_", " ")}
-        </p>
-      ) : null}
-      <form action={runReconAction}>
-        <button
-          type="submit"
-          className="rounded bg-button px-3 py-1 text-white hover:bg-button-hover"
-        >
-          Run recon now
-        </button>
-      </form>
-      <Table
-        caption="Open and investigating breaks"
-        head={[
-          "Opened",
-          "Kind",
-          "Business",
-          "Provider ref",
-          "Our ref",
-          "State",
-          "Action",
-        ]}
-      >
-        {rows.map((row) => (
-          <tr key={row.id}>
-            <Cell>{formatInstant(row.createdAt)}</Cell>
-            <Cell>{row.kind.replaceAll("_", " ")}</Cell>
-            <Cell>
-              {row.businessId === null
-                ? ""
-                : (row.businessName ?? row.businessId)}
-            </Cell>
-            <Cell>
-              <span className="font-mono text-[12px]">{row.providerRef}</span>
-            </Cell>
-            <Cell>
-              <span className="font-mono text-[12px]">{row.ourRef ?? ""}</span>
-            </Cell>
-            <Cell>{row.state}</Cell>
-            <Cell>
-              {row.kind === "missing_internally" && row.businessId !== null ? (
-                <form action={replayBreakAction} className="inline">
-                  <input
-                    type="hidden"
-                    name="businessId"
-                    value={row.businessId}
-                  />
-                  <input type="hidden" name="eventId" value={row.providerRef} />
-                  <button type="submit" className="text-link underline">
-                    Replay
-                  </button>
-                </form>
-              ) : (
-                ""
-              )}
-            </Cell>
-          </tr>
-        ))}
+      <KpiStrip>
+        <KpiTile
+          label="Unresolved breaks"
+          value={rows.length}
+          tone={rows.length > 0 ? "problem" : "done"}
+        />
+        <KpiTile
+          label="Missing in our ledger"
+          value={count("missing_internally")}
+          sub="Replay the provider event"
+          tone={count("missing_internally") > 0 ? "problem" : "neutral"}
+        />
+        <KpiTile
+          label="Amount mismatch"
+          value={count("amount_mismatch")}
+          sub="No replay; stays open"
+          tone={count("amount_mismatch") > 0 ? "held" : "neutral"}
+        />
+      </KpiStrip>
+      <Table caption="Open and investigating breaks" head={HEAD}>
+        {rows.length === 0 ? (
+          <EmptyRow span={HEAD.length}>
+            No open breaks. Every provider record matches an applied entry.
+          </EmptyRow>
+        ) : (
+          rows.map((row) => (
+            <tr key={row.id} className="hover:bg-surface-muted">
+              <Cell>
+                <span className="whitespace-nowrap">
+                  {formatInstant(row.createdAt)}
+                </span>
+              </Cell>
+              <Cell>
+                <Words map={KIND_WORDS} value={row.kind} />
+              </Cell>
+              <Cell>
+                {row.businessId === null ? (
+                  <span className="text-ink-subtle">Unmatched</span>
+                ) : (
+                  <a
+                    className="text-link hover:underline"
+                    href={`/ops/timeline/${row.businessId}`}
+                  >
+                    {row.businessName ?? row.businessId}
+                  </a>
+                )}
+              </Cell>
+              <Cell>
+                <Mono>{row.providerRef}</Mono>
+              </Cell>
+              <Cell>
+                <Mono>{row.ourRef ?? "none"}</Mono>
+              </Cell>
+              <Cell>
+                <Words map={STATE_WORDS} value={row.state} />
+              </Cell>
+              <Cell>
+                {row.kind === "missing_internally" &&
+                row.businessId !== null ? (
+                  <form action={replayBreakAction}>
+                    <input
+                      type="hidden"
+                      name="businessId"
+                      value={row.businessId}
+                    />
+                    <input
+                      type="hidden"
+                      name="eventId"
+                      value={row.providerRef}
+                    />
+                    <button
+                      type="submit"
+                      className="inline-flex h-8 items-center rounded-full bg-surface-inline px-3 text-[13px] font-medium hover:bg-surface-group"
+                    >
+                      Replay
+                    </button>
+                  </form>
+                ) : (
+                  <span className="text-ink-subtle">No replay</span>
+                )}
+              </Cell>
+            </tr>
+          ))
+        )}
       </Table>
-      {rows.length === 0 ? (
-        <p className="text-ink-muted">No open breaks.</p>
-      ) : null}
-    </section>
+    </>
   );
 }

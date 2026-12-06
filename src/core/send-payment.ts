@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import type { Cents } from "@/core/money";
+import { type Cents, parseUsd } from "@/core/money";
 
 export const IDEMPOTENCY_SCOPE = "owner_send_payment" as const;
 
@@ -97,4 +97,15 @@ export function requestHashOf(request: SendPaymentRequest): string {
 
 export function lastFour(accountNumber: string): string {
   return accountNumber.slice(-4);
+}
+
+export function amountCentsFromForm(fields: {
+  dollars: string;
+  cents: string;
+}): string {
+  if (fields.dollars.trim().length === 0) {
+    return fields.cents;
+  }
+  const parsed = parseUsd(fields.dollars);
+  return parsed.ok ? parsed.cents.toString() : "";
 }

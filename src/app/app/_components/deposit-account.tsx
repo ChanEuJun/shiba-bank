@@ -1,6 +1,8 @@
 import { fetchAccountNumberForAccount } from "@/providers/increase/client";
+import { Card, CardTitle, SandboxBadge } from "../../_components/ui";
 
 export async function DepositAccount(props: {
+  businessName: string;
   providerRef: string | null;
   routingNumber: string;
   accountNumberLastFour: string;
@@ -14,20 +16,35 @@ export async function DepositAccount(props: {
       accountNumber = null;
     }
   }
+  const rows = [
+    { term: "Account holder", value: props.businessName },
+    { term: "Routing number", value: props.routingNumber },
+    {
+      term: "Account number",
+      value: accountNumber ?? `••••${props.accountNumberLastFour}`,
+    },
+    { term: "Payment method", value: "ACH" },
+  ];
   return (
-    <section aria-labelledby="deposit-heading" className="flex flex-col gap-2">
-      <div className="flex items-baseline gap-2">
-        <h2 id="deposit-heading" className="text-[18px] font-semibold">
-          Deposit account
-        </h2>
-        <span className="text-[12px] font-medium text-ink-muted">LIVE</span>
-      </div>
-      <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-1 text-[14px]">
-        <dt className="text-ink-muted">Routing number</dt>
-        <dd>{props.routingNumber}</dd>
-        <dt className="text-ink-muted">Account number</dt>
-        <dd>{accountNumber ?? `••••${props.accountNumberLastFour}`}</dd>
+    <Card labelledBy="deposit-heading">
+      <CardTitle id="deposit-heading" action={<SandboxBadge kind="live" />}>
+        Deposit account
+      </CardTitle>
+      <p className="mb-4 text-[13px] text-ink-muted">
+        Share these details to get paid by ACH. Money sent here arrives in your
+        recorded balance.
+      </p>
+      <dl className="flex flex-col">
+        {rows.map((row) => (
+          <div
+            key={row.term}
+            className="flex items-center justify-between gap-6 border-b border-border-row py-3 last:border-b-0"
+          >
+            <dt className="text-ink-muted">{row.term}</dt>
+            <dd className="select-all font-medium">{row.value}</dd>
+          </div>
+        ))}
       </dl>
-    </section>
+    </Card>
   );
 }

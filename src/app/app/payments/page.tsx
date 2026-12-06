@@ -1,106 +1,215 @@
 import { randomUUID } from "node:crypto";
-import Link from "next/link";
 import { requireRole } from "@/auth/session";
+import { activityOf, groupByDay } from "@/core/activity";
+import { formatUsd } from "@/core/money";
+import { scopedTo } from "@/db/scoped";
+import {
+  BUTTON_PRIMARY,
+  Card,
+  CardTitle,
+  FIELD,
+  Notice,
+  PageHeader,
+} from "../../_components/ui";
+import { ActivityList } from "../_components/activity-list";
 
 const ERROR_WORDS: Record<string, string> = {
-  invalid_amount: "Enter the amount in whole cents.",
+  invalid_amount: "Enter an amount in dollars, for example 250.00.",
   invalid_payee: "Enter a payee name and account number.",
   invalid_routing: "Routing number must be 9 digits.",
   missing_key: "Refresh the page and try again.",
   key_conflict: "That Idempotency-Key was already used with a different body.",
-  insufficient: "Available balance is too low for this payment.",
+  insufficient: "Your available balance is too low for this payment.",
   no_deposit_account: "Open an Increase deposit account before sending.",
-  hold_failed: "Could not reserve the payment amount.",
+  hold_failed: "Could not set the payment amount aside.",
   provider_failed: "Increase could not create the transfer.",
   provider_unavailable: "Increase is not configured.",
   business_not_found: "We could not find your business.",
 };
 
+const STAGES = [
+  {
+    name: "Created",
+    words:
+      "The amount is set aside as a hold and leaves your available balance.",
+  },
+  {
+    name: "Submitted",
+    words:
+      "We hand it to the bank over ACH. The hold is released and the payment leaves your recorded balance.",
+  },
+  {
+    name: "Settled",
+    words: "The bank confirms it. Balances do not change again.",
+  },
+] as const;
+
+function Field({
+  label,
+  htmlFor,
+  hint,
+  children,
+}: {
+  label: string;
+  htmlFor: string;
+  hint?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="flex flex-col gap-1.5">
+      <label htmlFor={htmlFor} className="text-[13px] font-medium">
+        {label}
+      </label>
+      {children}
+      {hint !== undefined ? (
+        <span className="text-[12px] text-ink-subtle">{hint}</span>
+      ) : null}
+    </div>
+  );
+}
+
 export default async function SendPaymentPage({
   searchParams,
 }: PageProps<"/app/payments">) {
-  await requireRole("owner");
+  const session = await requireRole("owner");
   const params = await searchParams;
   const error = typeof params.error === "string" ? params.error : undefined;
   const idempotencyKey = randomUUID();
+  const home = await scopedTo(session).home();
+  const payments =
+    home === null
+      ? []
+      : activityOf(home.facts).filter((item) =>
+          item.title.startsWith("Payment"),
+        );
 
   return (
-    <div className="flex flex-col gap-6">
-      <header className="flex flex-col gap-1">
-        <h1 className="text-[28px] font-semibold">Send a payment</h1>
-        <p className="text-[13px] text-ink-muted">
-          ACH credit to a payee. Available drops while the payment is on hold;
-          recorded drops when the payment is submitted.
-        </p>
-      </header>
+    <>
+      <PageHeader title="Payments" subtitle="Send money to a payee by ACH." />
+      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,3fr)_minmax(300px,2fr)]">
+        <Card labelledBy="send-heading">
+          <CardTitle id="send-heading">Send a payment</CardTitle>
+          <form
+            action="/api/app/payments"
+            method="post"
+            className="flex flex-col gap-4"
+          >
+            <input
+              type="hidden"
+              name="idempotency_key"
+              value={idempotencyKey}
+            />
+            <Field
+              label="Amount"
+              htmlFor="amount"
+              hint={
+                home !== null
+                  ? `Available balance: ${formatUsd(home.balance.available)}`
+                  : undefined
+              }
+            >
+              <span className="relative">
+                <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[20px] font-semibold text-ink-muted">
+                  $
+                </span>
+                <input
+                  id="amount"
+                  name="amount"
+                  type="text"
+                  inputMode="decimal"
+                  required
+                  autoComplete="off"
+                  pattern="[0-9,]*(\.[0-9]{1,2})?"
+                  placeholder="0.00"
+                  className={`${FIELD} h-14 pl-9 text-[22px] font-semibold`}
+                />
+              </span>
+            </Field>
+            <Field label="Payee name" htmlFor="payee_name">
+              <input
+                id="payee_name"
+                name="payee_name"
+                type="text"
+                required
+                autoComplete="off"
+                className={FIELD}
+              />
+            </Field>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Field
+                label="Routing number"
+                htmlFor="routing_number"
+                hint="9 digits"
+              >
+                <input
+                  id="routing_number"
+                  name="routing_number"
+                  type="text"
+                  inputMode="numeric"
+                  required
+                  pattern="[0-9]{9}"
+                  autoComplete="off"
+                  className={FIELD}
+                />
+              </Field>
+              <Field label="Account number" htmlFor="account_number">
+                <input
+                  id="account_number"
+                  name="account_number"
+                  type="text"
+                  inputMode="numeric"
+                  required
+                  minLength={4}
+                  autoComplete="off"
+                  className={FIELD}
+                />
+              </Field>
+            </div>
+            {error !== undefined ? (
+              <Notice tone="problem">
+                {ERROR_WORDS[error] ?? "The payment could not be sent."}
+              </Notice>
+            ) : null}
+            <button type="submit" className={`${BUTTON_PRIMARY} mt-1 h-12`}>
+              Send payment
+            </button>
+            <p className="text-center text-[12px] text-ink-subtle">
+              Pressing twice is safe: this form carries a one-time key, so the
+              payment is only made once.
+            </p>
+          </form>
+        </Card>
 
-      <form
-        action="/api/app/payments"
-        method="post"
-        className="flex max-w-md flex-col gap-4 rounded-lg border border-border bg-surface p-6"
-      >
-        <input type="hidden" name="idempotency_key" value={idempotencyKey} />
-        <label className="flex flex-col gap-1 text-[13px] text-ink-muted">
-          Amount (cents)
-          <input
-            name="amount_cents"
-            type="text"
-            inputMode="numeric"
-            required
-            pattern="[1-9][0-9]*"
-            placeholder="2500"
-            className="rounded border border-border-strong px-3 py-2 text-[14px] text-ink"
-          />
-        </label>
-        <label className="flex flex-col gap-1 text-[13px] text-ink-muted">
-          Payee name
-          <input
-            name="payee_name"
-            type="text"
-            required
-            className="rounded border border-border-strong px-3 py-2 text-[14px] text-ink"
-          />
-        </label>
-        <label className="flex flex-col gap-1 text-[13px] text-ink-muted">
-          Routing number
-          <input
-            name="routing_number"
-            type="text"
-            inputMode="numeric"
-            required
-            pattern="[0-9]{9}"
-            className="rounded border border-border-strong px-3 py-2 text-[14px] text-ink"
-          />
-        </label>
-        <label className="flex flex-col gap-1 text-[13px] text-ink-muted">
-          Account number
-          <input
-            name="account_number"
-            type="text"
-            inputMode="numeric"
-            required
-            minLength={4}
-            className="rounded border border-border-strong px-3 py-2 text-[14px] text-ink"
-          />
-        </label>
-        {error !== undefined ? (
-          <p role="alert" className="text-[13px] text-problem">
-            {ERROR_WORDS[error] ?? "The payment could not be sent."}
-          </p>
-        ) : null}
-        <button
-          type="submit"
-          className="rounded bg-button px-3 py-2 text-[14px] font-medium text-white hover:bg-button-hover"
-        >
-          Send payment
-        </button>
-      </form>
-
-      <p className="text-[13px] text-ink-subtle">
-        <Link href="/app" className="text-link">
-          Back to home
-        </Link>
-      </p>
-    </div>
+        <div className="flex flex-col gap-5">
+          <Card labelledBy="stages-heading">
+            <CardTitle id="stages-heading">What happens next</CardTitle>
+            <ol className="flex flex-col gap-4">
+              {STAGES.map((stage, index) => (
+                <li key={stage.name} className="flex gap-3">
+                  <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-button text-[12px] font-semibold text-white">
+                    {index + 1}
+                  </span>
+                  <span className="flex flex-col gap-0.5">
+                    <span className="font-medium">{stage.name}</span>
+                    <span className="text-[13px] text-ink-muted">
+                      {stage.words}
+                    </span>
+                  </span>
+                </li>
+              ))}
+            </ol>
+            <p className="mt-4 rounded-2xl bg-surface-muted px-3 py-2.5 text-[12px] text-ink-muted">
+              A payment can still be returned by the receiving bank. The money
+              comes back to your recorded balance as its own row, linked to the
+              original.
+            </p>
+          </Card>
+          <Card labelledBy="recent-heading">
+            <CardTitle id="recent-heading">Recent payments</CardTitle>
+            <ActivityList days={groupByDay(payments)} limit={5} />
+          </Card>
+        </div>
+      </div>
+    </>
   );
 }

@@ -5,6 +5,7 @@
   --color-surface: #ffffff;
   --color-surface-group: #f2ece7;
   --color-surface-inline: #eee8e3;
+  --color-surface-muted: #faf6f2;
   --color-border: #e9e4df;
   --color-border-row: #e8e3de;
   --color-border-strong: #d4cec9;
@@ -15,11 +16,23 @@
   --color-button: #2a2928;
   --color-button-hover: #4b4947;
   --color-accent: #ff5c00;
+  --color-accent-soft: #fff1e8;
   --color-link: #c44800;
   --color-emphasis: #a84209;
   --color-dark: #191918;
   --color-money-in: #0f7a4f;
   --color-problem: #bf000f;
+  --color-arriving: #5b6472;
+  --color-tone-held-bg: #fff1e8;
+  --color-tone-held-ink: #a84209;
+  --color-tone-done-bg: #e3f4ec;
+  --color-tone-done-ink: #0b6640;
+  --color-tone-arriving-bg: #eceff3;
+  --color-tone-arriving-ink: #4a5260;
+  --color-tone-problem-bg: #fde8e8;
+  --color-tone-problem-ink: #a3000d;
+  --color-tone-neutral-bg: #eee8e3;
+  --color-tone-neutral-ink: #5a5856;
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
@@ -46,4 +59,37 @@ h3 {
 :focus-visible {
   outline: 2px solid var(--color-accent);
   outline-offset: 2px;
+}
+
+[data-density="comfortable"] {
+  --radius-card: 20px;
+  --pad-card: 24px;
+  --row-pad: 14px;
+  --text-body: 14px;
+  --control-h: 44px;
+}
+
+[data-density="compact"] {
+  --radius-card: 16px;
+  --pad-card: 16px;
+  --row-pad: 8px;
+  --text-body: 13px;
+  --control-h: 36px;
+}
+
+.held-stripes {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    var(--color-accent) 0 4px,
+    #ffb27f 4px 8px
+  );
+}
+
+.arriving-dashes {
+  background: repeating-linear-gradient(
+    90deg,
+    var(--color-arriving) 0 6px,
+    transparent 6px 10px
+  );
+  opacity: 0.55;
 }

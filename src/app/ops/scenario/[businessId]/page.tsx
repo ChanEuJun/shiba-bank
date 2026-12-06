@@ -1,10 +1,21 @@
 import { notFound } from "next/navigation";
+import type { ReactNode } from "react";
 import { requireRole } from "@/auth/session";
 import { formatUsd } from "@/core/money";
 import { listArmedFaults } from "@/db/faults";
 import { loadAuthorisations, loadTimeline } from "@/db/ops-read";
 import { snapshot } from "@/db/sim";
 import { OutcomeBadge, TimelineTable } from "../../../_components/ops-ui";
+import {
+  BUTTON_PRIMARY,
+  BUTTON_SECONDARY,
+  FIELD,
+  KpiStrip,
+  KpiTile,
+  Notice,
+  PageHeader,
+  SandboxBadge,
+} from "../../../_components/ui";
 import {
   advanceClockAction,
   armDropAction,
@@ -25,14 +36,64 @@ const STEP_LABEL: Record<string, string> = {
   fault: "Fault switch",
 };
 
-const FIELD =
-  "max-w-[12rem] rounded border border-border-strong bg-surface px-2 py-1";
-const NUMBER = "w-20 rounded border border-border-strong bg-surface px-2 py-1";
-const BUTTON =
-  "w-fit rounded bg-button px-3 py-1 text-white hover:bg-button-hover disabled:opacity-50";
-
 function first(value: string | string[] | undefined): string | null {
   return typeof value === "string" ? value : null;
+}
+
+function StepCard({
+  n,
+  title,
+  hint,
+  simulated,
+  children,
+}: {
+  n?: number;
+  title: string;
+  hint: string;
+  simulated?: boolean;
+  children: ReactNode;
+}) {
+  return (
+    <section className="flex flex-col gap-3 rounded-[var(--radius-card)] border border-border bg-surface p-[var(--pad-card)]">
+      <div className="flex items-start justify-between gap-3">
+        <h2 className="flex items-center gap-2.5 text-[15px] font-semibold">
+          <span
+            className={`flex size-6 shrink-0 items-center justify-center rounded-full text-[12px] font-semibold ${
+              n === undefined ? "bg-surface-inline" : "bg-button text-white"
+            }`}
+          >
+            {n ?? "·"}
+          </span>
+          {title}
+        </h2>
+        {simulated === true ? <SandboxBadge kind="simulated" /> : null}
+      </div>
+      <p className="text-[13px] text-ink-muted">{hint}</p>
+      {children}
+    </section>
+  );
+}
+
+function Labelled({
+  label,
+  htmlFor,
+  children,
+}: {
+  label: string;
+  htmlFor: string;
+  children: ReactNode;
+}) {
+  return (
+    <div className="flex min-w-0 flex-1 flex-col gap-1">
+      <label
+        htmlFor={htmlFor}
+        className="text-[12px] font-medium text-ink-muted"
+      >
+        {label}
+      </label>
+      {children}
+    </div>
+  );
 }
 
 export default async function ScenarioRunner({
@@ -59,261 +120,301 @@ export default async function ScenarioRunner({
   const resendable = [...events]
     .reverse()
     .filter((row) => row.outcome !== "duplicate" && row.outcome !== "conflict");
+  const balances = state.balances;
+  const authOptions = authorisations.map((auth) => (
+    <option key={auth.token} value={auth.token}>
+      {formatUsd(auth.amount)} {auth.state} {auth.token.slice(-8)}
+    </option>
+  ));
   return (
-    <section className="flex flex-col gap-6">
-      <h1 className="text-[20px] font-semibold">
-        Scenario runner: {state.name}
-      </h1>
-      <p>
-        <a className="text-link underline" href={`/ops/timeline/${businessId}`}>
-          Account timeline
-        </a>{" "}
-        |{" "}
-        <a className="text-link underline" href="/ops/scenario">
-          Other businesses
-        </a>
-      </p>
+    <>
+      <PageHeader
+        back={{ href: "/ops/scenario", label: "Scenario runner" }}
+        title={state.name}
+        subtitle={`Simulated now: ${balances.now}`}
+        actions={
+          <a className={BUTTON_SECONDARY} href={`/ops/timeline/${businessId}`}>
+            Account timeline
+          </a>
+        }
+      />
 
       {step !== null ? (
-        <output className="rounded border border-border-strong bg-surface p-3">
-          Last step: {STEP_LABEL[step] ?? step}.{" "}
+        <output className="mb-4 flex flex-wrap items-center gap-2 rounded-2xl border border-border bg-surface px-4 py-3">
+          <span className="font-medium">
+            Last step: {STEP_LABEL[step] ?? step}
+          </span>
           {error !== null ? (
             <span className="text-problem">
               Refused: {error.replaceAll("_", " ")}.
             </span>
           ) : outcome !== null ? (
-            <>
-              Outcome: <OutcomeBadge outcome={outcome} />
-            </>
+            <OutcomeBadge outcome={outcome} />
           ) : null}
         </output>
       ) : null}
 
-      <dl className="grid max-w-md grid-cols-[14rem_1fr] gap-y-1">
-        <dt className="text-ink-muted">Simulated now</dt>
-        <dd>{state.balances.now}</dd>
-        <dt className="text-ink-muted">Recorded</dt>
-        <dd>{formatUsd(BigInt(state.balances.recorded))}</dd>
-        <dt className="text-ink-muted">Held by card purchases</dt>
-        <dd>{formatUsd(BigInt(state.balances.cardHolds))}</dd>
-        <dt className="text-ink-muted">Payments being sent</dt>
-        <dd>{formatUsd(BigInt(state.balances.outboundHolds))}</dd>
-        <dt className="text-ink-muted">Deposits not yet available</dt>
-        <dd>{formatUsd(BigInt(state.balances.notYetAvailable))}</dd>
-        <dt className="font-semibold">Available</dt>
-        <dd className="font-semibold">
-          {formatUsd(BigInt(state.balances.available))}
-        </dd>
-      </dl>
+      <KpiStrip>
+        <KpiTile
+          label="Available"
+          value={formatUsd(BigInt(balances.available))}
+          tone="done"
+        />
+        <KpiTile
+          label="Recorded"
+          value={formatUsd(BigInt(balances.recorded))}
+          tone="neutral"
+        />
+        <KpiTile
+          label="Held by card purchases"
+          value={formatUsd(BigInt(balances.cardHolds))}
+          tone="held"
+        />
+        <KpiTile
+          label="Payments being sent"
+          value={formatUsd(BigInt(balances.outboundHolds))}
+          tone="held"
+        />
+        <KpiTile
+          label="Deposits not yet available"
+          value={formatUsd(BigInt(balances.notYetAvailable))}
+          tone="arriving"
+        />
+      </KpiStrip>
 
-      <div className="grid gap-6 md:grid-cols-2">
-        <form action={authoriseAction} className="flex flex-col gap-2">
-          <h2 className="text-[16px] font-semibold">
-            1. Authorise a card purchase
-          </h2>
-          <input type="hidden" name="businessId" value={businessId} />
-          <label className="flex flex-col gap-1">
-            Amount in dollars
-            <input
-              name="amount"
-              required
-              defaultValue="80.00"
-              className={FIELD}
-            />
-          </label>
-          <button type="submit" className={BUTTON}>
-            Authorise
-          </button>
-        </form>
-
-        <form action={advanceClockAction} className="flex flex-col gap-2">
-          <h2 className="text-[16px] font-semibold">Advance the clock</h2>
-          <input type="hidden" name="businessId" value={businessId} />
-          <div className="flex gap-3">
-            <label className="flex flex-col gap-1">
-              Days
+      <div className="mb-5 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+        <StepCard
+          n={1}
+          title="Authorise a card purchase"
+          hint="Places a card hold. Recorded balance does not change."
+        >
+          <form action={authoriseAction} className="flex items-end gap-2">
+            <input type="hidden" name="businessId" value={businessId} />
+            <Labelled label="Amount in dollars" htmlFor="auth-amount">
               <input
+                id="auth-amount"
+                name="amount"
+                required
+                defaultValue="80.00"
+                className={FIELD}
+              />
+            </Labelled>
+            <button type="submit" className={BUTTON_PRIMARY}>
+              Authorise
+            </button>
+          </form>
+        </StepCard>
+
+        <StepCard
+          n={2}
+          title="Clear an authorisation"
+          hint="Settles the hold. The cleared amount may differ from the authorised one."
+        >
+          <form action={clearingAction} className="flex flex-col gap-2">
+            <input type="hidden" name="businessId" value={businessId} />
+            <Labelled label="Authorisation" htmlFor="clear-token">
+              <select
+                id="clear-token"
+                name="authorizationToken"
+                required
+                className={FIELD}
+              >
+                {authOptions}
+              </select>
+            </Labelled>
+            <div className="flex items-end gap-2">
+              <Labelled
+                label="Cleared amount in dollars"
+                htmlFor="clear-amount"
+              >
+                <input
+                  id="clear-amount"
+                  name="amount"
+                  required
+                  defaultValue="65.00"
+                  className={FIELD}
+                />
+              </Labelled>
+              <button
+                type="submit"
+                className={BUTTON_PRIMARY}
+                disabled={authorisations.length === 0}
+              >
+                Clear
+              </button>
+            </div>
+          </form>
+        </StepCard>
+
+        <StepCard
+          n={3}
+          title="Reverse a settled charge"
+          hint="Adds a reversal linked to the original charge. The original is kept."
+        >
+          <form action={reversalAction} className="flex flex-col gap-2">
+            <input type="hidden" name="businessId" value={businessId} />
+            <Labelled label="Authorisation" htmlFor="reverse-token">
+              <select
+                id="reverse-token"
+                name="authorizationToken"
+                required
+                className={FIELD}
+              >
+                {authOptions}
+              </select>
+            </Labelled>
+            <div className="flex items-end gap-2">
+              <Labelled
+                label="Reversed amount in dollars"
+                htmlFor="reverse-amount"
+              >
+                <input
+                  id="reverse-amount"
+                  name="amount"
+                  required
+                  defaultValue="65.00"
+                  className={FIELD}
+                />
+              </Labelled>
+              <button
+                type="submit"
+                className={BUTTON_PRIMARY}
+                disabled={authorisations.length === 0}
+              >
+                Reverse
+              </button>
+            </div>
+          </form>
+        </StepCard>
+
+        <StepCard
+          title="Advance the clock"
+          hint="Moves this test business's clock, so holds expire and deposits become available."
+          simulated
+        >
+          <form action={advanceClockAction} className="flex items-end gap-2">
+            <input type="hidden" name="businessId" value={businessId} />
+            <Labelled label="Days" htmlFor="advance-days">
+              <input
+                id="advance-days"
                 name="days"
                 type="number"
                 min={0}
                 defaultValue={2}
-                className={NUMBER}
+                className={FIELD}
               />
-            </label>
-            <label className="flex flex-col gap-1">
-              Hours
+            </Labelled>
+            <Labelled label="Hours" htmlFor="advance-hours">
               <input
+                id="advance-hours"
                 name="hours"
                 type="number"
                 min={0}
                 defaultValue={0}
-                className={NUMBER}
+                className={FIELD}
               />
-            </label>
-            <label className="flex flex-col gap-1">
-              Minutes
+            </Labelled>
+            <Labelled label="Minutes" htmlFor="advance-minutes">
               <input
+                id="advance-minutes"
                 name="minutes"
                 type="number"
                 min={0}
                 defaultValue={0}
-                className={NUMBER}
+                className={FIELD}
               />
-            </label>
-          </div>
-          <button type="submit" className={BUTTON}>
-            Advance clock
-          </button>
-        </form>
+            </Labelled>
+            <button type="submit" className={BUTTON_SECONDARY}>
+              Advance
+            </button>
+          </form>
+        </StepCard>
 
-        <form action={clearingAction} className="flex flex-col gap-2">
-          <h2 className="text-[16px] font-semibold">
-            2. Clear an authorisation
-          </h2>
-          <input type="hidden" name="businessId" value={businessId} />
-          <label className="flex flex-col gap-1">
-            Authorisation
-            <select name="authorizationToken" required className={FIELD}>
-              {authorisations.map((auth) => (
-                <option key={auth.token} value={auth.token}>
-                  {formatUsd(auth.amount)} {auth.state} {auth.token.slice(-8)}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="flex flex-col gap-1">
-            Cleared amount in dollars
-            <input
-              name="amount"
-              required
-              defaultValue="65.00"
-              className={FIELD}
-            />
-          </label>
-          <button
-            type="submit"
-            className={BUTTON}
-            disabled={authorisations.length === 0}
-          >
-            Clear
-          </button>
-        </form>
+        <StepCard
+          title="Send settlement again"
+          hint="Delivers an event a second time. It should be logged as a duplicate and change nothing."
+        >
+          <form action={resendAction} className="flex items-end gap-2">
+            <input type="hidden" name="businessId" value={businessId} />
+            <Labelled label="Event to deliver again" htmlFor="resend-event">
+              <select
+                id="resend-event"
+                name="eventId"
+                required
+                className={FIELD}
+              >
+                {resendable.map((row) => (
+                  <option key={row.deliveryId} value={row.providerEventId}>
+                    {row.eventType.replaceAll("_", " ")}{" "}
+                    {row.providerEventId.slice(-8)}
+                  </option>
+                ))}
+              </select>
+            </Labelled>
+            <button
+              type="submit"
+              className={BUTTON_SECONDARY}
+              disabled={resendable.length === 0}
+            >
+              Send again
+            </button>
+          </form>
+        </StepCard>
 
-        <form action={resendAction} className="flex flex-col gap-2">
-          <h2 className="text-[16px] font-semibold">Send settlement again</h2>
-          <input type="hidden" name="businessId" value={businessId} />
-          <label className="flex flex-col gap-1">
-            Event to deliver again
-            <select name="eventId" required className={FIELD}>
-              {resendable.map((row) => (
-                <option key={row.deliveryId} value={row.providerEventId}>
-                  {row.eventType.replaceAll("_", " ")}{" "}
-                  {row.providerEventId.slice(-8)}
-                </option>
-              ))}
-            </select>
-          </label>
-          <button
-            type="submit"
-            className={BUTTON}
-            disabled={resendable.length === 0}
-          >
-            Send again
-          </button>
-        </form>
-
-        <form action={reversalAction} className="flex flex-col gap-2">
-          <h2 className="text-[16px] font-semibold">
-            3. Reverse a settled charge
-          </h2>
-          <input type="hidden" name="businessId" value={businessId} />
-          <label className="flex flex-col gap-1">
-            Authorisation
-            <select name="authorizationToken" required className={FIELD}>
-              {authorisations.map((auth) => (
-                <option key={auth.token} value={auth.token}>
-                  {formatUsd(auth.amount)} {auth.state} {auth.token.slice(-8)}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="flex flex-col gap-1">
-            Reversed amount in dollars
-            <input
-              name="amount"
-              required
-              defaultValue="65.00"
-              className={FIELD}
-            />
-          </label>
-          <button
-            type="submit"
-            className={BUTTON}
-            disabled={authorisations.length === 0}
-          >
-            Reverse
-          </button>
-        </form>
-
-        <div className="flex flex-col gap-3 md:col-span-2">
-          <h2 className="text-[16px] font-semibold">
-            SIMULATED FAULT switches
-          </h2>
-          <p className="text-ink-muted">
-            Test businesses only. Drop the next inbound delivery, or skew the
-            next ledger amount by a fixed number of cents.
-          </p>
+        <StepCard
+          title="SIMULATED FAULT switches"
+          hint="Test businesses only. Drop the next inbound delivery, or skew the next ledger amount."
+          simulated
+        >
           {armedFaults.length > 0 ? (
-            <ul className="list-disc pl-6">
+            <Notice tone="held">
               {armedFaults.map((fault) => (
-                <li key={fault.id}>
+                <span key={fault.id} className="block">
                   Armed: {fault.kind.replaceAll("_", " ")}
                   {fault.params.skewCents !== undefined
                     ? ` (+${fault.params.skewCents} cents)`
                     : ""}
-                </li>
+                </span>
               ))}
-            </ul>
+            </Notice>
           ) : (
-            <p className="text-ink-muted">No fault armed.</p>
+            <p className="text-[13px] text-ink-subtle">No fault armed.</p>
           )}
-          <div className="flex flex-wrap gap-4">
-            <form action={armDropAction}>
-              <input type="hidden" name="businessId" value={businessId} />
-              <button type="submit" className={BUTTON}>
-                Drop next webhook
-              </button>
-            </form>
-            <form action={armSkewAction} className="flex items-end gap-2">
-              <input type="hidden" name="businessId" value={businessId} />
-              <label className="flex flex-col gap-1">
-                Skew dollars
-                <input
-                  name="skewDollars"
-                  required
-                  defaultValue="1.00"
-                  className={FIELD}
-                />
-              </label>
-              <button type="submit" className={BUTTON}>
-                Skew next amount
-              </button>
-            </form>
-          </div>
-          <p>
-            After arming a fault, run a step above, then open{" "}
-            <a className="text-link underline" href="/ops/breaks">
-              Breaks
+          <form action={armDropAction}>
+            <input type="hidden" name="businessId" value={businessId} />
+            <button type="submit" className={`${BUTTON_SECONDARY} w-full`}>
+              Drop next webhook
+            </button>
+          </form>
+          <form action={armSkewAction} className="flex items-end gap-2">
+            <input type="hidden" name="businessId" value={businessId} />
+            <Labelled label="Skew dollars" htmlFor="skew-dollars">
+              <input
+                id="skew-dollars"
+                name="skewDollars"
+                required
+                defaultValue="1.00"
+                className={FIELD}
+              />
+            </Labelled>
+            <button type="submit" className={BUTTON_SECONDARY}>
+              Skew next
+            </button>
+          </form>
+          <p className="text-[12px] text-ink-subtle">
+            After arming a fault, run a step, then open{" "}
+            <a className="text-link hover:underline" href="/ops/breaks">
+              Reconciliation
             </a>{" "}
             and run recon.
           </p>
-        </div>
+        </StepCard>
       </div>
 
       <TimelineTable
         rows={events}
         caption="Outcome and balances after every step"
       />
-    </section>
+    </>
   );
 }

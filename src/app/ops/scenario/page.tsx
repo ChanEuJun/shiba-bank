@@ -1,5 +1,15 @@
 import { requireRole } from "@/auth/session";
 import { listBusinesses } from "@/db/ops-read";
+import { Cell, EmptyRow, Mono, Table } from "../../_components/ops-ui";
+import {
+  BUTTON_PRIMARY,
+  Card,
+  CardTitle,
+  FIELD,
+  Notice,
+  PageHeader,
+  SandboxBadge,
+} from "../../_components/ui";
 import { createBusinessAction } from "./actions";
 
 export default async function ScenarioIndex({
@@ -9,57 +19,102 @@ export default async function ScenarioIndex({
   const { error } = await searchParams;
   const tests = (await listBusinesses()).filter((business) => business.isTest);
   return (
-    <section className="flex flex-col gap-6">
-      <h1 className="text-[20px] font-semibold">Scenario runner</h1>
+    <>
+      <PageHeader
+        title="Scenario runner"
+        subtitle="Create a test business, then run the scenario one step at a time."
+      />
       {typeof error === "string" ? (
-        <p role="alert" className="text-problem">
-          Could not create the business: {error.replaceAll("_", " ")}.
-        </p>
+        <div className="mb-4">
+          <Notice tone="problem">
+            Could not create the business: {error.replaceAll("_", " ")}.
+          </Notice>
+        </div>
       ) : null}
-      <form action={createBusinessAction} className="flex flex-col gap-3">
-        <h2 className="text-[16px] font-semibold">Create a test business</h2>
-        <label className="flex flex-col gap-1">
-          Name
-          <input
-            name="name"
-            required
-            maxLength={80}
-            defaultValue="Scenario Bakery"
-            className="max-w-sm rounded border border-border-strong bg-surface px-2 py-1"
-          />
-        </label>
-        <label className="flex flex-col gap-1">
-          Opening deposit in dollars (an inbound ACH credit)
-          <input
-            name="amount"
-            required
-            inputMode="decimal"
-            defaultValue="500.00"
-            className="max-w-sm rounded border border-border-strong bg-surface px-2 py-1"
-          />
-        </label>
-        <button
-          type="submit"
-          className="w-fit rounded bg-button px-3 py-1 text-white hover:bg-button-hover"
-        >
-          Create and fund
-        </button>
-      </form>
-      <div className="flex flex-col gap-2">
-        <h2 className="text-[16px] font-semibold">Test businesses</h2>
-        <ul className="list-disc pl-6">
-          {tests.map((business) => (
-            <li key={business.id}>
-              <a
-                className="text-link underline"
-                href={`/ops/scenario/${business.id}`}
+      <div className="grid items-start gap-4 xl:grid-cols-[minmax(320px,1fr)_minmax(0,2fr)]">
+        <Card labelledBy="create-heading">
+          <CardTitle
+            id="create-heading"
+            action={<SandboxBadge kind="simulated" />}
+          >
+            Create a test business
+          </CardTitle>
+          <form action={createBusinessAction} className="flex flex-col gap-3">
+            <div className="flex flex-col gap-1">
+              <label
+                htmlFor="name"
+                className="text-[12px] font-medium text-ink-muted"
               >
-                {business.name}
-              </a>
-            </li>
-          ))}
-        </ul>
+                Name
+              </label>
+              <input
+                id="name"
+                name="name"
+                required
+                maxLength={80}
+                defaultValue="Scenario Bakery"
+                className={FIELD}
+              />
+            </div>
+            <div className="flex flex-col gap-1">
+              <label
+                htmlFor="amount"
+                className="text-[12px] font-medium text-ink-muted"
+              >
+                Opening deposit in dollars (an inbound ACH credit)
+              </label>
+              <input
+                id="amount"
+                name="amount"
+                required
+                inputMode="decimal"
+                defaultValue="500.00"
+                className={FIELD}
+              />
+            </div>
+            <button type="submit" className={`${BUTTON_PRIMARY} mt-1`}>
+              Create and fund
+            </button>
+          </form>
+        </Card>
+        <Table caption="Test businesses" head={["Business", "Id", ""]}>
+          {tests.length === 0 ? (
+            <EmptyRow span={3}>No test businesses yet.</EmptyRow>
+          ) : (
+            tests.map((business) => (
+              <tr key={business.id} className="hover:bg-surface-muted">
+                <Cell>
+                  <a
+                    className="font-medium text-link hover:underline"
+                    href={`/ops/scenario/${business.id}`}
+                  >
+                    {business.name}
+                  </a>
+                </Cell>
+                <Cell>
+                  <Mono>{business.id}</Mono>
+                </Cell>
+                <Cell>
+                  <span className="flex gap-3 whitespace-nowrap">
+                    <a
+                      className="text-link hover:underline"
+                      href={`/ops/scenario/${business.id}`}
+                    >
+                      Run steps
+                    </a>
+                    <a
+                      className="text-link hover:underline"
+                      href={`/ops/timeline/${business.id}`}
+                    >
+                      Timeline
+                    </a>
+                  </span>
+                </Cell>
+              </tr>
+            ))
+          )}
+        </Table>
       </div>
-    </section>
+    </>
   );
 }
