@@ -240,7 +240,7 @@ export function TryCard({
     <section
       aria-labelledby={headingId}
       aria-busy={isPending}
-      className="flex flex-col gap-4 rounded-[var(--radius-card)] border border-border bg-surface p-[var(--pad-card)]"
+      className="flex flex-col gap-4 rounded-[var(--radius-card)] border border-border bg-surface shadow-card p-[var(--pad-card)]"
     >
       <div className="flex items-start justify-between gap-3">
         <div className="flex flex-col gap-0.5">

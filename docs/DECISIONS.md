@@ -110,6 +110,12 @@ Options considered: real time only; backdating provider events.
 Why: the scenario needs "two days later", and sandboxes set their own timestamps.
 Assumption(s) recorded: none.
 
+## 2026-12-06 — The simulated clock moves back as well as forward
+Decision: ops can move a test account's clock back, but not before real time (offset ≥ 0, already a database constraint). The scenario runner shows the account's time, ticking live.
+Options considered: forward only; allowing a negative offset.
+Why: going back lets ops replay "two days later" without making a new business. It undoes only what the clock decides when a figure is read (hold expiry, availability). Entries already written stay. A negative offset would put account time behind the provider's real timestamps.
+Assumption(s) recorded: none.
+
 ## 2026-12-04 — When outbound payments hit the balance
 Decision: while created / held_for_review, a reservation (hold mechanism, source `ach_out`) reduces available only. On submission: Dr customer_deposits / Cr ach_clearing, and the reservation is released. Settlement only changes the status. A return is a new linked credit, available immediately. Cancelling during review releases the reservation and writes no entry.
 Options considered: debit at creation; debit at settlement.

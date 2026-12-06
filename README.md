@@ -17,7 +17,7 @@ All money is fictional. Sandbox API keys only. USD only.
 | Recorded vs available, holds, entry links | Our ledger |
 | Ops scenario runner (create business, auth, clear, reverse, resend) | Effects through the real pipeline; fakes when the scenario API synthesises events |
 | Drop next webhook / skew next amount | SIMULATED FAULT (test businesses only) |
-| Test-account clock advance | SIMULATED |
+| Test-account clock (forward and back) | SIMULATED |
 | Maker-checker corrections queue | **Cut** — see [docs/DECISIONS.md](docs/DECISIONS.md) |
 | Payment defence + TOTP | **Cut** — see [docs/SECURITY.md](docs/SECURITY.md) |
 
