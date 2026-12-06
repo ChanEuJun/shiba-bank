@@ -1,6 +1,6 @@
 # Shiba Bank
 
-**Track 3 · Neobank** (Corgi work trial). Deployed: https://shiba-bank.vercel.app
+https://shiba-bank.vercel.app
 
 A sandbox business bank where an owner funds an account, spends by card, and sends ACH, and ops can explain every number and surface differences against Lithic and Increase sandbox records.
 
