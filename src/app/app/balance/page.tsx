@@ -29,7 +29,8 @@ export default async function BalancePage() {
         title="How your balance adds up"
         subtitle={
           <>
-            Every figure below is the sum of the rows under it, as of{" "}
+            Available = recorded balance, minus anything held or still on its
+            way. Each total lists the entries behind it. As of{" "}
             <When at={home.facts.now} />.
           </>
         }

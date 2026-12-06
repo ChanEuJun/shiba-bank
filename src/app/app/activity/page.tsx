@@ -15,7 +15,7 @@ export default async function ActivityPage() {
     <>
       <PageHeader
         title="Activity"
-        subtitle={`${items.length} items, newest first. Originals are never edited: a reversal or return is its own row.`}
+        subtitle="Newest first. Refunds and returned payments appear as separate entries; the original is never changed."
         actions={
           <a href="/app/payments" className={BUTTON_PRIMARY}>
             Send payment
