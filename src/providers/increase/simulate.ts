@@ -1,5 +1,6 @@
 import type { Cents } from "@/core/money";
 import { pool } from "@/db/client";
+import { recordFakeEmission } from "@/db/fake-provider";
 import {
   type DeliveryLogger,
   type ProcessOutcome,
@@ -68,6 +69,7 @@ async function applyLocal(
           providerTransferId: event.providerTransferId ?? "",
         };
   const delivery = fakeDelivery(eventId, normalised);
+  await recordFakeEmission({ businessId, eventId, event: normalised });
   const logger: DeliveryLogger = async (c, status) => {
     await c.query(
       `INSERT INTO webhook_deliveries

@@ -198,8 +198,9 @@ Ops-only, documented with curl examples. `POST /api/ops/sim/businesses` creates 
 
 ## 8. Reconciliation
 
-- **External truth:** provider list APIs (card transactions, ACH transfers, events).
-- **Matching:** by provider ID first, then amount, status and date.
+- **External truth:** provider list APIs, paged, for the accounts and cards in our database only. Increase: `GET /transactions` per funding account, with `GET /ach_transfers` for each transfer's direction and settlement. Lithic: `GET /v1/transactions` per card, counting only approved `CLEARING` and `RETURN` events, never authorisations. The fake provider (scenario runner) keeps its own append-only `fake_provider_records`, written before a fault can drop the delivery.
+- **Matching:** on a key both sides can compute: `<provider>:card:<authorisation token>:clearing|return`, `<provider>:ach:<transfer id>:intention|return`, `<provider>:credit:<record id>`. Webhook event IDs are not the key: list APIs don't return them. Each side folds its records per key into a signed net (in positive, out negative), so a direction difference is a break as well as an amount difference. A returned inbound credit is a negative Increase transaction under its own key, so it shows as `missing_internally`, outbound.
+- **Raised by a recon run:** `missing_internally`, `missing_externally`, `amount_mismatch`. At most one open break per key and kind (a unique index), so a re-run doesn't add duplicates.
 - **Break types:**
   - `missing_internally`: the provider has it, we don't
   - `missing_externally`: we have it, the provider doesn't
@@ -211,9 +212,9 @@ Ops-only, documented with curl examples. `POST /api/ops/sim/businesses` creates 
   - `negative_balance`
   - `payload_conflict`
   - `unlinked_refund`: a card refund that couldn't be matched to exactly one charge
-- **Timing:** expected timing differences are not breaks. (1) A provider record slightly ahead of our `received_at`, within a tolerance. (2) Increase books pulls at submission (`ach_transfer_intention`), but we post at settlement. A provider transaction with no entry from us, on a transfer still unsettled, is `timing`. It becomes `missing_internally` only after the settlement window.
-- **Runs:** on demand from the ops console, and automatically after each poll.
-- **Faults for the demo:** "drop next webhook" leads to `missing_internally` (fixed by replay). "Skew next posting by $X" leads to `amount_mismatch` (fixed by a maker-checker correction).
+- **Timing:** expected timing differences are not breaks. (1) A provider record slightly ahead of our `received_at`, within a tolerance. (2) Increase books pulls at submission (`ach_transfer_intention`), but we post at settlement. A provider transaction with no entry from us, on a funding pull Increase has not yet settled, is `timing`. It becomes `missing_internally` once the transfer settles.
+- **Runs:** on demand from the ops console, and automatically after each poll. Each run is `complete`, `partial` or `failed`. A provider whose list call fails (Lithic 429s are retried first) is left out of matching on both sides, so it raises no false breaks; `/ops/breaks` says which provider failed and why.
+- **Faults for the demo:** "drop next webhook" leads to `missing_internally` (fixed by replay). "Skew next posting by $X" leads to `amount_mismatch` (left open: maker-checker corrections were cut).
 
 ---
 

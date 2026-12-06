@@ -1,71 +1,119 @@
+import type { NormalisedEvent } from "@/core/events";
 import {
   type ClassifiedBreak,
   classify,
-  type OurAppliedRecord,
-  type ProviderListRecord,
+  creditKey,
+  type OurRecord,
+  ourRecordKey,
+  type ProviderRecord,
+  RECON_PROVIDERS,
+  type ReconProvider,
+  type RunStatus,
+  reconProviderOf,
+  runStatus,
+  stepOf,
 } from "@/core/recon";
+import {
+  type FetchOutcome,
+  fetchIncreaseRecords,
+  type IncreaseAccountScope,
+  increaseCreditRecordId,
+} from "@/providers/increase/recon-records";
+import {
+  fetchLithicRecords,
+  type LithicCardScope,
+} from "@/providers/lithic/recon-records";
 import { pool, tx } from "./client";
 import { decodeEvent } from "./event-codec";
+import { loadFakeProviderRecords } from "./fake-provider";
+
+export type ReconSources = {
+  increase: (
+    accounts: readonly IncreaseAccountScope[],
+  ) => Promise<FetchOutcome>;
+  lithic: (cards: readonly LithicCardScope[]) => Promise<FetchOutcome>;
+  fake: () => Promise<FetchOutcome>;
+  increaseCreditRecordId: (eventId: string) => Promise<string | null>;
+};
+
+async function fakeOutcome(): Promise<FetchOutcome> {
+  try {
+    const records = await loadFakeProviderRecords();
+    return { ok: true, records, fetched: records.length };
+  } catch (error) {
+    return {
+      ok: false,
+      reason: error instanceof Error ? error.message : "fake_read_failed",
+    };
+  }
+}
+
+export const LIVE_SOURCES: ReconSources = {
+  increase: (accounts) => fetchIncreaseRecords(accounts),
+  lithic: (cards) => fetchLithicRecords(cards),
+  fake: fakeOutcome,
+  increaseCreditRecordId: (eventId) => increaseCreditRecordId(eventId),
+};
+
+export type ProviderSummary = {
+  status: "ok" | "failed";
+  scope: number;
+  fetched: number;
+  records: number;
+  reason?: string;
+};
 
 export type ReconRunResult = {
   runId: string;
+  status: RunStatus;
   breaks: ClassifiedBreak[];
   counts: {
-    providerRecords: number;
+    providers: Record<ReconProvider, ProviderSummary>;
     ourRecords: number;
-    openBreaks: number;
+    breaksFound: number;
+    breaksNew: number;
   };
 };
 
+export async function loadReconScope(): Promise<{
+  increase: IncreaseAccountScope[];
+  lithic: LithicCardScope[];
+}> {
+  const accounts = await pool().query<{
+    account_id: string;
+    business_id: string;
+  }>(
+    `SELECT DISTINCT provider_ref AS account_id, business_id::text AS business_id
+       FROM external_accounts
+      WHERE kind = 'funding_account' AND provider_ref IS NOT NULL
+      ORDER BY 1`,
+  );
+  const cards = await pool().query<{ card_token: string; business_id: string }>(
+    `SELECT provider_token AS card_token, business_id::text AS business_id
+       FROM cards
+      WHERE provider = 'lithic'
+      ORDER BY id`,
+  );
+  return {
+    increase: accounts.rows.map((row) => ({
+      accountId: row.account_id,
+      businessId: row.business_id,
+    })),
+    lithic: cards.rows.map((row) => ({
+      cardToken: row.card_token,
+      businessId: row.business_id,
+    })),
+  };
+}
+
 type AppliedRow = {
+  provider: string;
   event_id: string;
   entry_id: string;
   business_id: string | null;
   payload: unknown;
-  journal_amount: string | null;
+  journal_amount: string;
 };
-
-type DroppedRow = {
-  event_id: string;
-  detail: string | null;
-};
-
-function amountFromPayload(payload: unknown): bigint | null {
-  try {
-    const event = decodeEvent(payload);
-    return "amount" in event ? event.amount : null;
-  } catch {
-    return null;
-  }
-}
-
-function parseDroppedDetail(detail: string | null): {
-  amountCents: bigint;
-  businessId: string | null;
-} | null {
-  if (detail === null || detail.length === 0) {
-    return null;
-  }
-  try {
-    const parsed = JSON.parse(detail) as {
-      amountCents?: string;
-      businessId?: string;
-    };
-    if (
-      typeof parsed.amountCents !== "string" ||
-      !/^[0-9]+$/.test(parsed.amountCents)
-    ) {
-      return null;
-    }
-    return {
-      amountCents: BigInt(parsed.amountCents),
-      businessId:
-        typeof parsed.businessId === "string" ? parsed.businessId : null,
-    };
-  } catch {
-    return null;
-  }
-}
 
 const MONEY_KINDS = `(
   'card_settlement','card_reversal',
@@ -73,9 +121,17 @@ const MONEY_KINDS = `(
   'ach_out_submitted','ach_out_returned'
 )`;
 
-export async function loadOurAppliedRecords(): Promise<OurAppliedRecord[]> {
+type LoadedOurRecord = {
+  provider: ReconProvider;
+  eventId: string;
+  event: NormalisedEvent;
+  record: Omit<OurRecord, "key"> & { key: string | null };
+};
+
+async function loadOurRecords(): Promise<LoadedOurRecord[]> {
   const { rows } = await pool().query<AppliedRow>(
-    `SELECT p.event_id,
+    `SELECT p.provider,
+            p.event_id,
             e.id::text AS entry_id,
             p.business_id::text AS business_id,
             p.payload,
@@ -85,145 +141,277 @@ export async function loadOurAppliedRecords(): Promise<OurAppliedRecord[]> {
        FROM provider_events p
        JOIN journal_entries e ON e.source_event_id = p.id
       WHERE p.status = 'applied'
-        AND e.kind IN ${MONEY_KINDS}`,
+        AND e.kind IN ${MONEY_KINDS}
+      ORDER BY e.id`,
   );
   return rows.flatMap((row) => {
-    const journal =
-      row.journal_amount === null ? null : BigInt(row.journal_amount);
-    if (journal === null || journal === 0n) {
+    const provider = reconProviderOf(row.provider);
+    const amount = BigInt(row.journal_amount);
+    if (provider === null || amount === 0n) {
       return [];
     }
+    const event = decodeEvent(row.payload);
+    const step = stepOf(event);
+    if (step === null) {
+      return [];
+    }
+    const keyed = ourRecordKey(provider, row.event_id, event);
     return [
       {
-        providerRef: row.event_id,
-        ourRef: row.entry_id,
-        amountCents: journal,
-        businessId: row.business_id,
+        provider,
+        eventId: row.event_id,
+        event,
+        record: {
+          provider,
+          key: keyed?.key ?? null,
+          direction: step.direction,
+          amountCents: amount,
+          businessId: row.business_id,
+          entryId: row.entry_id,
+        },
       },
     ];
   });
 }
 
-export async function loadProviderRecordsFromDb(): Promise<
-  ProviderListRecord[]
-> {
-  const applied = await pool().query<AppliedRow>(
-    `SELECT p.event_id,
-            e.id::text AS entry_id,
-            p.business_id::text AS business_id,
-            p.payload,
-            NULL::text AS journal_amount
-       FROM provider_events p
-       JOIN journal_entries e ON e.source_event_id = p.id
-      WHERE p.status = 'applied'
-        AND e.kind IN ${MONEY_KINDS}`,
-  );
-  const fromApplied: ProviderListRecord[] = applied.rows.flatMap((row) => {
-    const amount = amountFromPayload(row.payload);
-    if (amount === null) {
-      return [];
+async function keyOurRecords(
+  loaded: readonly LoadedOurRecord[],
+  completed: ReadonlySet<ReconProvider>,
+  sources: ReconSources,
+): Promise<{ records: OurRecord[]; unkeyed: number }> {
+  const records: OurRecord[] = [];
+  let unkeyed = 0;
+  for (const item of loaded) {
+    if (!completed.has(item.provider)) {
+      continue;
     }
-    return [
-      {
-        providerRef: row.event_id,
-        amountCents: amount,
-        businessId: row.business_id,
-        category: "standard" as const,
-        transferSettled: true,
-      },
-    ];
-  });
+    if (item.record.key !== null) {
+      records.push({ ...item.record, key: item.record.key });
+      continue;
+    }
+    const recordId =
+      item.provider === "increase" && item.event.type === "credit_received"
+        ? await sources.increaseCreditRecordId(item.eventId)
+        : null;
+    if (recordId === null) {
+      unkeyed += 1;
+      continue;
+    }
+    records.push({ ...item.record, key: creditKey("increase", recordId) });
+  }
+  return { records, unkeyed };
+}
 
-  const dropped = await pool().query<DroppedRow>(
-    `SELECT d.event_id, d.detail
+type DroppedRow = { provider: string; event_id: string; detail: string };
+
+function droppedEvent(detail: string): NormalisedEvent | null {
+  try {
+    const parsed: unknown = JSON.parse(detail);
+    if (typeof parsed !== "object" || parsed === null || !("event" in parsed)) {
+      return null;
+    }
+    return decodeEvent(parsed.event);
+  } catch {
+    return null;
+  }
+}
+
+export async function droppedDeliveryKeys(): Promise<Map<string, string>> {
+  const { rows } = await pool().query<DroppedRow>(
+    `SELECT d.provider, d.event_id, d.detail
        FROM webhook_deliveries d
       WHERE d.outcome = 'dropped_by_fault'
         AND d.event_id IS NOT NULL
+        AND d.detail IS NOT NULL
         AND NOT EXISTS (
           SELECT 1 FROM provider_events p
-           WHERE p.event_id = d.event_id AND p.status = 'applied'
-        )`,
+           WHERE p.provider = d.provider
+             AND p.event_id = d.event_id
+             AND p.status = 'applied'
+        )
+      ORDER BY d.id`,
   );
-  const fromDropped: ProviderListRecord[] = dropped.rows.flatMap((row) => {
-    const parsed = parseDroppedDetail(row.detail);
-    if (parsed === null) {
-      return [];
+  const byKey = new Map<string, string>();
+  for (const row of rows) {
+    const provider = reconProviderOf(row.provider);
+    const event = droppedEvent(row.detail);
+    if (provider === null || event === null) {
+      continue;
     }
-    return [
-      {
-        providerRef: row.event_id,
-        amountCents: parsed.amountCents,
-        businessId: parsed.businessId,
-        category: "standard" as const,
-        transferSettled: true,
-      },
-    ];
-  });
-
-  const byRef = new Map<string, ProviderListRecord>();
-  for (const row of fromDropped) {
-    byRef.set(row.providerRef, row);
+    const keyed = ourRecordKey(provider, row.event_id, event);
+    if (keyed !== null) {
+      byKey.set(keyed.key, row.event_id);
+    }
   }
-  for (const row of fromApplied) {
-    byRef.set(row.providerRef, row);
-  }
-  return [...byRef.values()];
+  return byKey;
 }
 
-export async function runRecon(provider = "all"): Promise<ReconRunResult> {
-  const providerRows = await loadProviderRecordsFromDb();
-  const ourRows = await loadOurAppliedRecords();
-  const breaks = classify(providerRows, ourRows);
+function summary(
+  outcome: FetchOutcome,
+  scope: number,
+): ProviderSummary & { records: number } {
+  return outcome.ok
+    ? {
+        status: "ok",
+        scope,
+        fetched: outcome.fetched,
+        records: outcome.records.length,
+      }
+    : {
+        status: "failed",
+        scope,
+        fetched: 0,
+        records: 0,
+        reason: outcome.reason,
+      };
+}
+
+export async function runRecon(
+  sources: ReconSources = LIVE_SOURCES,
+): Promise<ReconRunResult> {
+  const scope = await loadReconScope();
+  const outcomes: Record<ReconProvider, FetchOutcome> = {
+    increase: await sources.increase(scope.increase),
+    lithic: await sources.lithic(scope.lithic),
+    fake: await sources.fake(),
+  };
+  const scopeSize: Record<ReconProvider, number> = {
+    increase: scope.increase.length,
+    lithic: scope.lithic.length,
+    fake: 1,
+  };
+  const completed = new Set(
+    RECON_PROVIDERS.filter((provider) => outcomes[provider].ok),
+  );
+  const providerRows: ProviderRecord[] = RECON_PROVIDERS.flatMap((provider) => {
+    const outcome = outcomes[provider];
+    return outcome.ok ? outcome.records : [];
+  });
+  const ours = await keyOurRecords(await loadOurRecords(), completed, sources);
+  const dropped = await droppedDeliveryKeys();
+  const breaks = classify(providerRows, ours.records, completed).map((item) => {
+    const droppedEventId =
+      item.kind === "missing_internally"
+        ? dropped.get(item.providerRef)
+        : undefined;
+    return droppedEventId === undefined
+      ? item
+      : { ...item, detail: { ...item.detail, droppedEventId } };
+  });
+  const status = runStatus(RECON_PROVIDERS, completed);
+  const providers = {
+    increase: summary(outcomes.increase, scopeSize.increase),
+    lithic: summary(outcomes.lithic, scopeSize.lithic),
+    fake: summary(outcomes.fake, scopeSize.fake),
+  };
   return tx(async (c) => {
     const run = await c.query<{ id: string }>(
-      `INSERT INTO recon_runs (provider, counts)
-       VALUES ($1, $2) RETURNING id::text AS id`,
-      [
-        provider,
-        JSON.stringify({
-          providerRecords: providerRows.length,
-          ourRecords: ourRows.length,
-          openBreaks: breaks.length,
-        }),
-      ],
+      `INSERT INTO recon_runs (provider, status, finished_at, counts)
+       VALUES ('all', $1, now(), '{}'::jsonb) RETURNING id::text AS id`,
+      [status],
     );
     const runId = run.rows[0]?.id ?? "";
+    let breaksNew = 0;
     for (const item of breaks) {
-      await c.query(
+      const inserted = await c.query(
         `INSERT INTO recon_breaks
            (run_id, business_id, kind, provider_ref, our_ref, state, detail)
-         VALUES ($1, $2, $3, $4, $5, 'open', $6)`,
+         VALUES ($1, $2, $3, $4, $5, 'open', $6)
+         ON CONFLICT (provider_ref, kind) WHERE state IN ('open', 'investigating')
+         DO NOTHING`,
         [
           runId,
           item.businessId,
           item.kind,
           item.providerRef,
           item.ourRef,
-          JSON.stringify(item.detail),
+          JSON.stringify({ provider: item.provider, ...item.detail }),
         ],
       );
+      breaksNew += inserted.rowCount ?? 0;
     }
-    await c.query(
-      `UPDATE recon_runs SET finished_at = now(), counts = $2 WHERE id = $1`,
-      [
-        runId,
-        JSON.stringify({
-          providerRecords: providerRows.length,
-          ourRecords: ourRows.length,
-          openBreaks: breaks.length,
-        }),
-      ],
-    );
+    const counts = {
+      providers,
+      ourRecords: ours.records.length,
+      unkeyedOurRecords: ours.unkeyed,
+      breaksFound: breaks.length,
+      breaksNew,
+    };
+    await c.query(`UPDATE recon_runs SET counts = $2 WHERE id = $1`, [
+      runId,
+      JSON.stringify(counts),
+    ]);
     return {
       runId,
+      status,
       breaks,
       counts: {
-        providerRecords: providerRows.length,
-        ourRecords: ourRows.length,
-        openBreaks: breaks.length,
+        providers,
+        ourRecords: ours.records.length,
+        breaksFound: breaks.length,
+        breaksNew,
       },
     };
   });
+}
+
+export type LatestRun = {
+  id: string;
+  status: string;
+  finishedAt: Date | null;
+  failedProviders: { provider: string; reason: string }[];
+};
+
+function failedProvidersOf(
+  counts: unknown,
+): { provider: string; reason: string }[] {
+  if (
+    typeof counts !== "object" ||
+    counts === null ||
+    !("providers" in counts) ||
+    typeof counts.providers !== "object" ||
+    counts.providers === null
+  ) {
+    return [];
+  }
+  return Object.entries(counts.providers).flatMap(([provider, value]) => {
+    if (
+      typeof value !== "object" ||
+      value === null ||
+      !("status" in value) ||
+      value.status !== "failed"
+    ) {
+      return [];
+    }
+    const reason =
+      "reason" in value && typeof value.reason === "string"
+        ? value.reason
+        : "unknown";
+    return [{ provider, reason }];
+  });
+}
+
+export async function latestReconRun(): Promise<LatestRun | null> {
+  const { rows } = await pool().query<{
+    id: string;
+    status: string;
+    finished_at: Date | null;
+    counts: unknown;
+  }>(
+    `SELECT id::text AS id, status, finished_at, counts
+       FROM recon_runs r
+      ORDER BY r.id DESC
+      LIMIT 1`,
+  );
+  const row = rows[0];
+  return row === undefined
+    ? null
+    : {
+        id: row.id,
+        status: row.status,
+        finishedAt: row.finished_at,
+        failedProviders: failedProvidersOf(row.counts),
+      };
 }
 
 export type BreakListRow = {
@@ -239,7 +427,27 @@ export type BreakListRow = {
   detail: unknown;
   createdAt: Date;
   resolvedAt: Date | null;
+  replayEventId: string | null;
 };
+
+function replayEventIdOf(
+  kind: string,
+  providerRef: string,
+  detail: unknown,
+): string | null {
+  if (kind !== "missing_internally") {
+    return null;
+  }
+  if (
+    typeof detail === "object" &&
+    detail !== null &&
+    "droppedEventId" in detail &&
+    typeof detail.droppedEventId === "string"
+  ) {
+    return detail.droppedEventId;
+  }
+  return providerRef.includes(":") ? null : providerRef;
+}
 
 export async function listOpenBreaks(): Promise<BreakListRow[]> {
   const { rows } = await pool().query<{
@@ -286,24 +494,25 @@ export async function listOpenBreaks(): Promise<BreakListRow[]> {
     detail: row.detail,
     createdAt: row.created_at,
     resolvedAt: row.resolved_at,
+    replayEventId: replayEventIdOf(row.kind, row.provider_ref, row.detail),
   }));
 }
 
 export async function resolveBreakByReplay(input: {
-  providerRef: string;
+  providerRefs: readonly string[];
   actorUserId: string | null;
 }): Promise<{ ok: true; resolved: number } | { ok: false; reason: string }> {
   return tx(async (c) => {
-    const updated = await c.query<{ id: string }>(
+    const updated = await c.query<{ id: string; provider_ref: string }>(
       `UPDATE recon_breaks
           SET state = 'resolved',
               resolution = 'replayed',
               resolved_at = now()
-        WHERE provider_ref = $1
+        WHERE provider_ref = ANY($1::text[])
           AND state IN ('open', 'investigating')
           AND kind = 'missing_internally'
-      RETURNING id::text AS id`,
-      [input.providerRef],
+      RETURNING id::text AS id, provider_ref`,
+      [input.providerRefs],
     );
     if (updated.rowCount === 0) {
       return { ok: false, reason: "break_not_found" };
@@ -314,7 +523,7 @@ export async function resolveBreakByReplay(input: {
       [
         input.actorUserId,
         JSON.stringify({
-          providerRef: input.providerRef,
+          providerRefs: updated.rows.map((row) => row.provider_ref),
           resolvedIds: updated.rows.map((row) => row.id),
         }),
       ],

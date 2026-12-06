@@ -1,0 +1,70 @@
+{
+  "data": [
+    {
+      "type": "transaction",
+      "account_id": "sandbox_account_59m80tlx9xea9oyr5213",
+      "amount": -50000,
+      "currency": "USD",
+      "created_at": "2026-12-06T12:44:45Z",
+      "date": "2026-12-06",
+      "description": "RIEBBEBYYC",
+      "id": "sandbox_transaction_hvd7aqzz6wxeupwlbg4v",
+      "route_id": null,
+      "route_type": null,
+      "source": {
+        "category": "inbound_ach_transfer_return_intention",
+        "inbound_ach_transfer_return_intention": {
+          "inbound_ach_transfer_id": "sandbox_inbound_ach_transfer_ejolg6o1gb0qsw2h8pb1",
+          "class_name": "inbound_ach_transfer_return"
+        },
+        "class_name": "inbound_ach_transfer_return",
+        "inbound_ach_transfer_id": "sandbox_inbound_ach_transfer_ejolg6o1gb0qsw2h8pb1"
+      }
+    },
+    {
+      "type": "transaction",
+      "account_id": "sandbox_account_59m80tlx9xea9oyr5213",
+      "amount": 50000,
+      "currency": "USD",
+      "created_at": "2026-12-06T12:44:22Z",
+      "date": "2026-12-06",
+      "description": "RIEBBEBYYC",
+      "id": "sandbox_transaction_pc0irlvxuyoufa7vav7a",
+      "route_id": "sandbox_account_number_8vmcc2dcs47qsuqlcunl",
+      "route_type": "account_number",
+      "source": {
+        "category": "inbound_ach_transfer",
+        "inbound_ach_transfer": {
+          "amount": 50000,
+          "class_name": "inbound_ach_transfer",
+          "originator_company_name": "RIEBBEBYYC",
+          "originator_company_descriptive_date": "120626",
+          "originator_company_discretionary_data": null,
+          "originator_company_entry_description": "WDBKCCGIWH",
+          "originator_company_id": "8290800378",
+          "receiver_id_number": null,
+          "receiver_name": null,
+          "trace_number": "622506717061122",
+          "transfer_id": "sandbox_inbound_ach_transfer_ejolg6o1gb0qsw2h8pb1",
+          "addenda": null
+        },
+        "amount": 50000,
+        "class_name": "inbound_ach_transfer",
+        "transfer_id": "sandbox_inbound_ach_transfer_ejolg6o1gb0qsw2h8pb1",
+        "trace_number": "622506717061122",
+        "originator_company_name": "RIEBBEBYYC",
+        "originator_company_descriptive_date": "120626",
+        "originator_company_discretionary_data": null,
+        "originator_company_entry_description": "WDBKCCGIWH",
+        "originator_company_id": "8290800378",
+        "receiver_id_number": null,
+        "receiver_name": null,
+        "addenda": null
+      }
+    }
+  ],
+  "next_cursor": null,
+  "response_metadata": {
+    "next_cursor": null
+  }
+}

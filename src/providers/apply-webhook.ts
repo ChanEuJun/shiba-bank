@@ -25,7 +25,6 @@ function droppedDetail(
     businessId,
     provider,
     payloadSha256,
-    amountCents: "amount" in event ? event.amount.toString() : "0",
     event: encodeEvent(event),
   });
 }

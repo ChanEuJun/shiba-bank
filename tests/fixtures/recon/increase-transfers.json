@@ -1,0 +1,258 @@
+{
+  "data": [
+    {
+      "type": "ach_transfer",
+      "account_id": "sandbox_account_jezcp1klpwzqnexlwxe6",
+      "account_number": "987654321",
+      "addendum": null,
+      "addenda": {
+        "category": "other",
+        "freeform": null,
+        "payment_order_remittance_advice": null
+      },
+      "amount": 5000,
+      "currency": "USD",
+      "approval": null,
+      "cancellation": null,
+      "created_at": "2026-12-04T20:02:56Z",
+      "destination_account_holder": "unknown",
+      "external_account_id": null,
+      "id": "sandbox_ach_transfer_hgbnkxr7vsl87fwz8ucw",
+      "network": "ach",
+      "notification_of_change": null,
+      "notifications_of_change": [],
+      "path": "/transfers/sandbox_ach_transfer_hgbnkxr7vsl87fwz8ucw",
+      "return": {
+        "created_at": "2026-12-04T20:03:00Z",
+        "class_name": "ach_transfer_return",
+        "trace_number": "411180386192875",
+        "return_reason_code": "no_account",
+        "raw_return_reason_code": "R03",
+        "addenda_information": null,
+        "transfer_id": "sandbox_ach_transfer_hgbnkxr7vsl87fwz8ucw",
+        "transaction_id": "sandbox_transaction_xa64keodhs3562tf5wph"
+      },
+      "routing_number": "101050001",
+      "statement_descriptor": null,
+      "status": "returned",
+      "submission": {
+        "trace_number": "829741543307931",
+        "submitted_at": "2026-12-04T20:02:57Z",
+        "expected_funds_settlement_at": "2026-12-04T23:00:00Z",
+        "effective_date": "2026-12-04",
+        "expected_settlement_schedule": "same_day",
+        "administrative_returns_expected_by": "2026-12-08T11:00:00Z"
+      },
+      "acknowledgement": {
+        "acknowledged_at": "2026-12-04T20:02:58Z"
+      },
+      "settlement": {
+        "settled_at": "2026-12-04T20:02:58Z"
+      },
+      "inbound_funds_hold": null,
+      "transaction_id": "sandbox_transaction_dl74ftgsr0xh6y8an1ob",
+      "pending_transaction_id": "sandbox_pending_transaction_enlmwwrfarpmg4gk1f1e",
+      "company_descriptive_date": null,
+      "company_discretionary_data": null,
+      "company_entry_description": "PAYMENT",
+      "company_name": "Shiba Smoke Co",
+      "company_id": "9628854318",
+      "funding": "checking",
+      "individual_id": null,
+      "individual_name": "Fictional Vendor LLC",
+      "effective_date": null,
+      "preferred_effective_date": {
+        "date": null,
+        "settlement_schedule": "same_day"
+      },
+      "standard_entry_class_code": "corporate_credit_or_debit",
+      "created_by": {
+        "category": "api_key",
+        "api_key": {
+          "description": null
+        }
+      },
+      "transfer_session_id": null,
+      "idempotency_key": null,
+      "unique_identifier": null
+    },
+    {
+      "type": "ach_transfer",
+      "account_id": "sandbox_account_jezcp1klpwzqnexlwxe6",
+      "account_number": "987654321",
+      "addendum": null,
+      "addenda": {
+        "category": "other",
+        "freeform": null,
+        "payment_order_remittance_advice": null
+      },
+      "amount": -4000,
+      "currency": "USD",
+      "approval": null,
+      "cancellation": null,
+      "created_at": "2026-12-04T20:02:53Z",
+      "destination_account_holder": "unknown",
+      "external_account_id": null,
+      "id": "sandbox_ach_transfer_od8bbar09l7yf8gkpm8u",
+      "network": "ach",
+      "notification_of_change": null,
+      "notifications_of_change": [],
+      "path": "/transfers/sandbox_ach_transfer_od8bbar09l7yf8gkpm8u",
+      "return": {
+        "created_at": "2026-12-04T20:02:55Z",
+        "class_name": "ach_transfer_return",
+        "trace_number": "099592009381580",
+        "return_reason_code": "insufficient_fund",
+        "raw_return_reason_code": "R01",
+        "addenda_information": null,
+        "transfer_id": "sandbox_ach_transfer_od8bbar09l7yf8gkpm8u",
+        "transaction_id": "sandbox_transaction_o4hg84926dxxq3dxlo9k"
+      },
+      "routing_number": "101050001",
+      "statement_descriptor": null,
+      "status": "returned",
+      "submission": {
+        "trace_number": "969308924752178",
+        "submitted_at": "2026-12-04T20:02:54Z",
+        "expected_funds_settlement_at": "2026-12-04T23:00:00Z",
+        "effective_date": "2026-12-04",
+        "expected_settlement_schedule": "same_day",
+        "administrative_returns_expected_by": "2026-12-08T11:00:00Z"
+      },
+      "acknowledgement": null,
+      "settlement": {
+        "settled_at": "2026-12-04T20:02:55Z"
+      },
+      "inbound_funds_hold": {
+        "type": "inbound_funds_hold",
+        "id": "sandbox_inbound_funds_hold_644uj16b3df1fq068o9r",
+        "amount": 4000,
+        "created_at": "2026-12-04T20:02:55Z",
+        "currency": "USD",
+        "automatically_releases_at": "2026-12-08T11:00:00Z",
+        "released_at": "2026-12-04T20:02:55Z",
+        "status": "complete",
+        "held_transaction_id": "sandbox_transaction_7xdyycucj7p5gdz37z6r",
+        "pending_transaction_id": "sandbox_pending_transaction_l4eprwbjsspcrd2mgsbj",
+        "class_name": "inbound_funds_hold"
+      },
+      "transaction_id": "sandbox_transaction_7xdyycucj7p5gdz37z6r",
+      "pending_transaction_id": "sandbox_pending_transaction_ulzcnau7q74of2ev8xpe",
+      "company_descriptive_date": null,
+      "company_discretionary_data": null,
+      "company_entry_description": "FUNDING",
+      "company_name": "Shiba Smoke Co",
+      "company_id": "9628854318",
+      "funding": "checking",
+      "individual_id": null,
+      "individual_name": "Fictional Vendor LLC",
+      "effective_date": null,
+      "preferred_effective_date": {
+        "date": null,
+        "settlement_schedule": "same_day"
+      },
+      "standard_entry_class_code": "corporate_credit_or_debit",
+      "created_by": {
+        "category": "api_key",
+        "api_key": {
+          "description": null
+        }
+      },
+      "transfer_session_id": null,
+      "idempotency_key": null,
+      "unique_identifier": null
+    },
+    {
+      "type": "ach_transfer",
+      "account_id": "sandbox_account_jezcp1klpwzqnexlwxe6",
+      "account_number": "987654321",
+      "addendum": null,
+      "addenda": {
+        "category": "other",
+        "freeform": null,
+        "payment_order_remittance_advice": null
+      },
+      "amount": -10000,
+      "currency": "USD",
+      "approval": null,
+      "cancellation": null,
+      "created_at": "2026-12-04T20:02:49Z",
+      "destination_account_holder": "unknown",
+      "external_account_id": null,
+      "id": "sandbox_ach_transfer_zermsmdm2bxpougycqkl",
+      "network": "ach",
+      "notification_of_change": null,
+      "notifications_of_change": [],
+      "path": "/transfers/sandbox_ach_transfer_zermsmdm2bxpougycqkl",
+      "return": {
+        "created_at": "2026-12-04T20:02:52Z",
+        "class_name": "ach_transfer_return",
+        "trace_number": "882614989518870",
+        "return_reason_code": "insufficient_fund",
+        "raw_return_reason_code": "R01",
+        "addenda_information": null,
+        "transfer_id": "sandbox_ach_transfer_zermsmdm2bxpougycqkl",
+        "transaction_id": "sandbox_transaction_51w38o9kv49byna5uqrd"
+      },
+      "routing_number": "101050001",
+      "statement_descriptor": null,
+      "status": "returned",
+      "submission": {
+        "trace_number": "935337169736404",
+        "submitted_at": "2026-12-04T20:02:49Z",
+        "expected_funds_settlement_at": "2026-12-04T23:00:00Z",
+        "effective_date": "2026-12-04",
+        "expected_settlement_schedule": "same_day",
+        "administrative_returns_expected_by": "2026-12-08T11:00:00Z"
+      },
+      "acknowledgement": {
+        "acknowledged_at": "2026-12-04T20:02:50Z"
+      },
+      "settlement": {
+        "settled_at": "2026-12-04T20:02:50Z"
+      },
+      "inbound_funds_hold": {
+        "type": "inbound_funds_hold",
+        "id": "sandbox_inbound_funds_hold_0r36vj2v6vyrozsarebn",
+        "amount": 10000,
+        "created_at": "2026-12-04T20:02:50Z",
+        "currency": "USD",
+        "automatically_releases_at": "2026-12-08T11:00:00Z",
+        "released_at": "2026-12-04T20:02:50Z",
+        "status": "complete",
+        "held_transaction_id": "sandbox_transaction_rc5d3o2z5jf7qe9b6c0m",
+        "pending_transaction_id": "sandbox_pending_transaction_um530h58u3a9wrkf6sbf",
+        "class_name": "inbound_funds_hold"
+      },
+      "transaction_id": "sandbox_transaction_rc5d3o2z5jf7qe9b6c0m",
+      "pending_transaction_id": "sandbox_pending_transaction_xrjbu5wuddtv32itzlex",
+      "company_descriptive_date": null,
+      "company_discretionary_data": null,
+      "company_entry_description": "FUNDING",
+      "company_name": "Shiba Smoke Co",
+      "company_id": "9628854318",
+      "funding": "checking",
+      "individual_id": null,
+      "individual_name": "Fictional Vendor LLC",
+      "effective_date": null,
+      "preferred_effective_date": {
+        "date": null,
+        "settlement_schedule": "same_day"
+      },
+      "standard_entry_class_code": "corporate_credit_or_debit",
+      "created_by": {
+        "category": "api_key",
+        "api_key": {
+          "description": null
+        }
+      },
+      "transfer_session_id": null,
+      "idempotency_key": null,
+      "unique_identifier": null
+    }
+  ],
+  "next_cursor": null,
+  "response_metadata": {
+    "next_cursor": null
+  }
+}

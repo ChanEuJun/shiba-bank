@@ -7,9 +7,9 @@ import { replayDropped } from "@/db/sim";
 
 export async function runReconAction(): Promise<void> {
   await requireRole("ops");
-  const result = await runRecon("all");
+  const result = await runRecon();
   redirect(
-    `/ops/breaks?message=recon_finished_${result.counts.openBreaks}_open`,
+    `/ops/breaks?message=recon_${result.status}_${result.counts.breaksFound}_found_${result.counts.breaksNew}_new`,
   );
 }
 

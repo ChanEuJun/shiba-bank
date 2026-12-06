@@ -1,0 +1,2035 @@
+{
+  "data": [
+    {
+      "family": "CARD",
+      "status": "DECLINED",
+      "token": "125252b1-8c76-4cd0-bb51-0178a0f83087",
+      "created": "2026-12-06T12:56:54Z",
+      "updated": "2026-12-06T12:56:55Z",
+      "card_token": "2eeeeed9-8a99-49aa-9dcd-b9f863cee1e1",
+      "account_token": "20558956-1de5-49ce-9a6b-f15bdc47f0ec",
+      "result": "CARD_PAUSED",
+      "amounts": {
+        "hold": {
+          "amount": 0,
+          "currency": "USD"
+        },
+        "merchant": {
+          "amount": 0,
+          "currency": "USD"
+        },
+        "cardholder": {
+          "amount": 0,
+          "currency": "USD",
+          "conversion_rate": "1.000000"
+        },
+        "settlement": {
+          "amount": 0,
+          "currency": "USD"
+        }
+      },
+      "events": [
+        {
+          "type": "AUTHORIZATION",
+          "result": "CARD_PAUSED",
+          "created": "2026-12-06T12:56:54Z",
+          "token": "9f19b3af-a840-482c-8011-19b7d0c0c386",
+          "amounts": {
+            "settlement": null,
+            "cardholder": {
+              "amount": 321,
+              "currency": "USD",
+              "conversion_rate": "1.000000"
+            },
+            "merchant": {
+              "amount": 321,
+              "currency": "USD"
+            },
+            "hold": {
+              "amount": 321,
+              "currency": "USD"
+            }
+          },
+          "amount": 321,
+          "effective_polarity": "DEBIT",
+          "detailed_results": ["CARD_PAUSED"],
+          "rule_results": [],
+          "network_info": {
+            "acquirer": {
+              "acquirer_reference_number": null,
+              "retrieval_reference_number": "6006CLHUXUTU"
+            },
+            "mastercard": null,
+            "visa": {
+              "transaction_id": "408676160622664",
+              "original_transaction_id": null
+            },
+            "amex": null
+          },
+          "network_specific_data": null,
+          "account_type": null,
+          "decision_made_by": "CUSTOMER_ENDPOINT"
+        }
+      ],
+      "acquirer_fee": 0,
+      "authorization_code": null,
+      "acquirer_reference_number": null,
+      "merchant": {
+        "acceptor_id": "174030075991",
+        "state": "NY",
+        "city": "NEW YORK",
+        "country": "USA",
+        "mcc": "3229",
+        "descriptor": "SHIBA COFFEE",
+        "acquiring_institution_id": "",
+        "street_address": null,
+        "postal_code": null,
+        "phone_number": null
+      },
+      "service_location": null,
+      "network": "VISA",
+      "cardholder_authentication": null,
+      "network_risk_score": null,
+      "avs": null,
+      "token_info": null,
+      "pos": {
+        "terminal": {
+          "attended": false,
+          "operator": "UNKNOWN",
+          "on_premise": true,
+          "card_retention_capable": false,
+          "pin_capability": "UNSPECIFIED",
+          "type": "PHONE",
+          "partial_approval_capable": false,
+          "acceptor_terminal_id": null
+        },
+        "entry_mode": {
+          "pan": "MANUAL",
+          "pin_entered": false,
+          "cardholder": "UNKNOWN",
+          "card": "UNKNOWN"
+        }
+      },
+      "financial_account_token": "8f1df5de-a34b-5f6e-b81f-7740dc182743",
+      "tags": {},
+      "amount": 321,
+      "settled_amount": 0,
+      "authorization_amount": 321,
+      "merchant_amount": 321,
+      "merchant_authorization_amount": 321,
+      "merchant_currency": "USD"
+    },
+    {
+      "family": "CARD",
+      "status": "SETTLED",
+      "token": "00195e4f-28a6-41dd-af6e-539e7ce5f551",
+      "created": "2026-12-06T12:44:52Z",
+      "updated": "2026-12-06T12:44:52Z",
+      "card_token": "5f3dcae8-11c9-4d85-b844-15a1d00e26c5",
+      "account_token": "20558956-1de5-49ce-9a6b-f15bdc47f0ec",
+      "result": "APPROVED",
+      "amounts": {
+        "hold": {
+          "amount": 0,
+          "currency": "USD"
+        },
+        "merchant": {
+          "amount": 50,
+          "currency": "USD"
+        },
+        "cardholder": {
+          "amount": 50,
+          "currency": "USD",
+          "conversion_rate": "1.000000"
+        },
+        "settlement": {
+          "amount": 50,
+          "currency": "USD"
+        }
+      },
+      "events": [
+        {
+          "type": "RETURN",
+          "result": "APPROVED",
+          "created": "2026-12-06T12:44:52Z",
+          "token": "80eb9449-cec6-4667-9d56-39184a27fa2f",
+          "amounts": {
+            "settlement": {
+              "amount": 50,
+              "currency": "USD",
+              "conversion_rate": "1.000000"
+            },
+            "cardholder": {
+              "amount": 50,
+              "currency": "USD",
+              "conversion_rate": "1.000000"
+            },
+            "merchant": {
+              "amount": 50,
+              "currency": "USD"
+            },
+            "hold": {
+              "amount": 0,
+              "currency": "USD"
+            }
+          },
+          "amount": -50,
+          "effective_polarity": "CREDIT",
+          "detailed_results": ["APPROVED"],
+          "rule_results": [],
+          "network_info": {
+            "acquirer": {
+              "acquirer_reference_number": null,
+              "retrieval_reference_number": "6006NLUXCJSV"
+            },
+            "mastercard": null,
+            "visa": {
+              "transaction_id": "802889561158710",
+              "original_transaction_id": null
+            },
+            "amex": null
+          },
+          "network_specific_data": null,
+          "account_type": null,
+          "decision_made_by": null
+        }
+      ],
+      "acquirer_fee": 0,
+      "authorization_code": null,
+      "acquirer_reference_number": null,
+      "merchant": {
+        "acceptor_id": "379313375572893",
+        "state": "NY",
+        "city": "NEW YORK",
+        "country": "USA",
+        "mcc": "2369",
+        "descriptor": "SHIBA PROBE",
+        "acquiring_institution_id": "",
+        "street_address": null,
+        "postal_code": null,
+        "phone_number": null
+      },
+      "service_location": null,
+      "network": "VISA",
+      "cardholder_authentication": null,
+      "network_risk_score": null,
+      "avs": null,
+      "token_info": null,
+      "pos": {
+        "terminal": {
+          "attended": false,
+          "operator": "UNKNOWN",
+          "on_premise": true,
+          "card_retention_capable": false,
+          "pin_capability": "UNSPECIFIED",
+          "type": "PHONE",
+          "partial_approval_capable": false,
+          "acceptor_terminal_id": null
+        },
+        "entry_mode": {
+          "pan": "MANUAL",
+          "pin_entered": false,
+          "cardholder": "UNKNOWN",
+          "card": "UNKNOWN"
+        }
+      },
+      "financial_account_token": "8f1df5de-a34b-5f6e-b81f-7740dc182743",
+      "tags": {},
+      "amount": -50,
+      "settled_amount": -50,
+      "authorization_amount": 0,
+      "merchant_amount": -50,
+      "merchant_authorization_amount": 0,
+      "merchant_currency": "USD"
+    },
+    {
+      "family": "CARD",
+      "status": "DECLINED",
+      "token": "2b3210df-7b9b-4901-a1ab-094f02f2844e",
+      "created": "2026-12-06T12:44:49Z",
+      "updated": "2026-12-06T12:44:49Z",
+      "card_token": "5f3dcae8-11c9-4d85-b844-15a1d00e26c5",
+      "account_token": "20558956-1de5-49ce-9a6b-f15bdc47f0ec",
+      "result": "CARD_PAUSED",
+      "amounts": {
+        "hold": {
+          "amount": 0,
+          "currency": "USD"
+        },
+        "merchant": {
+          "amount": 0,
+          "currency": "USD"
+        },
+        "cardholder": {
+          "amount": 0,
+          "currency": "USD",
+          "conversion_rate": "1.000000"
+        },
+        "settlement": {
+          "amount": 0,
+          "currency": "USD"
+        }
+      },
+      "events": [
+        {
+          "type": "AUTHORIZATION",
+          "result": "CARD_PAUSED",
+          "created": "2026-12-06T12:44:49Z",
+          "token": "eab9cc66-c8a4-4798-b38b-0faa4801f9db",
+          "amounts": {
+            "settlement": null,
+            "cardholder": {
+              "amount": 123,
+              "currency": "USD",
+              "conversion_rate": "1.000000"
+            },
+            "merchant": {
+              "amount": 123,
+              "currency": "USD"
+            },
+            "hold": {
+              "amount": 123,
+              "currency": "USD"
+            }
+          },
+          "amount": 123,
+          "effective_polarity": "DEBIT",
+          "detailed_results": ["CARD_PAUSED"],
+          "rule_results": [],
+          "network_info": {
+            "acquirer": {
+              "acquirer_reference_number": null,
+              "retrieval_reference_number": "6006KDFFXHDC"
+            },
+            "mastercard": null,
+            "visa": {
+              "transaction_id": "750809375790534",
+              "original_transaction_id": null
+            },
+            "amex": null
+          },
+          "network_specific_data": null,
+          "account_type": null,
+          "decision_made_by": "CUSTOMER_ENDPOINT"
+        }
+      ],
+      "acquirer_fee": 0,
+      "authorization_code": null,
+      "acquirer_reference_number": null,
+      "merchant": {
+        "acceptor_id": "174030075991",
+        "state": "NY",
+        "city": "NEW YORK",
+        "country": "USA",
+        "mcc": "2912",
+        "descriptor": "SHIBA PROBE",
+        "acquiring_institution_id": "",
+        "street_address": null,
+        "postal_code": null,
+        "phone_number": null
+      },
+      "service_location": null,
+      "network": "VISA",
+      "cardholder_authentication": null,
+      "network_risk_score": null,
+      "avs": null,
+      "token_info": null,
+      "pos": {
+        "terminal": {
+          "attended": false,
+          "operator": "UNKNOWN",
+          "on_premise": true,
+          "card_retention_capable": false,
+          "pin_capability": "UNSPECIFIED",
+          "type": "PHONE",
+          "partial_approval_capable": false,
+          "acceptor_terminal_id": null
+        },
+        "entry_mode": {
+          "pan": "MANUAL",
+          "pin_entered": false,
+          "cardholder": "UNKNOWN",
+          "card": "UNKNOWN"
+        }
+      },
+      "financial_account_token": "8f1df5de-a34b-5f6e-b81f-7740dc182743",
+      "tags": {},
+      "amount": 123,
+      "settled_amount": 0,
+      "authorization_amount": 123,
+      "merchant_amount": 123,
+      "merchant_authorization_amount": 123,
+      "merchant_currency": "USD"
+    },
+    {
+      "family": "CARD",
+      "status": "SETTLED",
+      "token": "12292e53-88af-4ab0-964d-c84c041b0286",
+      "created": "2026-12-06T11:31:13Z",
+      "updated": "2026-12-06T11:31:17Z",
+      "card_token": "c303d247-2972-434a-a07a-4dcbd54703a9",
+      "account_token": "20558956-1de5-49ce-9a6b-f15bdc47f0ec",
+      "result": "APPROVED",
+      "amounts": {
+        "hold": {
+          "amount": 0,
+          "currency": "USD"
+        },
+        "merchant": {
+          "amount": -1234,
+          "currency": "USD"
+        },
+        "cardholder": {
+          "amount": -1234,
+          "currency": "USD",
+          "conversion_rate": "1.000000"
+        },
+        "settlement": {
+          "amount": -1234,
+          "currency": "USD"
+        }
+      },
+      "events": [
+        {
+          "type": "AUTHORIZATION",
+          "result": "APPROVED",
+          "created": "2026-12-06T11:31:13Z",
+          "token": "97129096-1ce4-44da-9f58-e6f89d6afcff",
+          "amounts": {
+            "settlement": null,
+            "cardholder": {
+              "amount": 1234,
+              "currency": "USD",
+              "conversion_rate": "1.000000"
+            },
+            "merchant": {
+              "amount": 1234,
+              "currency": "USD"
+            },
+            "hold": {
+              "amount": 1234,
+              "currency": "USD"
+            }
+          },
+          "amount": 1234,
+          "effective_polarity": "DEBIT",
+          "detailed_results": ["APPROVED"],
+          "rule_results": [],
+          "network_info": {
+            "acquirer": {
+              "acquirer_reference_number": null,
+              "retrieval_reference_number": "6006INGXXOBQ"
+            },
+            "mastercard": null,
+            "visa": {
+              "transaction_id": "885464041697155",
+              "original_transaction_id": null
+            },
+            "amex": null
+          },
+          "network_specific_data": null,
+          "account_type": null,
+          "decision_made_by": "CUSTOMER_ENDPOINT"
+        },
+        {
+          "type": "CLEARING",
+          "result": "APPROVED",
+          "created": "2026-12-06T11:31:17Z",
+          "token": "b6bcdeea-6a85-4693-a943-5e44d1a0b781",
+          "amounts": {
+            "settlement": {
+              "amount": 1234,
+              "currency": "USD",
+              "conversion_rate": "1.000000"
+            },
+            "cardholder": {
+              "amount": 1234,
+              "currency": "USD",
+              "conversion_rate": "1.000000"
+            },
+            "merchant": {
+              "amount": 1234,
+              "currency": "USD"
+            },
+            "hold": {
+              "amount": 1234,
+              "currency": "USD"
+            }
+          },
+          "amount": 1234,
+          "effective_polarity": "DEBIT",
+          "detailed_results": ["APPROVED"],
+          "rule_results": [],
+          "network_info": {
+            "acquirer": {
+              "acquirer_reference_number": null,
+              "retrieval_reference_number": "6006LJYAAKJG"
+            },
+            "mastercard": null,
+            "visa": {
+              "transaction_id": "885464041697155",
+              "original_transaction_id": null
+            },
+            "amex": null
+          },
+          "network_specific_data": null,
+          "account_type": null,
+          "decision_made_by": null
+        }
+      ],
+      "acquirer_fee": 0,
+      "authorization_code": "0DB7E1",
+      "acquirer_reference_number": null,
+      "merchant": {
+        "acceptor_id": "174030075991",
+        "state": "NY",
+        "city": "NEW YORK",
+        "country": "USA",
+        "mcc": "4261",
+        "descriptor": "SHIBA LIVE QA MERCHANT",
+        "acquiring_institution_id": "",
+        "street_address": null,
+        "postal_code": null,
+        "phone_number": null
+      },
+      "service_location": null,
+      "network": "VISA",
+      "cardholder_authentication": null,
+      "network_risk_score": null,
+      "avs": null,
+      "token_info": null,
+      "pos": {
+        "terminal": {
+          "attended": false,
+          "operator": "UNKNOWN",
+          "on_premise": true,
+          "card_retention_capable": false,
+          "pin_capability": "UNSPECIFIED",
+          "type": "PHONE",
+          "partial_approval_capable": false,
+          "acceptor_terminal_id": null
+        },
+        "entry_mode": {
+          "pan": "MANUAL",
+          "pin_entered": false,
+          "cardholder": "UNKNOWN",
+          "card": "UNKNOWN"
+        }
+      },
+      "financial_account_token": "8f1df5de-a34b-5f6e-b81f-7740dc182743",
+      "tags": {},
+      "amount": 1234,
+      "settled_amount": 1234,
+      "authorization_amount": 1234,
+      "merchant_amount": 1234,
+      "merchant_authorization_amount": 1234,
+      "merchant_currency": "USD"
+    },
+    {
+      "family": "CARD",
+      "status": "SETTLED",
+      "token": "27fccd80-0d08-41b3-9815-d22c20d1f9f9",
+      "created": "2026-12-05T23:14:46Z",
+      "updated": "2026-12-05T23:14:52Z",
+      "card_token": "b7160b3d-d7c1-475d-81b7-1fea9fb362e1",
+      "account_token": "20558956-1de5-49ce-9a6b-f15bdc47f0ec",
+      "result": "APPROVED",
+      "amounts": {
+        "hold": {
+          "amount": -1500,
+          "currency": "USD"
+        },
+        "merchant": {
+          "amount": -6500,
+          "currency": "USD"
+        },
+        "cardholder": {
+          "amount": -6500,
+          "currency": "USD",
+          "conversion_rate": "1.000000"
+        },
+        "settlement": {
+          "amount": -6500,
+          "currency": "USD"
+        }
+      },
+      "events": [
+        {
+          "type": "AUTHORIZATION",
+          "result": "APPROVED",
+          "created": "2026-12-05T23:14:46Z",
+          "token": "1b2e9de5-9801-4b95-8229-cd7b6d079efa",
+          "amounts": {
+            "settlement": null,
+            "cardholder": {
+              "amount": 8000,
+              "currency": "USD",
+              "conversion_rate": "1.000000"
+            },
+            "merchant": {
+              "amount": 8000,
+              "currency": "USD"
+            },
+            "hold": {
+              "amount": 8000,
+              "currency": "USD"
+            }
+          },
+          "amount": 8000,
+          "effective_polarity": "DEBIT",
+          "detailed_results": ["APPROVED"],
+          "rule_results": [],
+          "network_info": {
+            "acquirer": {
+              "acquirer_reference_number": null,
+              "retrieval_reference_number": "6005FHFPKXXT"
+            },
+            "mastercard": null,
+            "visa": {
+              "transaction_id": "420917065251109",
+              "original_transaction_id": null
+            },
+            "amex": null
+          },
+          "network_specific_data": null,
+          "account_type": null,
+          "decision_made_by": "CUSTOMER_ENDPOINT"
+        },
+        {
+          "type": "CLEARING",
+          "result": "APPROVED",
+          "created": "2026-12-05T23:14:51Z",
+          "token": "b59269b8-7e8d-411a-91e7-132fded1bc45",
+          "amounts": {
+            "settlement": {
+              "amount": 6500,
+              "currency": "USD",
+              "conversion_rate": "1.000000"
+            },
+            "cardholder": {
+              "amount": 6500,
+              "currency": "USD",
+              "conversion_rate": "1.000000"
+            },
+            "merchant": {
+              "amount": 6500,
+              "currency": "USD"
+            },
+            "hold": {
+              "amount": 6500,
+              "currency": "USD"
+            }
+          },
+          "amount": 6500,
+          "effective_polarity": "DEBIT",
+          "detailed_results": ["APPROVED"],
+          "rule_results": [],
+          "network_info": {
+            "acquirer": {
+              "acquirer_reference_number": null,
+              "retrieval_reference_number": "6005JUHTJZOZ"
+            },
+            "mastercard": null,
+            "visa": {
+              "transaction_id": "420917065251109",
+              "original_transaction_id": null
+            },
+            "amex": null
+          },
+          "network_specific_data": null,
+          "account_type": null,
+          "decision_made_by": null
+        }
+      ],
+      "acquirer_fee": 0,
+      "authorization_code": "B7F8D3",
+      "acquirer_reference_number": null,
+      "merchant": {
+        "acceptor_id": "174030075991",
+        "state": "NY",
+        "city": "NEW YORK",
+        "country": "USA",
+        "mcc": "8530",
+        "descriptor": "P2 PROD ASA $80",
+        "acquiring_institution_id": "",
+        "street_address": null,
+        "postal_code": null,
+        "phone_number": null
+      },
+      "service_location": null,
+      "network": "VISA",
+      "cardholder_authentication": null,
+      "network_risk_score": null,
+      "avs": null,
+      "token_info": null,
+      "pos": {
+        "terminal": {
+          "attended": false,
+          "operator": "UNKNOWN",
+          "on_premise": true,
+          "card_retention_capable": false,
+          "pin_capability": "UNSPECIFIED",
+          "type": "PHONE",
+          "partial_approval_capable": false,
+          "acceptor_terminal_id": null
+        },
+        "entry_mode": {
+          "pan": "MANUAL",
+          "pin_entered": false,
+          "cardholder": "UNKNOWN",
+          "card": "UNKNOWN"
+        }
+      },
+      "financial_account_token": "8f1df5de-a34b-5f6e-b81f-7740dc182743",
+      "tags": {},
+      "amount": 6500,
+      "settled_amount": 6500,
+      "authorization_amount": 8000,
+      "merchant_amount": 6500,
+      "merchant_authorization_amount": 8000,
+      "merchant_currency": "USD"
+    },
+    {
+      "family": "CARD",
+      "status": "DECLINED",
+      "token": "acc98ba0-91a9-4cb2-89d7-85e3b85f8599",
+      "created": "2026-12-05T23:14:36Z",
+      "updated": "2026-12-05T23:14:37Z",
+      "card_token": "2987011f-c1f2-4480-95a1-73435961bd96",
+      "account_token": "20558956-1de5-49ce-9a6b-f15bdc47f0ec",
+      "result": "DECLINED",
+      "amounts": {
+        "hold": {
+          "amount": 0,
+          "currency": "USD"
+        },
+        "merchant": {
+          "amount": 0,
+          "currency": "USD"
+        },
+        "cardholder": {
+          "amount": 0,
+          "currency": "USD",
+          "conversion_rate": "1.000000"
+        },
+        "settlement": {
+          "amount": 0,
+          "currency": "USD"
+        }
+      },
+      "events": [
+        {
+          "type": "AUTHORIZATION",
+          "result": "DECLINED",
+          "created": "2026-12-05T23:14:36Z",
+          "token": "b711f487-b6c6-489e-a6b1-503ae538e5dd",
+          "amounts": {
+            "settlement": null,
+            "cardholder": {
+              "amount": 8000,
+              "currency": "USD",
+              "conversion_rate": "1.000000"
+            },
+            "merchant": {
+              "amount": 8000,
+              "currency": "USD"
+            },
+            "hold": {
+              "amount": 8000,
+              "currency": "USD"
+            }
+          },
+          "amount": 8000,
+          "effective_polarity": "DEBIT",
+          "detailed_results": ["INSUFFICIENT_FUNDS"],
+          "rule_results": [],
+          "network_info": {
+            "acquirer": {
+              "acquirer_reference_number": null,
+              "retrieval_reference_number": "6005NMDADCNO"
+            },
+            "mastercard": null,
+            "visa": {
+              "transaction_id": "742476675477338",
+              "original_transaction_id": null
+            },
+            "amex": null
+          },
+          "network_specific_data": null,
+          "account_type": null,
+          "decision_made_by": "CUSTOMER_ENDPOINT"
+        }
+      ],
+      "acquirer_fee": 0,
+      "authorization_code": null,
+      "acquirer_reference_number": null,
+      "merchant": {
+        "acceptor_id": "174030075991",
+        "state": "NY",
+        "city": "NEW YORK",
+        "country": "USA",
+        "mcc": "9042",
+        "descriptor": "P2 PROD ASA",
+        "acquiring_institution_id": "",
+        "street_address": null,
+        "postal_code": null,
+        "phone_number": null
+      },
+      "service_location": null,
+      "network": "VISA",
+      "cardholder_authentication": null,
+      "network_risk_score": null,
+      "avs": null,
+      "token_info": null,
+      "pos": {
+        "terminal": {
+          "attended": false,
+          "operator": "UNKNOWN",
+          "on_premise": true,
+          "card_retention_capable": false,
+          "pin_capability": "UNSPECIFIED",
+          "type": "PHONE",
+          "partial_approval_capable": false,
+          "acceptor_terminal_id": null
+        },
+        "entry_mode": {
+          "pan": "MANUAL",
+          "pin_entered": false,
+          "cardholder": "UNKNOWN",
+          "card": "UNKNOWN"
+        }
+      },
+      "financial_account_token": "8f1df5de-a34b-5f6e-b81f-7740dc182743",
+      "tags": {},
+      "amount": 8000,
+      "settled_amount": 0,
+      "authorization_amount": 8000,
+      "merchant_amount": 8000,
+      "merchant_authorization_amount": 8000,
+      "merchant_currency": "USD"
+    },
+    {
+      "family": "CARD",
+      "status": "VOIDED",
+      "token": "74a74dc8-0000-494a-aa56-016da6d7ef29",
+      "created": "2026-12-05T23:02:35Z",
+      "updated": "2026-12-05T23:03:14Z",
+      "card_token": "f6392be0-6578-41dc-80b2-3b56519895f4",
+      "account_token": "20558956-1de5-49ce-9a6b-f15bdc47f0ec",
+      "result": "APPROVED",
+      "amounts": {
+        "hold": {
+          "amount": 0,
+          "currency": "USD"
+        },
+        "merchant": {
+          "amount": 0,
+          "currency": "USD"
+        },
+        "cardholder": {
+          "amount": 0,
+          "currency": "USD",
+          "conversion_rate": "1.000000"
+        },
+        "settlement": {
+          "amount": 0,
+          "currency": "USD"
+        }
+      },
+      "events": [
+        {
+          "type": "AUTHORIZATION",
+          "result": "APPROVED",
+          "created": "2026-12-05T23:02:35Z",
+          "token": "85a7eb4a-b00a-4c72-911b-02f2bfa5fd0b",
+          "amounts": {
+            "settlement": null,
+            "cardholder": {
+              "amount": 2000,
+              "currency": "USD",
+              "conversion_rate": "1.000000"
+            },
+            "merchant": {
+              "amount": 2000,
+              "currency": "USD"
+            },
+            "hold": {
+              "amount": 2000,
+              "currency": "USD"
+            }
+          },
+          "amount": 2000,
+          "effective_polarity": "DEBIT",
+          "detailed_results": ["APPROVED"],
+          "rule_results": [],
+          "network_info": {
+            "acquirer": {
+              "acquirer_reference_number": null,
+              "retrieval_reference_number": "6005JNWGVDSU"
+            },
+            "mastercard": null,
+            "visa": {
+              "transaction_id": "273254402229774",
+              "original_transaction_id": null
+            },
+            "amex": null
+          },
+          "network_specific_data": null,
+          "account_type": null,
+          "decision_made_by": "CUSTOMER_ENDPOINT"
+        },
+        {
+          "type": "AUTHORIZATION_REVERSAL",
+          "result": "APPROVED",
+          "created": "2026-12-05T23:02:37Z",
+          "token": "8bca974b-6e60-4bfd-b0d3-e23e71b7e4cd",
+          "amounts": {
+            "settlement": null,
+            "cardholder": {
+              "amount": 2000,
+              "currency": "USD",
+              "conversion_rate": "1.000000"
+            },
+            "merchant": {
+              "amount": 2000,
+              "currency": "USD"
+            },
+            "hold": {
+              "amount": 2000,
+              "currency": "USD"
+            }
+          },
+          "amount": -2000,
+          "effective_polarity": "CREDIT",
+          "detailed_results": ["APPROVED"],
+          "rule_results": [],
+          "network_info": {
+            "acquirer": {
+              "acquirer_reference_number": null,
+              "retrieval_reference_number": "6005FNXIEDLT"
+            },
+            "mastercard": null,
+            "visa": {
+              "transaction_id": "273254402229774",
+              "original_transaction_id": null
+            },
+            "amex": null
+          },
+          "network_specific_data": null,
+          "account_type": null,
+          "decision_made_by": null
+        }
+      ],
+      "acquirer_fee": 0,
+      "authorization_code": "BFC48C",
+      "acquirer_reference_number": null,
+      "merchant": {
+        "acceptor_id": "174030075991",
+        "state": "NY",
+        "city": "NEW YORK",
+        "country": "USA",
+        "mcc": "9264",
+        "descriptor": "P2 LIVE VOID",
+        "acquiring_institution_id": "",
+        "street_address": null,
+        "postal_code": null,
+        "phone_number": null
+      },
+      "service_location": null,
+      "network": "VISA",
+      "cardholder_authentication": null,
+      "network_risk_score": null,
+      "avs": null,
+      "token_info": null,
+      "pos": {
+        "terminal": {
+          "attended": false,
+          "operator": "UNKNOWN",
+          "on_premise": true,
+          "card_retention_capable": false,
+          "pin_capability": "UNSPECIFIED",
+          "type": "PHONE",
+          "partial_approval_capable": false,
+          "acceptor_terminal_id": null
+        },
+        "entry_mode": {
+          "pan": "MANUAL",
+          "pin_entered": false,
+          "cardholder": "UNKNOWN",
+          "card": "UNKNOWN"
+        }
+      },
+      "financial_account_token": "8f1df5de-a34b-5f6e-b81f-7740dc182743",
+      "tags": {},
+      "amount": 0,
+      "settled_amount": 0,
+      "authorization_amount": 0,
+      "merchant_amount": 0,
+      "merchant_authorization_amount": 0,
+      "merchant_currency": "USD"
+    },
+    {
+      "family": "CARD",
+      "status": "SETTLED",
+      "token": "c4833391-d940-4112-a587-f9399aba9819",
+      "created": "2026-12-05T23:02:34Z",
+      "updated": "2026-12-05T23:02:34Z",
+      "card_token": "f6392be0-6578-41dc-80b2-3b56519895f4",
+      "account_token": "20558956-1de5-49ce-9a6b-f15bdc47f0ec",
+      "result": "APPROVED",
+      "amounts": {
+        "hold": {
+          "amount": 0,
+          "currency": "USD"
+        },
+        "merchant": {
+          "amount": 6500,
+          "currency": "USD"
+        },
+        "cardholder": {
+          "amount": 6500,
+          "currency": "USD",
+          "conversion_rate": "1.000000"
+        },
+        "settlement": {
+          "amount": 6500,
+          "currency": "USD"
+        }
+      },
+      "events": [
+        {
+          "type": "RETURN",
+          "result": "APPROVED",
+          "created": "2026-12-05T23:02:34Z",
+          "token": "d2ee97ca-0711-420d-8718-caca30a38c07",
+          "amounts": {
+            "settlement": {
+              "amount": 6500,
+              "currency": "USD",
+              "conversion_rate": "1.000000"
+            },
+            "cardholder": {
+              "amount": 6500,
+              "currency": "USD",
+              "conversion_rate": "1.000000"
+            },
+            "merchant": {
+              "amount": 6500,
+              "currency": "USD"
+            },
+            "hold": {
+              "amount": 0,
+              "currency": "USD"
+            }
+          },
+          "amount": -6500,
+          "effective_polarity": "CREDIT",
+          "detailed_results": ["APPROVED"],
+          "rule_results": [],
+          "network_info": {
+            "acquirer": {
+              "acquirer_reference_number": null,
+              "retrieval_reference_number": "6005TNNPZUZF"
+            },
+            "mastercard": null,
+            "visa": {
+              "transaction_id": "733872266105876",
+              "original_transaction_id": null
+            },
+            "amex": null
+          },
+          "network_specific_data": null,
+          "account_type": null,
+          "decision_made_by": null
+        }
+      ],
+      "acquirer_fee": 0,
+      "authorization_code": null,
+      "acquirer_reference_number": null,
+      "merchant": {
+        "acceptor_id": "321247521367569",
+        "state": "NY",
+        "city": "NEW YORK",
+        "country": "USA",
+        "mcc": "4526",
+        "descriptor": "P2 LIVE MERCHANT",
+        "acquiring_institution_id": "",
+        "street_address": null,
+        "postal_code": null,
+        "phone_number": null
+      },
+      "service_location": null,
+      "network": "VISA",
+      "cardholder_authentication": null,
+      "network_risk_score": null,
+      "avs": null,
+      "token_info": null,
+      "pos": {
+        "terminal": {
+          "attended": false,
+          "operator": "UNKNOWN",
+          "on_premise": true,
+          "card_retention_capable": false,
+          "pin_capability": "UNSPECIFIED",
+          "type": "PHONE",
+          "partial_approval_capable": false,
+          "acceptor_terminal_id": null
+        },
+        "entry_mode": {
+          "pan": "MANUAL",
+          "pin_entered": false,
+          "cardholder": "UNKNOWN",
+          "card": "UNKNOWN"
+        }
+      },
+      "financial_account_token": "8f1df5de-a34b-5f6e-b81f-7740dc182743",
+      "tags": {},
+      "amount": -6500,
+      "settled_amount": -6500,
+      "authorization_amount": 0,
+      "merchant_amount": -6500,
+      "merchant_authorization_amount": 0,
+      "merchant_currency": "USD"
+    },
+    {
+      "family": "CARD",
+      "status": "SETTLED",
+      "token": "9a407aa2-e52d-4e43-8b1f-2fa216639a1e",
+      "created": "2026-12-05T23:02:31Z",
+      "updated": "2026-12-05T23:02:33Z",
+      "card_token": "f6392be0-6578-41dc-80b2-3b56519895f4",
+      "account_token": "20558956-1de5-49ce-9a6b-f15bdc47f0ec",
+      "result": "APPROVED",
+      "amounts": {
+        "hold": {
+          "amount": -1500,
+          "currency": "USD"
+        },
+        "merchant": {
+          "amount": -6500,
+          "currency": "USD"
+        },
+        "cardholder": {
+          "amount": -6500,
+          "currency": "USD",
+          "conversion_rate": "1.000000"
+        },
+        "settlement": {
+          "amount": -6500,
+          "currency": "USD"
+        }
+      },
+      "events": [
+        {
+          "type": "AUTHORIZATION",
+          "result": "APPROVED",
+          "created": "2026-12-05T23:02:31Z",
+          "token": "ad7cc55b-75f8-4494-916f-befd950fba2d",
+          "amounts": {
+            "settlement": null,
+            "cardholder": {
+              "amount": 8000,
+              "currency": "USD",
+              "conversion_rate": "1.000000"
+            },
+            "merchant": {
+              "amount": 8000,
+              "currency": "USD"
+            },
+            "hold": {
+              "amount": 8000,
+              "currency": "USD"
+            }
+          },
+          "amount": 8000,
+          "effective_polarity": "DEBIT",
+          "detailed_results": ["APPROVED"],
+          "rule_results": [],
+          "network_info": {
+            "acquirer": {
+              "acquirer_reference_number": null,
+              "retrieval_reference_number": "6005NHSPPTHM"
+            },
+            "mastercard": null,
+            "visa": {
+              "transaction_id": "523901657458251",
+              "original_transaction_id": null
+            },
+            "amex": null
+          },
+          "network_specific_data": null,
+          "account_type": null,
+          "decision_made_by": "CUSTOMER_ENDPOINT"
+        },
+        {
+          "type": "CLEARING",
+          "result": "APPROVED",
+          "created": "2026-12-05T23:02:32Z",
+          "token": "bc2cd95d-eae3-4adf-9180-0e5c5eb58444",
+          "amounts": {
+            "settlement": {
+              "amount": 6500,
+              "currency": "USD",
+              "conversion_rate": "1.000000"
+            },
+            "cardholder": {
+              "amount": 6500,
+              "currency": "USD",
+              "conversion_rate": "1.000000"
+            },
+            "merchant": {
+              "amount": 6500,
+              "currency": "USD"
+            },
+            "hold": {
+              "amount": 6500,
+              "currency": "USD"
+            }
+          },
+          "amount": 6500,
+          "effective_polarity": "DEBIT",
+          "detailed_results": ["APPROVED"],
+          "rule_results": [],
+          "network_info": {
+            "acquirer": {
+              "acquirer_reference_number": null,
+              "retrieval_reference_number": "6005XMZRZNIE"
+            },
+            "mastercard": null,
+            "visa": {
+              "transaction_id": "523901657458251",
+              "original_transaction_id": null
+            },
+            "amex": null
+          },
+          "network_specific_data": null,
+          "account_type": null,
+          "decision_made_by": null
+        }
+      ],
+      "acquirer_fee": 0,
+      "authorization_code": "0E02E5",
+      "acquirer_reference_number": null,
+      "merchant": {
+        "acceptor_id": "174030075991",
+        "state": "NY",
+        "city": "NEW YORK",
+        "country": "USA",
+        "mcc": "4126",
+        "descriptor": "P2 LIVE MERCHANT",
+        "acquiring_institution_id": "",
+        "street_address": null,
+        "postal_code": null,
+        "phone_number": null
+      },
+      "service_location": null,
+      "network": "VISA",
+      "cardholder_authentication": null,
+      "network_risk_score": null,
+      "avs": null,
+      "token_info": null,
+      "pos": {
+        "terminal": {
+          "attended": false,
+          "operator": "UNKNOWN",
+          "on_premise": true,
+          "card_retention_capable": false,
+          "pin_capability": "UNSPECIFIED",
+          "type": "PHONE",
+          "partial_approval_capable": false,
+          "acceptor_terminal_id": null
+        },
+        "entry_mode": {
+          "pan": "MANUAL",
+          "pin_entered": false,
+          "cardholder": "UNKNOWN",
+          "card": "UNKNOWN"
+        }
+      },
+      "financial_account_token": "8f1df5de-a34b-5f6e-b81f-7740dc182743",
+      "tags": {},
+      "amount": 6500,
+      "settled_amount": 6500,
+      "authorization_amount": 8000,
+      "merchant_amount": 6500,
+      "merchant_authorization_amount": 8000,
+      "merchant_currency": "USD"
+    },
+    {
+      "family": "CARD",
+      "status": "PENDING",
+      "token": "2aa8a046-a816-4a19-b865-4bf7a3e65332",
+      "created": "2026-12-04T20:37:36Z",
+      "updated": "2026-12-04T20:37:37Z",
+      "card_token": "e635a0b3-183e-43ba-be71-acc7d064d861",
+      "account_token": "20558956-1de5-49ce-9a6b-f15bdc47f0ec",
+      "result": "APPROVED",
+      "amounts": {
+        "hold": {
+          "amount": -1234,
+          "currency": "USD"
+        },
+        "merchant": {
+          "amount": 0,
+          "currency": "USD"
+        },
+        "cardholder": {
+          "amount": 0,
+          "currency": "USD",
+          "conversion_rate": "1.000000"
+        },
+        "settlement": {
+          "amount": 0,
+          "currency": "USD"
+        }
+      },
+      "events": [
+        {
+          "type": "AUTHORIZATION",
+          "result": "APPROVED",
+          "created": "2026-12-04T20:37:36Z",
+          "token": "1d93a152-9942-47cf-b8c8-e7ccaa79ac0e",
+          "amounts": {
+            "settlement": null,
+            "cardholder": {
+              "amount": 1234,
+              "currency": "USD",
+              "conversion_rate": "1.000000"
+            },
+            "merchant": {
+              "amount": 1234,
+              "currency": "USD"
+            },
+            "hold": {
+              "amount": 1234,
+              "currency": "USD"
+            }
+          },
+          "amount": 1234,
+          "effective_polarity": "DEBIT",
+          "detailed_results": ["APPROVED"],
+          "rule_results": [],
+          "network_info": {
+            "acquirer": {
+              "acquirer_reference_number": null,
+              "retrieval_reference_number": "6004QWWSCTWO"
+            },
+            "mastercard": null,
+            "visa": {
+              "transaction_id": "272344811746411",
+              "original_transaction_id": null
+            },
+            "amex": null
+          },
+          "network_specific_data": null,
+          "account_type": null,
+          "decision_made_by": "CUSTOMER_ENDPOINT"
+        }
+      ],
+      "acquirer_fee": 0,
+      "authorization_code": "F9720A",
+      "acquirer_reference_number": null,
+      "merchant": {
+        "acceptor_id": "174030075991",
+        "state": "NY",
+        "city": "NEW YORK",
+        "country": "USA",
+        "mcc": "9824",
+        "descriptor": "M0 ASA TEST",
+        "acquiring_institution_id": "",
+        "street_address": null,
+        "postal_code": null,
+        "phone_number": null
+      },
+      "service_location": null,
+      "network": "VISA",
+      "cardholder_authentication": null,
+      "network_risk_score": null,
+      "avs": null,
+      "token_info": null,
+      "pos": {
+        "terminal": {
+          "attended": false,
+          "operator": "UNKNOWN",
+          "on_premise": true,
+          "card_retention_capable": false,
+          "pin_capability": "UNSPECIFIED",
+          "type": "PHONE",
+          "partial_approval_capable": false,
+          "acceptor_terminal_id": null
+        },
+        "entry_mode": {
+          "pan": "MANUAL",
+          "pin_entered": false,
+          "cardholder": "UNKNOWN",
+          "card": "UNKNOWN"
+        }
+      },
+      "financial_account_token": "8f1df5de-a34b-5f6e-b81f-7740dc182743",
+      "tags": {},
+      "amount": 1234,
+      "settled_amount": 0,
+      "authorization_amount": 1234,
+      "merchant_amount": 1234,
+      "merchant_authorization_amount": 1234,
+      "merchant_currency": "USD"
+    },
+    {
+      "family": "CARD",
+      "status": "VOIDED",
+      "token": "5b39195f-6c1e-4d56-8cfe-bf4612bcd750",
+      "created": "2026-12-04T20:03:19Z",
+      "updated": "2026-12-04T20:03:37Z",
+      "card_token": "f0b86e38-31f0-48c6-a313-d57b627b0620",
+      "account_token": "20558956-1de5-49ce-9a6b-f15bdc47f0ec",
+      "result": "APPROVED",
+      "amounts": {
+        "hold": {
+          "amount": 0,
+          "currency": "USD"
+        },
+        "merchant": {
+          "amount": 0,
+          "currency": "USD"
+        },
+        "cardholder": {
+          "amount": 0,
+          "currency": "USD",
+          "conversion_rate": "1.000000"
+        },
+        "settlement": {
+          "amount": 0,
+          "currency": "USD"
+        }
+      },
+      "events": [
+        {
+          "type": "AUTHORIZATION",
+          "result": "APPROVED",
+          "created": "2026-12-04T20:03:19Z",
+          "token": "6e907ab3-430f-41bf-83a7-de28e673c3b4",
+          "amounts": {
+            "settlement": null,
+            "cardholder": {
+              "amount": 2000,
+              "currency": "USD",
+              "conversion_rate": "1.000000"
+            },
+            "merchant": {
+              "amount": 2000,
+              "currency": "USD"
+            },
+            "hold": {
+              "amount": 2000,
+              "currency": "USD"
+            }
+          },
+          "amount": 2000,
+          "effective_polarity": "DEBIT",
+          "detailed_results": ["APPROVED"],
+          "rule_results": [],
+          "network_info": {
+            "acquirer": {
+              "acquirer_reference_number": null,
+              "retrieval_reference_number": "6004QYNLXDFJ"
+            },
+            "mastercard": null,
+            "visa": {
+              "transaction_id": "113565498370232",
+              "original_transaction_id": null
+            },
+            "amex": null
+          },
+          "network_specific_data": null,
+          "account_type": null,
+          "decision_made_by": "LITHIC_RULES"
+        },
+        {
+          "type": "AUTHORIZATION_REVERSAL",
+          "result": "APPROVED",
+          "created": "2026-12-04T20:03:21Z",
+          "token": "f5dd3c32-ba1e-446a-be1a-7eef4eb77870",
+          "amounts": {
+            "settlement": null,
+            "cardholder": {
+              "amount": 2000,
+              "currency": "USD",
+              "conversion_rate": "1.000000"
+            },
+            "merchant": {
+              "amount": 2000,
+              "currency": "USD"
+            },
+            "hold": {
+              "amount": 2000,
+              "currency": "USD"
+            }
+          },
+          "amount": -2000,
+          "effective_polarity": "CREDIT",
+          "detailed_results": ["APPROVED"],
+          "rule_results": [],
+          "network_info": {
+            "acquirer": {
+              "acquirer_reference_number": null,
+              "retrieval_reference_number": "6004TOKSCCKZ"
+            },
+            "mastercard": null,
+            "visa": {
+              "transaction_id": "113565498370232",
+              "original_transaction_id": null
+            },
+            "amex": null
+          },
+          "network_specific_data": null,
+          "account_type": null,
+          "decision_made_by": null
+        }
+      ],
+      "acquirer_fee": 0,
+      "authorization_code": "5E87A9",
+      "acquirer_reference_number": null,
+      "merchant": {
+        "acceptor_id": "174030075991",
+        "state": "NY",
+        "city": "NEW YORK",
+        "country": "USA",
+        "mcc": "4041",
+        "descriptor": "SMOKE VOID",
+        "acquiring_institution_id": "",
+        "street_address": null,
+        "postal_code": null,
+        "phone_number": null
+      },
+      "service_location": null,
+      "network": "VISA",
+      "cardholder_authentication": null,
+      "network_risk_score": null,
+      "avs": null,
+      "token_info": null,
+      "pos": {
+        "terminal": {
+          "attended": false,
+          "operator": "UNKNOWN",
+          "on_premise": true,
+          "card_retention_capable": false,
+          "pin_capability": "UNSPECIFIED",
+          "type": "PHONE",
+          "partial_approval_capable": false,
+          "acceptor_terminal_id": null
+        },
+        "entry_mode": {
+          "pan": "MANUAL",
+          "pin_entered": false,
+          "cardholder": "UNKNOWN",
+          "card": "UNKNOWN"
+        }
+      },
+      "financial_account_token": "8f1df5de-a34b-5f6e-b81f-7740dc182743",
+      "tags": {},
+      "amount": 0,
+      "settled_amount": 0,
+      "authorization_amount": 0,
+      "merchant_amount": 0,
+      "merchant_authorization_amount": 0,
+      "merchant_currency": "USD"
+    },
+    {
+      "family": "CARD",
+      "status": "SETTLED",
+      "token": "4ba566c7-9f24-4241-894a-e336b08299b5",
+      "created": "2026-12-04T20:03:13Z",
+      "updated": "2026-12-04T20:03:17Z",
+      "card_token": "f0b86e38-31f0-48c6-a313-d57b627b0620",
+      "account_token": "20558956-1de5-49ce-9a6b-f15bdc47f0ec",
+      "result": "APPROVED",
+      "amounts": {
+        "hold": {
+          "amount": -1000,
+          "currency": "USD"
+        },
+        "merchant": {
+          "amount": -2000,
+          "currency": "USD"
+        },
+        "cardholder": {
+          "amount": -2000,
+          "currency": "USD",
+          "conversion_rate": "1.000000"
+        },
+        "settlement": {
+          "amount": -2000,
+          "currency": "USD"
+        }
+      },
+      "events": [
+        {
+          "type": "AUTHORIZATION",
+          "result": "APPROVED",
+          "created": "2026-12-04T20:03:13Z",
+          "token": "558e2800-b3af-4ba6-923e-2461eda454f5",
+          "amounts": {
+            "settlement": null,
+            "cardholder": {
+              "amount": 3000,
+              "currency": "USD",
+              "conversion_rate": "1.000000"
+            },
+            "merchant": {
+              "amount": 3000,
+              "currency": "USD"
+            },
+            "hold": {
+              "amount": 3000,
+              "currency": "USD"
+            }
+          },
+          "amount": 3000,
+          "effective_polarity": "DEBIT",
+          "detailed_results": ["APPROVED"],
+          "rule_results": [],
+          "network_info": {
+            "acquirer": {
+              "acquirer_reference_number": null,
+              "retrieval_reference_number": "6004VETZXMVO"
+            },
+            "mastercard": null,
+            "visa": {
+              "transaction_id": "564764165414797",
+              "original_transaction_id": null
+            },
+            "amex": null
+          },
+          "network_specific_data": null,
+          "account_type": null,
+          "decision_made_by": "LITHIC_RULES"
+        },
+        {
+          "type": "CLEARING",
+          "result": "APPROVED",
+          "created": "2026-12-04T20:03:15Z",
+          "token": "461934aa-68ce-45d2-aa8d-5f81ceb96c24",
+          "amounts": {
+            "settlement": {
+              "amount": 1000,
+              "currency": "USD",
+              "conversion_rate": "1.000000"
+            },
+            "cardholder": {
+              "amount": 1000,
+              "currency": "USD",
+              "conversion_rate": "1.000000"
+            },
+            "merchant": {
+              "amount": 1000,
+              "currency": "USD"
+            },
+            "hold": {
+              "amount": 1000,
+              "currency": "USD"
+            }
+          },
+          "amount": 1000,
+          "effective_polarity": "DEBIT",
+          "detailed_results": ["APPROVED"],
+          "rule_results": [],
+          "network_info": {
+            "acquirer": {
+              "acquirer_reference_number": null,
+              "retrieval_reference_number": "6004IKAYLUDH"
+            },
+            "mastercard": null,
+            "visa": {
+              "transaction_id": "564764165414797",
+              "original_transaction_id": null
+            },
+            "amex": null
+          },
+          "network_specific_data": null,
+          "account_type": null,
+          "decision_made_by": null
+        },
+        {
+          "type": "CLEARING",
+          "result": "APPROVED",
+          "created": "2026-12-04T20:03:17Z",
+          "token": "955a1f6e-dc20-40f6-82b9-e486de0d6cf5",
+          "amounts": {
+            "settlement": {
+              "amount": 1000,
+              "currency": "USD",
+              "conversion_rate": "1.000000"
+            },
+            "cardholder": {
+              "amount": 1000,
+              "currency": "USD",
+              "conversion_rate": "1.000000"
+            },
+            "merchant": {
+              "amount": 1000,
+              "currency": "USD"
+            },
+            "hold": {
+              "amount": 1000,
+              "currency": "USD"
+            }
+          },
+          "amount": 1000,
+          "effective_polarity": "DEBIT",
+          "detailed_results": ["APPROVED"],
+          "rule_results": [],
+          "network_info": {
+            "acquirer": {
+              "acquirer_reference_number": null,
+              "retrieval_reference_number": "6004HOUICGTF"
+            },
+            "mastercard": null,
+            "visa": {
+              "transaction_id": "564764165414797",
+              "original_transaction_id": null
+            },
+            "amex": null
+          },
+          "network_specific_data": null,
+          "account_type": null,
+          "decision_made_by": null
+        }
+      ],
+      "acquirer_fee": 0,
+      "authorization_code": "FA25AE",
+      "acquirer_reference_number": null,
+      "merchant": {
+        "acceptor_id": "174030075991",
+        "state": "NY",
+        "city": "NEW YORK",
+        "country": "USA",
+        "mcc": "4397",
+        "descriptor": "SMOKE SPLIT SHIP",
+        "acquiring_institution_id": "",
+        "street_address": null,
+        "postal_code": null,
+        "phone_number": null
+      },
+      "service_location": null,
+      "network": "VISA",
+      "cardholder_authentication": null,
+      "network_risk_score": null,
+      "avs": null,
+      "token_info": null,
+      "pos": {
+        "terminal": {
+          "attended": false,
+          "operator": "UNKNOWN",
+          "on_premise": true,
+          "card_retention_capable": false,
+          "pin_capability": "UNSPECIFIED",
+          "type": "PHONE",
+          "partial_approval_capable": false,
+          "acceptor_terminal_id": null
+        },
+        "entry_mode": {
+          "pan": "MANUAL",
+          "pin_entered": false,
+          "cardholder": "UNKNOWN",
+          "card": "UNKNOWN"
+        }
+      },
+      "financial_account_token": "8f1df5de-a34b-5f6e-b81f-7740dc182743",
+      "tags": {},
+      "amount": 2000,
+      "settled_amount": 2000,
+      "authorization_amount": 3000,
+      "merchant_amount": 2000,
+      "merchant_authorization_amount": 3000,
+      "merchant_currency": "USD"
+    },
+    {
+      "family": "CARD",
+      "status": "SETTLED",
+      "token": "66c88505-9c27-47c3-aa76-44df76bf94ac",
+      "created": "2026-12-04T20:03:11Z",
+      "updated": "2026-12-04T20:03:11Z",
+      "card_token": "f0b86e38-31f0-48c6-a313-d57b627b0620",
+      "account_token": "20558956-1de5-49ce-9a6b-f15bdc47f0ec",
+      "result": "APPROVED",
+      "amounts": {
+        "hold": {
+          "amount": 0,
+          "currency": "USD"
+        },
+        "merchant": {
+          "amount": 6500,
+          "currency": "USD"
+        },
+        "cardholder": {
+          "amount": 6500,
+          "currency": "USD",
+          "conversion_rate": "1.000000"
+        },
+        "settlement": {
+          "amount": 6500,
+          "currency": "USD"
+        }
+      },
+      "events": [
+        {
+          "type": "RETURN",
+          "result": "APPROVED",
+          "created": "2026-12-04T20:03:11Z",
+          "token": "2dccba0b-b791-4627-9aa8-1b767e4d00bf",
+          "amounts": {
+            "settlement": {
+              "amount": 6500,
+              "currency": "USD",
+              "conversion_rate": "1.000000"
+            },
+            "cardholder": {
+              "amount": 6500,
+              "currency": "USD",
+              "conversion_rate": "1.000000"
+            },
+            "merchant": {
+              "amount": 6500,
+              "currency": "USD"
+            },
+            "hold": {
+              "amount": 0,
+              "currency": "USD"
+            }
+          },
+          "amount": -6500,
+          "effective_polarity": "CREDIT",
+          "detailed_results": ["APPROVED"],
+          "rule_results": [],
+          "network_info": {
+            "acquirer": {
+              "acquirer_reference_number": null,
+              "retrieval_reference_number": "6004TJCYMWJF"
+            },
+            "mastercard": null,
+            "visa": {
+              "transaction_id": "861405768270691",
+              "original_transaction_id": null
+            },
+            "amex": null
+          },
+          "network_specific_data": null,
+          "account_type": null,
+          "decision_made_by": null
+        }
+      ],
+      "acquirer_fee": 0,
+      "authorization_code": null,
+      "acquirer_reference_number": null,
+      "merchant": {
+        "acceptor_id": "489198656986154",
+        "state": "NY",
+        "city": "NEW YORK",
+        "country": "USA",
+        "mcc": "5816",
+        "descriptor": "SMOKE TEST MERCHANT",
+        "acquiring_institution_id": "",
+        "street_address": null,
+        "postal_code": null,
+        "phone_number": null
+      },
+      "service_location": null,
+      "network": "VISA",
+      "cardholder_authentication": null,
+      "network_risk_score": null,
+      "avs": null,
+      "token_info": null,
+      "pos": {
+        "terminal": {
+          "attended": false,
+          "operator": "UNKNOWN",
+          "on_premise": true,
+          "card_retention_capable": false,
+          "pin_capability": "UNSPECIFIED",
+          "type": "PHONE",
+          "partial_approval_capable": false,
+          "acceptor_terminal_id": null
+        },
+        "entry_mode": {
+          "pan": "MANUAL",
+          "pin_entered": false,
+          "cardholder": "UNKNOWN",
+          "card": "UNKNOWN"
+        }
+      },
+      "financial_account_token": "8f1df5de-a34b-5f6e-b81f-7740dc182743",
+      "tags": {},
+      "amount": -6500,
+      "settled_amount": -6500,
+      "authorization_amount": 0,
+      "merchant_amount": -6500,
+      "merchant_authorization_amount": 0,
+      "merchant_currency": "USD"
+    },
+    {
+      "family": "CARD",
+      "status": "SETTLED",
+      "token": "31c1fd0d-79d8-459e-84d3-da75a78c30b4",
+      "created": "2026-12-04T20:03:05Z",
+      "updated": "2026-12-04T20:03:08Z",
+      "card_token": "f0b86e38-31f0-48c6-a313-d57b627b0620",
+      "account_token": "20558956-1de5-49ce-9a6b-f15bdc47f0ec",
+      "result": "APPROVED",
+      "amounts": {
+        "hold": {
+          "amount": -1500,
+          "currency": "USD"
+        },
+        "merchant": {
+          "amount": -6500,
+          "currency": "USD"
+        },
+        "cardholder": {
+          "amount": -6500,
+          "currency": "USD",
+          "conversion_rate": "1.000000"
+        },
+        "settlement": {
+          "amount": -6500,
+          "currency": "USD"
+        }
+      },
+      "events": [
+        {
+          "type": "AUTHORIZATION",
+          "result": "APPROVED",
+          "created": "2026-12-04T20:03:05Z",
+          "token": "2b5e83d3-578f-43f7-8441-68a32dd0b487",
+          "amounts": {
+            "settlement": null,
+            "cardholder": {
+              "amount": 8000,
+              "currency": "USD",
+              "conversion_rate": "1.000000"
+            },
+            "merchant": {
+              "amount": 8000,
+              "currency": "USD"
+            },
+            "hold": {
+              "amount": 8000,
+              "currency": "USD"
+            }
+          },
+          "amount": 8000,
+          "effective_polarity": "DEBIT",
+          "detailed_results": ["APPROVED"],
+          "rule_results": [],
+          "network_info": {
+            "acquirer": {
+              "acquirer_reference_number": null,
+              "retrieval_reference_number": "6004GRMCDIJJ"
+            },
+            "mastercard": null,
+            "visa": {
+              "transaction_id": "861562302114892",
+              "original_transaction_id": null
+            },
+            "amex": null
+          },
+          "network_specific_data": null,
+          "account_type": null,
+          "decision_made_by": "LITHIC_RULES"
+        },
+        {
+          "type": "CLEARING",
+          "result": "APPROVED",
+          "created": "2026-12-04T20:03:08Z",
+          "token": "33b30513-7e41-48ab-a787-5122f47d7e15",
+          "amounts": {
+            "settlement": {
+              "amount": 6500,
+              "currency": "USD",
+              "conversion_rate": "1.000000"
+            },
+            "cardholder": {
+              "amount": 6500,
+              "currency": "USD",
+              "conversion_rate": "1.000000"
+            },
+            "merchant": {
+              "amount": 6500,
+              "currency": "USD"
+            },
+            "hold": {
+              "amount": 6500,
+              "currency": "USD"
+            }
+          },
+          "amount": 6500,
+          "effective_polarity": "DEBIT",
+          "detailed_results": ["APPROVED"],
+          "rule_results": [],
+          "network_info": {
+            "acquirer": {
+              "acquirer_reference_number": null,
+              "retrieval_reference_number": "6004VTOMNJHA"
+            },
+            "mastercard": null,
+            "visa": {
+              "transaction_id": "861562302114892",
+              "original_transaction_id": null
+            },
+            "amex": null
+          },
+          "network_specific_data": null,
+          "account_type": null,
+          "decision_made_by": null
+        }
+      ],
+      "acquirer_fee": 0,
+      "authorization_code": "00F943",
+      "acquirer_reference_number": null,
+      "merchant": {
+        "acceptor_id": "174030075991",
+        "state": "NY",
+        "city": "NEW YORK",
+        "country": "USA",
+        "mcc": "6391",
+        "descriptor": "SMOKE TEST MERCHANT",
+        "acquiring_institution_id": "",
+        "street_address": null,
+        "postal_code": null,
+        "phone_number": null
+      },
+      "service_location": null,
+      "network": "VISA",
+      "cardholder_authentication": null,
+      "network_risk_score": null,
+      "avs": null,
+      "token_info": null,
+      "pos": {
+        "terminal": {
+          "attended": false,
+          "operator": "UNKNOWN",
+          "on_premise": true,
+          "card_retention_capable": false,
+          "pin_capability": "UNSPECIFIED",
+          "type": "PHONE",
+          "partial_approval_capable": false,
+          "acceptor_terminal_id": null
+        },
+        "entry_mode": {
+          "pan": "MANUAL",
+          "pin_entered": false,
+          "cardholder": "UNKNOWN",
+          "card": "UNKNOWN"
+        }
+      },
+      "financial_account_token": "8f1df5de-a34b-5f6e-b81f-7740dc182743",
+      "tags": {},
+      "amount": 6500,
+      "settled_amount": 6500,
+      "authorization_amount": 8000,
+      "merchant_amount": 6500,
+      "merchant_authorization_amount": 8000,
+      "merchant_currency": "USD"
+    }
+  ],
+  "has_more": false
+}

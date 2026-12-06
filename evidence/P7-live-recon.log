@@ -1,0 +1,30 @@
+# P7 live recon, 2026-12-06
+# Command: DATABASE_URL=<local docker :54335> node --env-file=.env --import tsx scripts/p7-live-recon.mts
+# Database: fresh local Docker Postgres (pnpm test:db on port 54335), never Neon.
+# Providers: Increase sandbox and Lithic sandbox list APIs, read-only; the fake provider reads fake_provider_records.
+# Seeded scope: business 1 holds Increase sandbox account sandbox_account_59m80tlx9xea9oyr5213 and every Lithic sandbox card.
+#   Our ledger has the $500 inbound credit (sandbox_transaction_pc0irlvxuyoufa7vav7a) and nothing for the Lithic cards,
+#   so each Lithic CLEARING/RETURN shows as missing_internally. Business 2 is a fake-provider test business with a dropped clearing.
+# Keys: API keys are never printed by the script; output scanned for key material before saving.
+database localhost:54335/shiba_test
+business 1
+ledger: inbound credit $500 for sandbox_transaction_pc0irlvxuyoufa7vav7a applied
+fake business 2 clear under drop: dropped_by_fault
+scope: increase accounts 1 lithic cards 88
+run 1 status complete
+provider increase: ok scope=1 fetched=2 records=2
+provider lithic: ok scope=88 fetched=14 records=9
+provider fake: ok scope=1 fetched=2 records=2
+our records 2 breaks found 10 new 10
+break missing_internally increase:credit:sandbox_transaction_hvd7aqzz6wxeupwlbg4v business=1 provider={"direction":"out","amount":"50000"} ours=null
+break missing_internally lithic:card:00195e4f-28a6-41dd-af6e-539e7ce5f551:return business=1 provider={"direction":"in","amount":"50"} ours=null
+break missing_internally lithic:card:12292e53-88af-4ab0-964d-c84c041b0286:clearing business=1 provider={"direction":"out","amount":"1234"} ours=null
+break missing_internally lithic:card:27fccd80-0d08-41b3-9815-d22c20d1f9f9:clearing business=1 provider={"direction":"out","amount":"6500"} ours=null
+break missing_internally lithic:card:c4833391-d940-4112-a587-f9399aba9819:return business=1 provider={"direction":"in","amount":"6500"} ours=null
+break missing_internally lithic:card:9a407aa2-e52d-4e43-8b1f-2fa216639a1e:clearing business=1 provider={"direction":"out","amount":"6500"} ours=null
+break missing_internally lithic:card:4ba566c7-9f24-4241-894a-e336b08299b5:clearing business=1 provider={"direction":"out","amount":"2000"} ours=null
+break missing_internally lithic:card:66c88505-9c27-47c3-aa76-44df76bf94ac:return business=1 provider={"direction":"in","amount":"6500"} ours=null
+break missing_internally lithic:card:31c1fd0d-79d8-459e-84d3-da75a78c30b4:clearing business=1 provider={"direction":"out","amount":"6500"} ours=null
+break missing_internally fake:card:auth_15feedf5-d5b1-4c33-9150-a16aed9bf8bf:clearing business=2 provider={"direction":"out","amount":"6500"} ours=null replay=fake_6acac210-c0e2-49ee-a812-26f859fb0119
+rerun 2 status complete breaks found 10 new 0
+latest run {"id":"2","status":"complete","finishedAt":"2026-12-06T13:10:22.492Z","failedProviders":[]}

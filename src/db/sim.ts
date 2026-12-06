@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { advancedOffset, simulatedNow } from "@/core/clock";
 import type { NormalisedEvent } from "@/core/events";
 import type { Cents } from "@/core/money";
+import { ourRecordKey, reconProviderOf } from "@/core/recon";
 import {
   FAKE_PROVIDER,
   fakeDelivery,
@@ -10,6 +11,7 @@ import {
 import { readBalance } from "./balances";
 import { pool, tx } from "./client";
 import { decodeEvent, encodeEvent } from "./event-codec";
+import { recordFakeEmission } from "./fake-provider";
 import { dropWebhookOutsideTx } from "./faults";
 import { lockBusiness } from "./ledger";
 import {
@@ -148,6 +150,9 @@ async function send(
   eventId: string,
   delivery: ReturnType<typeof fakeDelivery>,
 ): Promise<SimStepResult> {
+  if (delivery.provider === FAKE_PROVIDER) {
+    await recordFakeEmission({ businessId, eventId, event: delivery.event });
+  }
   if (await dropWebhookOutsideTx(businessId)) {
     await pool().query(
       `INSERT INTO webhook_deliveries
@@ -161,8 +166,6 @@ async function send(
           businessId,
           provider: delivery.provider,
           payloadSha256: delivery.payloadSha256,
-          amountCents:
-            "amount" in delivery.event ? delivery.event.amount.toString() : "0",
           event: encodeEvent(delivery.event),
         }),
         now,
@@ -412,15 +415,22 @@ export async function replayDropped(input: {
     detail.payloadSha256 ??
     row.payload_sha256 ??
     fakeDelivery(input.eventId, event).payloadSha256;
+  const provider = detail.provider ?? FAKE_PROVIDER;
   const step = await send(input.businessId, clock.now, input.eventId, {
-    provider: detail.provider ?? FAKE_PROVIDER,
+    provider,
     eventId: input.eventId,
     payloadSha256,
     event,
   });
   if (step.ok && step.outcome === "applied") {
+    const reconProvider = reconProviderOf(provider);
+    const keyed =
+      reconProvider === null
+        ? null
+        : ourRecordKey(reconProvider, input.eventId, event);
     await resolveBreakByReplay({
-      providerRef: input.eventId,
+      providerRefs:
+        keyed === null ? [input.eventId] : [keyed.key, input.eventId],
       actorUserId: input.actorUserId,
     });
   }

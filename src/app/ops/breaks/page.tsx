@@ -1,5 +1,5 @@
 import { requireRole } from "@/auth/session";
-import { listOpenBreaks } from "@/db/recon";
+import { latestReconRun, listOpenBreaks } from "@/db/recon";
 import {
   Cell,
   EmptyRow,
@@ -20,6 +20,7 @@ import { replayBreakAction, runReconAction } from "./actions";
 
 const KIND_WORDS: Record<string, { label: string; tone: Tone }> = {
   missing_internally: { label: "Missing in our ledger", tone: "problem" },
+  missing_externally: { label: "Missing at provider", tone: "problem" },
   amount_mismatch: { label: "Amount mismatch", tone: "held" },
 };
 
@@ -43,6 +44,12 @@ function Words({
   );
 }
 
+const RUN_WORDS: Record<string, string> = {
+  complete: "Complete",
+  partial: "Partial",
+  failed: "Failed",
+};
+
 const HEAD = [
   "Opened",
   "Kind",
@@ -61,13 +68,14 @@ export default async function BreaksQueue({
   const message = typeof query.message === "string" ? query.message : null;
   const error = typeof query.error === "string" ? query.error : null;
   const rows = await listOpenBreaks();
+  const run = await latestReconRun();
   const count = (kind: string) =>
     rows.filter((row) => row.kind === kind).length;
   return (
     <>
       <PageHeader
         title="Reconciliation"
-        subtitle="Provider records compared with what we applied. A break stays open until it is replayed."
+        subtitle="Provider records, fetched from Increase, Lithic and the fake provider, compared with what we applied. A break stays open until it is replayed or explained."
         actions={
           <form action={runReconAction}>
             <button type="submit" className={BUTTON_PRIMARY}>
@@ -86,7 +94,34 @@ export default async function BreaksQueue({
           ) : null}
         </div>
       ) : null}
+      {run !== null && run.failedProviders.length > 0 ? (
+        <div className="mb-4">
+          <Notice tone="problem">
+            Last run {RUN_WORDS[run.status] ?? run.status}: could not read{" "}
+            {run.failedProviders
+              .map((item) => `${item.provider} (${item.reason})`)
+              .join(", ")}
+            . No breaks were raised for{" "}
+            {run.failedProviders.length === 1
+              ? "that provider"
+              : "those providers"}
+            .
+          </Notice>
+        </div>
+      ) : null}
       <KpiStrip>
+        <KpiTile
+          label="Last run"
+          value={run === null ? "Never" : (RUN_WORDS[run.status] ?? run.status)}
+          sub={run?.finishedAt ? formatInstant(run.finishedAt) : undefined}
+          tone={
+            run === null
+              ? "neutral"
+              : run.status === "complete"
+                ? "done"
+                : "problem"
+          }
+        />
         <KpiTile
           label="Unresolved breaks"
           value={rows.length}
@@ -97,6 +132,12 @@ export default async function BreaksQueue({
           value={count("missing_internally")}
           sub="Replay the provider event"
           tone={count("missing_internally") > 0 ? "problem" : "neutral"}
+        />
+        <KpiTile
+          label="Missing at provider"
+          value={count("missing_externally")}
+          sub="In our ledger, not at the provider"
+          tone={count("missing_externally") > 0 ? "problem" : "neutral"}
         />
         <KpiTile
           label="Amount mismatch"
@@ -143,8 +184,7 @@ export default async function BreaksQueue({
                 <Words map={STATE_WORDS} value={row.state} />
               </Cell>
               <Cell>
-                {row.kind === "missing_internally" &&
-                row.businessId !== null ? (
+                {row.replayEventId !== null && row.businessId !== null ? (
                   <form action={replayBreakAction}>
                     <input
                       type="hidden"
@@ -154,7 +194,7 @@ export default async function BreaksQueue({
                     <input
                       type="hidden"
                       name="eventId"
-                      value={row.providerRef}
+                      value={row.replayEventId}
                     />
                     <button
                       type="submit"

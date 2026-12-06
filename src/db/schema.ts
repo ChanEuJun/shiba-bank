@@ -501,13 +501,23 @@ export const faultSwitches = pgTable(
   ],
 );
 
-export const reconRuns = pgTable("recon_runs", {
-  id: id(),
-  provider: text("provider").notNull(),
-  startedAt: at("started_at").notNull().defaultNow(),
-  finishedAt: at("finished_at"),
-  counts: jsonb("counts").notNull().default(sql`'{}'::jsonb`),
-});
+export const reconRuns = pgTable(
+  "recon_runs",
+  {
+    id: id(),
+    provider: text("provider").notNull(),
+    startedAt: at("started_at").notNull().defaultNow(),
+    finishedAt: at("finished_at"),
+    counts: jsonb("counts").notNull().default(sql`'{}'::jsonb`),
+    status: text("status").notNull().default("complete"),
+  },
+  (t) => [
+    check(
+      "recon_runs_status_check",
+      sql`${t.status} in ('complete', 'partial', 'failed')`,
+    ),
+  ],
+);
 
 export const reconBreaks = pgTable(
   "recon_breaks",
@@ -529,7 +539,7 @@ export const reconBreaks = pgTable(
   (t) => [
     check(
       "recon_breaks_kind_check",
-      sql`${t.kind} in ('missing_internally', 'amount_mismatch')`,
+      sql`${t.kind} in ('missing_internally', 'missing_externally', 'amount_mismatch')`,
     ),
     check(
       "recon_breaks_state_check",
@@ -545,5 +555,22 @@ export const reconBreaks = pgTable(
     ),
     index("recon_breaks_state").on(t.state),
     index("recon_breaks_business").on(t.businessId),
+    uniqueIndex("recon_breaks_one_open")
+      .on(t.providerRef, t.kind)
+      .where(sql`${t.state} in ('open', 'investigating')`),
   ],
+);
+
+export const fakeProviderRecords = pgTable(
+  "fake_provider_records",
+  {
+    id: id(),
+    businessId: ref("business_id")
+      .notNull()
+      .references(() => businesses.id),
+    eventId: text("event_id").notNull().unique(),
+    payload: jsonb("payload").notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [index("fake_provider_records_business").on(t.businessId)],
 );

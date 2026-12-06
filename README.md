@@ -91,7 +91,7 @@ curl -sS -X POST "$BASE/api/app/payments" \
 
 1. As `ops-alice`, open the test business in Scenario runner.
 2. **Drop next webhook** → Clear a new authorisation (or clear under drop).
-3. **Breaks** → **Run recon now** → open break `missing internally`.
+3. **Breaks** → **Run recon now** → open break `missing internally` (recon compares our ledger with the provider's own records: Increase and Lithic list APIs, or the scenario's fake provider).
 4. **Replay** → break clears; balances catch up.
 5. Optional: **Skew next amount** `$1.00` → clear → recon → `amount mismatch` (left open; maker-checker cut).
 
@@ -125,6 +125,7 @@ curl -sS https://shiba-bank.vercel.app/api/health
 | Cold sign-up + inbound `$500` | [`evidence/P3-signup-increase.log`](evidence/P3-signup-increase.log) |
 | Outbound ACH + idempotent replay / 422 | [`evidence/P4-outbound.log`](evidence/P4-outbound.log), [`evidence/P4-P5-live-proof.log`](evidence/P4-P5-live-proof.log) |
 | Drop → `missing_internally` on prod | [`evidence/P5-recon.log`](evidence/P5-recon.log), [`evidence/P4-P5-live-proof.log`](evidence/P4-P5-live-proof.log) |
+| Recon on live provider lists: returned `$500` inbound credit → `missing_internally`, Lithic clearings / returns | [`evidence/P7-live-recon.log`](evidence/P7-live-recon.log) |
 | New frontend on prod: sign-up, ACH in/out, real card ASA, recon replay | [`evidence/P6-live-frontend.log`](evidence/P6-live-frontend.log) |
 | Early sandbox smoke | [`evidence/smoke-*.log`](evidence/) |
 

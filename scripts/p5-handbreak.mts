@@ -1,11 +1,5 @@
-import { classify } from "../src/core/recon";
 import { armFault } from "../src/db/faults";
-import {
-  listOpenBreaks,
-  loadOurAppliedRecords,
-  loadProviderRecordsFromDb,
-  runRecon,
-} from "../src/db/recon";
+import { listOpenBreaks, runRecon } from "../src/db/recon";
 import {
   authorise,
   clear,
@@ -44,11 +38,11 @@ if (dropClear.outcome !== "dropped_by_fault") {
   throw new Error(`expected dropped_by_fault got ${dropClear.outcome}`);
 }
 
-const recon1 = await runRecon("all");
+const recon1 = await runRecon();
 const missing = recon1.breaks.find(
   (item) =>
     item.kind === "missing_internally" &&
-    item.providerRef === dropClear.eventId,
+    item.detail.droppedEventId === dropClear.eventId,
 );
 if (missing === undefined) throw new Error("expected missing_internally");
 console.log("missing_internally ok");
@@ -61,7 +55,7 @@ const replay = await replayDropped({
 if (!replay.ok) throw new Error(replay.reason);
 console.log("replay", replay.outcome);
 const stillOpen = (await listOpenBreaks()).filter(
-  (row) => row.providerRef === dropClear.eventId,
+  (row) => row.providerRef === missing.providerRef,
 );
 if (stillOpen.length !== 0) throw new Error("expected break resolved");
 console.log("replay cleared missing break");
@@ -85,15 +79,12 @@ const skewClear = await clear({
 if (!skewClear.ok) throw new Error(skewClear.reason);
 console.log("skew clear", skewClear.outcome, skewClear.eventId);
 
-const breaks = classify(
-  await loadProviderRecordsFromDb(),
-  await loadOurAppliedRecords(),
-);
-const mismatch = breaks.find(
+const recon2 = await runRecon();
+const mismatch = recon2.breaks.find(
   (item) =>
-    item.kind === "amount_mismatch" && item.providerRef === skewClear.eventId,
+    item.kind === "amount_mismatch" &&
+    (item.detail.providerRefs ?? []).includes(skewClear.eventId),
 );
 if (mismatch === undefined) throw new Error("expected amount_mismatch");
-console.log("amount_mismatch ok", mismatch.detail);
-await runRecon("all");
+console.log("amount_mismatch ok", recon2.status, mismatch.detail);
 console.log("PROOF_OK");

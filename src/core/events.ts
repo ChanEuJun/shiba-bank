@@ -40,6 +40,7 @@ export type CardEvent =
 export type CreditReceivedEvent = EventBase & {
   type: "credit_received";
   amount: Cents;
+  providerRecordId?: string;
 };
 
 export type TransferEventType =

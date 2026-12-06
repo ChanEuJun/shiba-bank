@@ -19,7 +19,7 @@
 | Owner Cards page | Show card details (sandbox only); purchase and clear simulated on the owner's card → decided by our ASA, applied by webhook; refund simulated → parked (Lithic links it to no purchase) | Lithic | LIVE (sandbox simulate; decisions by our live ASA) |
 | Outbound payment | ACH credit created; submit → settle → return simulated | Increase | LIVE |
 | Payment defence + step-up (TOTP) | — | — | Cut (see SECURITY.md) |
-| Reconciliation | Provider list APIs vs our ledger | Lithic, Increase | LIVE |
+| Reconciliation | Increase `GET /transactions` (+ `/ach_transfers`) per funding account and Lithic `GET /v1/transactions` per card (CLEARING / RETURN), paged, matched to our ledger on shared per-movement keys; a failed list marks the run partial | Lithic, Increase | LIVE ([`evidence/P7-live-recon.log`](../evidence/P7-live-recon.log)); scenario businesses use the fake provider's own records |
 | Missing / mismatched transaction for the demo | "Drop next webhook" / "skew next amount" fault switches | — | SIMULATED FAULT |
 | Maker-checker correction of amount mismatch | — | — | Cut (see DECISIONS.md); mismatch remains visible on `/ops/breaks` |
 | "Two days later" | Per-test-account clock offset | — | SIMULATED |

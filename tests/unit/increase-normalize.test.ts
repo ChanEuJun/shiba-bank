@@ -22,7 +22,22 @@ describe("normalizeIncreaseWebhook", () => {
         type: "credit_received",
         amount: 50000n,
         occurredAt: new Date(at),
+        providerRecordId: "txn_1",
       },
+    });
+  });
+
+  it("keys a credit from an envelope by its associated object", () => {
+    const result = normalizeIncreaseWebhook({
+      category: "transaction.created",
+      created_at: at,
+      associated_object_id: "txn_2",
+      account_id: "acct_1",
+      amount: 700,
+    });
+    expect(result.ok && result.draft).toMatchObject({
+      type: "credit_received",
+      providerRecordId: "txn_2",
     });
   });
 

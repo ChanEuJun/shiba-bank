@@ -32,7 +32,12 @@ const eventSchema = z.discriminatedUnion("type", [
     ...base,
     authorizationToken: z.string(),
   }),
-  z.object({ type: z.literal("credit_received"), ...base, amount: cents }),
+  z.object({
+    type: z.literal("credit_received"),
+    ...base,
+    amount: cents,
+    providerRecordId: z.string().min(1).optional(),
+  }),
   z.object({ type: z.literal("pull_settled"), ...transferFields }),
   z.object({ type: z.literal("pull_returned"), ...transferFields }),
   z.object({ type: z.literal("outbound_submitted"), ...transferFields }),

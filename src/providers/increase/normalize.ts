@@ -59,6 +59,7 @@ export type IncreaseCreditDraft = {
   type: "credit_received";
   amount: Cents;
   occurredAt: Date;
+  providerRecordId?: string;
 };
 
 export type IncreasePullDraft = {
@@ -118,6 +119,7 @@ function normalizeInbound(payload: unknown): IncreaseNormalizeResult | null {
   if (data?.source !== undefined && !isInboundSource(data.source)) {
     return { ok: false, reason: "ignored_unknown" };
   }
+  const providerRecordId = data?.id ?? body.associated_object_id;
   return {
     ok: true,
     accountId,
@@ -125,6 +127,7 @@ function normalizeInbound(payload: unknown): IncreaseNormalizeResult | null {
       type: "credit_received",
       amount,
       occurredAt: body.created_at,
+      ...(providerRecordId === undefined ? {} : { providerRecordId }),
     },
   };
 }
