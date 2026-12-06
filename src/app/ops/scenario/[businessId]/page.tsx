@@ -54,7 +54,7 @@ function StepCard({
   children: ReactNode;
 }) {
   return (
-    <section className="flex flex-col gap-3 rounded-[var(--radius-card)] border border-border bg-surface p-[var(--pad-card)]">
+    <section className="flex flex-col gap-3 rounded-[var(--radius-card)] border border-border bg-surface shadow-card p-[var(--pad-card)]">
       <div className="flex items-start justify-between gap-3">
         <h2 className="flex items-center gap-2.5 text-[15px] font-semibold">
           <span

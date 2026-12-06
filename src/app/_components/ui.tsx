@@ -64,7 +64,7 @@ export function Card({
   return (
     <Tag
       aria-labelledby={labelledBy}
-      className={`rounded-[var(--radius-card)] border border-border bg-surface p-[var(--pad-card)] ${className}`}
+      className={`rounded-[var(--radius-card)] border border-border bg-surface shadow-card p-[var(--pad-card)] ${className}`}
     >
       {children}
     </Tag>
@@ -244,7 +244,7 @@ export function KpiTile({
     </>
   );
   const className =
-    "relative flex flex-col gap-2 overflow-hidden rounded-[var(--radius-card)] border border-border bg-surface px-4 pb-3.5 pt-4";
+    "relative flex flex-col gap-2 overflow-hidden rounded-[var(--radius-card)] border border-border bg-surface shadow-card px-4 pb-3.5 pt-4";
   return href === undefined ? (
     <div className={className}>{body}</div>
   ) : (

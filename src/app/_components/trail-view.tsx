@@ -62,7 +62,7 @@ export function TrailView({ trail }: { trail: EventTrail }) {
   const balances = trail.balancesAfter;
   return (
     <article className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center gap-3 rounded-[var(--radius-card)] border border-border bg-surface px-4 py-3">
+      <div className="flex flex-wrap items-center gap-3 rounded-[var(--radius-card)] border border-border bg-surface shadow-card px-4 py-3">
         <OutcomeBadge outcome={trail.decision} />
         <p className="min-w-0 flex-1">{WHY[trail.decision]}</p>
         <span className="text-[12px] text-ink-subtle">
