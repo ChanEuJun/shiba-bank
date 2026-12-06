@@ -273,3 +273,27 @@ Decision: confirm the BUILD_PLAN cut: no cooling-off hold on new payees and no T
 Options considered: build D6/H3 as originally decided for trust-lite.
 Why: core money workflows and explain-this-number already consume the schedule; payment defence was marked Should and cut to meet the deadline. Threat model and residual risk live in `docs/SECURITY.md`.
 Assumption(s) recorded: none.
+
+## 2026-12-06 — One debit card, no credit card
+Decision: the business gets one card product: a debit card. Our ASA approves a purchase only against the business's available balance. "Credit" on the Cards page means a refund to the card (Lithic `simulate/return`); it is not a credit line. Lithic reports that refund as a separate transaction that names no purchase, so the pipeline parks it and the balance does not change; the page says so.
+Options considered: a credit card alongside the debit card.
+Why: a credit card needs a credit line, a receivable account in the ledger, interest and statements. None of that is in the brief, and the debit card already exercises holds, clearing and refunds.
+Assumption(s) recorded: none.
+
+## 2026-12-06 — Card details read on demand, sandbox only
+Decision: the full card number, CVV and expiry are read from Lithic on demand by an owner-scoped route (`/api/app/cards/[cardId]/secrets`) that answers with `Cache-Control: no-store, private`. They are never stored, never logged and never returned from server actions; the purchase and refund actions read the PAN server-side and use it only for the simulate call. The route and the reader refuse with `not_sandbox` when `LITHIC_ENV=production`.
+Options considered: storing the PAN; Lithic's hosted embedded card UI (an iframe served by Lithic).
+Why: showing the details is what makes the card feel real in the demo, and sandbox PANs are not real card numbers. For real cards this would move to Lithic's embedded card UI so PANs never touch our servers and we stay out of PCI DSS scope for card data.
+Assumption(s) recorded: none.
+
+## 2026-12-06 — Lithic card memo is the business name
+Decision: every Lithic card's `memo` is the business name (trimmed, at most 255 characters), so the Lithic dashboard shows whose card it is. Cards issued before this change are renamed by `scripts/lithic-card-names.mts`. Mapping a Lithic card back to a business uses `cards.provider_token` only, never the memo.
+Options considered: leave the memo empty; put the business id in the memo.
+Why: an operator reading the Lithic dashboard should not need our database to know whose card it is. The memo is free text that anyone with dashboard access can change and two businesses can share, so it cannot identify a business.
+Assumption(s) recorded: none.
+
+## 2026-12-06 — Declined purchases are read back from Lithic
+Decision: after simulating a purchase, the Cards page action looks for our `card_authorizations` row for a few seconds. If none appears, it reads the decision from Lithic (`GET /v1/transactions/{token}`) instead.
+Options considered: write a row for every declined authorisation.
+Why: an insufficient-funds decline returns from the ASA before any event is stored, so nothing in `card_authorizations` records it (the decline is in the deliveries log). The row is also absent when the action runs locally, because the ASA is enrolled against production. Lithic's own record is correct in both cases.
+Assumption(s) recorded: none.

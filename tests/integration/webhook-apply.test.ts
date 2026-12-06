@@ -153,6 +153,73 @@ describe("applySignedWebhook", () => {
     ).toBe("1");
   });
 
+  it("parks a Lithic return that arrives as its own transaction, even when it matches a cleared purchase", async () => {
+    const businessId = await scalar(
+      "INSERT INTO businesses (name, is_test) VALUES ($1, true) RETURNING id::text",
+      [`wh_${randomUUID()}`],
+    );
+    const cardToken = `lithic_${randomUUID()}`;
+    await scalar(
+      `INSERT INTO cards (business_id, provider, provider_token, last_four, status)
+       VALUES ($1, 'lithic', $2, '4242', 'open') RETURNING id::text`,
+      [businessId, cardToken],
+    );
+    const authToken = `txn_auth_${randomUUID()}`;
+    const at = "2026-12-05T10:00:00.000Z";
+    const clearAt = "2026-12-05T12:00:00.000Z";
+    const returnAt = "2026-12-05T14:00:00.000Z";
+    const deliver = async (eventId: string, body: string, now: string) =>
+      applySignedWebhook({
+        provider: "lithic",
+        eventId,
+        body,
+        payload: JSON.parse(body),
+        now: new Date(now),
+      });
+    await deliver(
+      `msg_auth_${randomUUID()}`,
+      JSON.stringify({
+        token: authToken,
+        card_token: cardToken,
+        created: at,
+        merchant: { descriptor: "CAFE" },
+        events: [{ type: "AUTHORIZATION", amount: 4000, created: at }],
+      }),
+      at,
+    );
+    await deliver(
+      `msg_clear_${randomUUID()}`,
+      JSON.stringify({
+        token: authToken,
+        card_token: cardToken,
+        created: clearAt,
+        merchant: { descriptor: "CAFE" },
+        events: [
+          { type: "AUTHORIZATION", amount: 4000, created: at },
+          { type: "CLEARING", amount: 4000, created: clearAt },
+        ],
+      }),
+      clearAt,
+    );
+    const refund = await deliver(
+      `msg_return_${randomUUID()}`,
+      JSON.stringify({
+        token: `txn_return_${randomUUID()}`,
+        card_token: cardToken,
+        created: returnAt,
+        merchant: { descriptor: "CAFE" },
+        events: [{ type: "RETURN", amount: -4000, created: returnAt }],
+      }),
+      returnAt,
+    );
+    expect(refund.process?.status).toBe("parked");
+    const balance = await tx(async (c) => {
+      await lockBusiness(c, businessId);
+      return readBalance(c, businessId, new Date(returnAt));
+    });
+    expect(balance.recorded).toBe(-4000n);
+  });
+
   it("logs unmapped_business when no card row matches", async () => {
     const at = "2026-12-05T10:00:00.000Z";
     const eventId = `msg_unmapped_${randomUUID()}`;

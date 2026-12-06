@@ -5,6 +5,7 @@ import { Shell } from "../_components/shell";
 const nav: readonly NavItem[] = [
   { label: "Home", href: "/app", icon: "home" },
   { label: "Payments", href: "/app/payments", icon: "send" },
+  { label: "Cards", href: "/app/cards", icon: "card" },
   { label: "Activity", href: "/app/activity", icon: "activity" },
   { label: "Balance", href: "/app/balance", icon: "scale" },
   { label: "Account details", href: "/app/account", icon: "account" },

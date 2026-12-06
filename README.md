@@ -13,6 +13,7 @@ All money is fictional. Sandbox API keys only. USD only.
 | Identity / KYB at sign-up | SIMULATED (skipped, labelled on `/sign-up`) |
 | Increase deposit account + inbound / outbound ACH | LIVE (Increase sandbox) |
 | Lithic virtual card + ASA + clearing / return | LIVE (Lithic sandbox) |
+| Owner Cards page (`/app/cards`): debit card named after the business, reveal details, purchase / clear / refund | Card activity triggered with Lithic sandbox simulate endpoints; decisions by our live ASA; results through the real webhook pipeline (a refund is parked: Lithic does not link it to the purchase). Details shown in sandbox only |
 | Recorded vs available, holds, entry links | Our ledger |
 | Ops scenario runner (create business, auth, clear, reverse, resend) | Effects through the real pipeline; fakes when the scenario API synthesises events |
 | Drop next webhook / skew next amount | SIMULATED FAULT (test businesses only) |
@@ -56,6 +57,8 @@ Funding-pull "spendable on…" demos use an ops **test** business and the scenar
 2. Authorise `$80.00` → Available `$420`, hold visible on the scenario page and on the owner home for that business.
 3. Clear `$65.00` → Recorded and Available `$435`; hold gone.
 4. Optional LIVE Lithic ASA path: [docs/LITHIC-WALKTHROUGH.md](docs/LITHIC-WALKTHROUGH.md).
+
+**Owner path (Cards page):** as the owner, open **Cards** → purchase → **Clear** → **Refund**. Steps in [docs/LITHIC-WALKTHROUGH.md](docs/LITHIC-WALKTHROUGH.md#owner-cards-page).
 
 ### 3. Outbound payment (pending → completed → returned)
 

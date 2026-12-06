@@ -1,5 +1,6 @@
 import type { PoolClient } from "pg";
 import { hashPassword } from "@/auth/password";
+import { persistLithicCard } from "./cards";
 import { pool, tx } from "./client";
 
 export type DepositInstructions = {
@@ -28,9 +29,10 @@ export type OpenBusinessRails = {
     businessId: string,
     name: string,
   ): Promise<DepositInstructions>;
-  issueLithicCard?(
-    businessId: string,
-  ): Promise<{ lastFour: string; providerToken: string } | null>;
+  issueLithicCard?(input: {
+    businessId: string;
+    name: string;
+  }): Promise<{ lastFour: string; providerToken: string } | null>;
 };
 
 export type OpenBusinessFailure = {
@@ -110,17 +112,6 @@ async function persistIncrease(
   );
 }
 
-async function persistCard(
-  businessId: string,
-  card: { lastFour: string; providerToken: string },
-): Promise<void> {
-  await pool().query(
-    `INSERT INTO cards (business_id, provider, provider_token, last_four, status)
-     VALUES ($1, 'lithic', $2, $3, 'open')`,
-    [businessId, card.providerToken, card.lastFour],
-  );
-}
-
 export async function openBusiness(
   raw: OpenBusinessInput,
   rails?: OpenBusinessRails,
@@ -173,9 +164,12 @@ export async function openBusiness(
   }
 
   if (rails?.issueLithicCard !== undefined) {
-    const card = await rails.issueLithicCard(created.businessId);
+    const card = await rails.issueLithicCard({
+      businessId: created.businessId,
+      name: input.name,
+    });
     if (card !== null) {
-      await persistCard(created.businessId, card);
+      await persistLithicCard(created.businessId, card);
       result.card = card;
     }
   }

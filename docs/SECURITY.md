@@ -22,6 +22,7 @@ Sandbox-only demo with fictional customers and sandbox provider keys. This is a 
 | Tampering with posted ledger rows | App role without UPDATE/DELETE; append-only triggers | DB superuser can still break the demo DB |
 | Secret leakage in logs / shells | Redaction; ban on `source .env`; lint against asserting secrets in test dumps | Humans can still paste keys into chat |
 | Card PAN storage | Store provider token + last4 only | Sandbox PANs may appear in provider dashboards |
+| Card details shown to the owner | Number, expiry and CVV read from Lithic on demand by an owner-scoped route (404 for another business's card), `Cache-Control: no-store, private`; never stored, logged or returned from server actions; refused (`not_sandbox`) when `LITHIC_ENV=production` | PANs pass through our server; real cards would use Lithic's embedded card UI to stay out of PCI scope |
 | Fault switches on real accounts | Armed only when `businesses.is_test`; audited as SIMULATED FAULT | Mis-seeded `is_test` would allow demo faults |
 
 ## Built for the trial

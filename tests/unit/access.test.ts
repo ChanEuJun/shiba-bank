@@ -28,7 +28,13 @@ const signedOut = { action: "redirect", to: "/sign-in" } as const;
 describe("page access", () => {
   it("sends a visitor with no cookie, a tampered one or an expired one to sign-in", () => {
     for (const verdict of [null, tampered, expired])
-      for (const path of ["/app", "/app/activity", "/ops", "/ops/events"])
+      for (const path of [
+        "/app",
+        "/app/activity",
+        "/app/cards",
+        "/ops",
+        "/ops/events",
+      ])
         expect(decideAccess(path, verdict)).toEqual(signedOut);
   });
 
@@ -62,7 +68,11 @@ describe("page access", () => {
 describe("api access", () => {
   it("answers 401 when signed out, tampered or expired", () => {
     for (const verdict of [null, tampered, expired])
-      for (const path of ["/api/app/summary", "/api/ops/whoami"])
+      for (const path of [
+        "/api/app/summary",
+        "/api/app/cards/1/secrets",
+        "/api/ops/whoami",
+      ])
         expect(decideAccess(path, verdict)).toEqual({
           action: "deny",
           status: 401,

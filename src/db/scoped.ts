@@ -1,6 +1,17 @@
 import { and, eq } from "drizzle-orm";
 import { simulatedNow } from "@/core/clock";
 import { readBalance } from "./balances";
+import {
+  authorisationForCard,
+  type CardAuthorisationRow,
+  recentAuthorisationsForCard,
+} from "./card-activity";
+import {
+  cardTokenForBusiness,
+  listCardsForBusiness,
+  type OwnerCard,
+  persistLithicCard,
+} from "./cards";
 import { db, pool } from "./client";
 import { type OwnerHomeData, readOwnerHome } from "./owner-home";
 import { businesses, ledgerAccounts } from "./schema";
@@ -34,6 +45,30 @@ export function scopedTo(session: { role: "owner"; businessId: string }) {
           ),
         );
       return row ?? null;
+    },
+    cards(): Promise<OwnerCard[]> {
+      return listCardsForBusiness(session.businessId);
+    },
+    cardToken(cardId: string): Promise<string | null> {
+      return cardTokenForBusiness(session.businessId, cardId);
+    },
+    addLithicCard(card: {
+      lastFour: string;
+      providerToken: string;
+    }): Promise<void> {
+      return persistLithicCard(session.businessId, card);
+    },
+    cardAuthorisations(
+      cardId: string,
+      limit: number,
+    ): Promise<CardAuthorisationRow[]> {
+      return recentAuthorisationsForCard(session.businessId, cardId, limit);
+    },
+    cardAuthorisation(
+      cardId: string,
+      token: string,
+    ): Promise<CardAuthorisationRow | null> {
+      return authorisationForCard(session.businessId, cardId, token);
     },
     async balance(now: Date) {
       const c = await pool().connect();

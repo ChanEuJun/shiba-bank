@@ -16,12 +16,16 @@ export function lithicConfigured(): boolean {
   return env().LITHIC_API_KEY !== undefined;
 }
 
+export function lithicIsSandbox(): boolean {
+  return process.env.LITHIC_ENV !== "production";
+}
+
 function baseUrl(): string {
-  return process.env.LITHIC_ENV === "production" ? PRODUCTION : SANDBOX;
+  return lithicIsSandbox() ? SANDBOX : PRODUCTION;
 }
 
 export async function lithicRequest(
-  method: "GET" | "POST",
+  method: "GET" | "POST" | "PATCH",
   path: string,
   body?: unknown,
 ): Promise<LithicHttpResult> {
