@@ -6,7 +6,7 @@ The layout follows Revolut Business, because its shell keeps a dense banking pro
 
 ## Colour
 
-The palette follows corgi.com's own tokens: warm off-white surfaces, near-black ink, and an orange accent that is used sparingly. The values below were taken from corgi.com's stylesheets on 2026-12-04.
+The palette follows the reference brand's own tokens: warm off-white surfaces, near-black ink, and an orange accent that is used sparingly. The values below were taken from the reference brand's stylesheets on 2026-12-04.
 
 | Token | Value | Use |
 |---|---|---|
@@ -21,7 +21,7 @@ The palette follows corgi.com's own tokens: warm off-white surfaces, near-black 
 | `ink-muted` | `#716f6d` | Secondary text |
 | `ink-subtle` | `#898582` | Captions, timestamps |
 | `ink-disabled` | `#9b9793` | Disabled |
-| `button` / `button-hover` | `#2a2928` / `#4b4947` | Primary buttons (dark, as on corgi.com) |
+| `button` / `button-hover` | `#2a2928` / `#4b4947` | Primary buttons (dark, as on the reference site) |
 | `accent` | `#ff5c00` | Focus ring, the sandbox marker, small highlights |
 | `link` | `#c44800` | Links (accessible orange on `page`) |
 | `emphasis` | `#a84209` | Emphasised text on light orange |
@@ -47,7 +47,7 @@ These rules work the way Revolut's do.
 
 | Meaning | Look |
 |---|---|
-| Money in | Green, with a `+` sign: `#0f7a4f` (darkened from Corgi's `#00bb7f` so it is legible as text) |
+| Money in | Green, with a `+` sign: `#0f7a4f` (darkened from the source palette's `#00bb7f` so it is legible as text) |
 | Money out | Ink, with a `−` sign (U+2212). Not red: spending is normal. |
 | Held | Orange stripes on a `#fff1e8` tint, with orange text |
 | Arriving | Slate `#5b6472`, with a dashed outline |
@@ -55,9 +55,9 @@ These rules work the way Revolut's do.
 
 ## Type
 
-- **Geist** everywhere, as on corgi.com. Amounts use `font-variant-numeric: tabular-nums` so columns line up. Provider IDs and hashes use Geist Mono.
+- **Geist** everywhere, as on the reference site. Amounts use `font-variant-numeric: tabular-nums` so columns line up. Provider IDs and hashes use Geist Mono.
 - Urbanist was considered and dropped: its digits vary in width (checked from the font file), so amounts in columns would not line up.
-- Type scale: 13 / 14 / 16 / 20 / 28 / 40 px. Headings use slight negative tracking (−0.015em), as corgi.com does.
+- Type scale: 13 / 14 / 16 / 20 / 28 / 40 px. Headings use slight negative tracking (−0.015em), as the reference site does.
 
 ## Shell and density
 
