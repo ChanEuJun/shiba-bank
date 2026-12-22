@@ -1,6 +1,5 @@
 # Shiba
-
-Track 3 · Neobank · https://shiba-bank.vercel.app
+https://shiba-bank.vercel.app
 
 A sandbox business bank. An owner funds an account, spends by card, and sends ACH. Ops can explain every number and surface differences against Lithic and Increase sandbox records.
 
